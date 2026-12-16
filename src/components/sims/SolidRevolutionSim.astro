@@ -1,0 +1,233 @@
+---
+// Dönel Cisim Hacmi (Disk Yöntemi) Simülasyonu: V = π ∫ [f(x)]² dx
+---
+
+<am-revolve class="widget">
+  <div class="widget-header">📐 Simülasyon: Dönel Cisim Hacmi — Disk Yöntemi V = π ∫ [f(x)]² dx</div>
+  <div class="widget-body">
+    <canvas aria-label="x ekseni etrafında döndürülen eğrinin 3B eliptik disk dilimleri"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Eğri seçimi">
+        <button type="button" class="btn-secondary active" data-fn="0">y = √x, [0, 4]</button>
+        <button type="button" class="btn-secondary" data-fn="1">y = x, [0, 3] (Koni)</button>
+        <button type="button" class="btn-secondary" data-fn="2">y = 1 + 0,4 sin(x) (Vazo)</button>
+      </div>
+      <div class="control">
+        <label>Disk (dilim) sayısı N <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="4" max="40" step="1" value="10" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Disk Toplamı Vₙ = <b data-r="vn">25,13</b></span>
+      <span class="readout">Kesin Hacim V = <b data-r="exact">25,13</b></span>
+      <span class="readout">V / π = <b data-r="vpi">8,00</b></span>
+      <span class="readout">Hata: <b data-r="err">%0,00</b></span>
+    </div>
+    <p class="sim-note">
+      <b>N</b> sürgüsünü artır: her bir ince silindirik diskin hacmi <b>π·[f(xᵢ)]²·Δx</b>'tir. Dilimler inceldikçe basamaklı gövde pürüzsüz bir dönel cisme dönüşür!
+    </p>
+  </div>
+</am-revolve>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface SolidSpec {
+    label: string;
+    exactLabel: string;
+    fn: (x: number) => number;
+    a: number;
+    b: number;
+    rMax: number;
+    exact: number;
+  }
+
+  const SOLIDS: SolidSpec[] = [
+    {
+      label: 'y = √x, [0, 4]',
+      exactLabel: 'V = π ∫₀⁴ x dx = 8π',
+      fn: (x) => Math.sqrt(Math.max(0, x)),
+      a: 0,
+      b: 4,
+      rMax: 2.35,
+      exact: 8 * Math.PI,
+    },
+    {
+      label: 'y = x, [0, 3]',
+      exactLabel: 'V = π ∫₀³ x² dx = 9π',
+      fn: (x) => x,
+      a: 0,
+      b: 3,
+      rMax: 3.3,
+      exact: 9 * Math.PI,
+    },
+    {
+      label: 'y = 1 + 0,4 sin(x), [0, 2π]',
+      exactLabel: 'V = π ∫₀^(2π) (1 + 0,4 sin x)² dx = 2,16π²',
+      fn: (x) => 1 + 0.4 * Math.sin(x),
+      a: 0,
+      b: Math.PI * 2,
+      rMax: 1.85,
+      exact: 2.16 * Math.PI * Math.PI,
+    },
+  ];
+
+  class AmRevolve extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-fn]'));
+      let fnIdx = 0;
+
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          fnIdx = Number(b.dataset.fn);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const sp = SOLIDS[fnIdx];
+        const N = Math.round(nIn());
+        const dx = (sp.b - sp.a) / N;
+
+        const padL = 44, padR = 36, padT = 36, padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const midY = padT + plotH / 2;
+
+        const sx = (x: number) => padL + ((x - sp.a) / (sp.b - sp.a)) * plotW;
+        const sr = (r: number) => (r / sp.rMax) * (plotH * 0.44);
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL - 12, padT, plotW + 24, plotH);
+
+        // Dönme ekseni (x-ekseni)
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL - 12, midY);
+        ctx.lineTo(padL + plotW + 12, midY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Disk dilimlerini soldan sağa 3B projeksiyonla çiz
+        const foreshorten = 0.28;
+        let vn = 0;
+
+        for (let i = 0; i < N; i++) {
+          const xl = sp.a + i * dx;
+          const xr = xl + dx;
+          const xm = (xl + xr) / 2;
+          const r = sp.fn(xm);
+          vn += Math.PI * r * r * dx;
+
+          const pxL = sx(xl);
+          const pxR = sx(xr);
+          const ry = sr(r);
+          const rx = Math.max(2.5, ry * foreshorten);
+
+          // Silindirik yan yüzey
+          const shade = i % 2 === 0 ? 'rgba(59, 130, 246, 0.22)' : 'rgba(59, 130, 246, 0.30)';
+          ctx.fillStyle = shade;
+          ctx.beginPath();
+          ctx.ellipse(pxL, midY, rx, ry, 0, Math.PI / 2, (3 * Math.PI) / 2);
+          ctx.lineTo(pxR, midY - ry);
+          ctx.ellipse(pxR, midY, rx, ry, 0, -Math.PI / 2, Math.PI / 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sol arka kenar çizgisi
+          ctx.strokeStyle = 'rgba(59, 130, 246, 0.45)';
+          ctx.lineWidth = N > 25 ? 0.8 : 1.2;
+          ctx.beginPath();
+          ctx.ellipse(pxL, midY, rx, ry, 0, Math.PI / 2, (3 * Math.PI) / 2);
+          ctx.stroke();
+
+          // Üst ve alt kenar
+          ctx.beginPath();
+          ctx.moveTo(pxL, midY - ry);
+          ctx.lineTo(pxR, midY - ry);
+          ctx.moveTo(pxL, midY + ry);
+          ctx.lineTo(pxR, midY + ry);
+          ctx.stroke();
+
+          // Sağ ön elips kapağı
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = N > 25 ? 0.9 : 1.4;
+          ctx.beginPath();
+          ctx.ellipse(pxR, midY, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Üst ve alt profil eğrileri ±f(x)
+        const steps = 160;
+        for (const sign of [1, -1]) {
+          ctx.strokeStyle = sign === 1 ? c.danger : c.muted;
+          ctx.lineWidth = sign === 1 ? 2.5 : 1.3;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const x = sp.a + (i / steps) * (sp.b - sp.a);
+            const px = sx(x);
+            const py = midY - sign * sr(sp.fn(x));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Çerçeve ve etiketler
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL - 12, padT, plotW + 24, plotH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sp.exactLabel, padL - 10, 18);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`x-ekseni etrafında 360° dönme (N = ${N})`, padL + plotW + 10, 18);
+
+        const relErr = (Math.abs(vn - sp.exact) / sp.exact) * 100;
+        out('vn').textContent = fmt(vn, 2);
+        out('exact').textContent = fmt(sp.exact, 2);
+        out('vpi').textContent = fmt(vn / Math.PI, 2);
+        out('err').textContent = `%${fmt(relErr, 2)}`;
+        out('err').style.color = relErr < 1 ? 'var(--success)' : 'var(--accent)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-revolve')) customElements.define('am-revolve', AmRevolve);
+</script>
+
+<style>
+  am-revolve { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

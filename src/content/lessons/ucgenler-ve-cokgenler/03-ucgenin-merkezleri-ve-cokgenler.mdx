@@ -1,0 +1,149 @@
+---
+title: "Üçgenin Merkezleri, Euler Doğrusu ve Çokgenler"
+description: Üçgende ağırlık merkezi G, iç teğet çember merkezi I, çevrel çember merkezi O, diklik merkezi H ve Euler doğrusu; konveks ve düzgün çokgenlerde iç-dış açı ve köşegen formülleri.
+unit: ucgenler-ve-cokgenler
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - "Üçgenin dört temel merkezini ($G, I, O, H$) tanımlamak ve ağırlık merkezinin $2:1$ kuralını uygulamak"
+  - "Her üçgende $H$, $G$ ve $O$ noktalarının Euler doğrusu üzerinde doğrusal olduğunu ve $|HG| = 2|GO|$ oranını kavramak"
+  - "Konveks ve düzgün $n$-genlerde iç açılar toplamı, dış açı ($360^\\circ/n$) ve köşegen sayısını hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TriangleCentersSim from '../../../components/sims/TriangleCentersSim.astro';
+
+## Bir üçgenin "tam ortası" neresidir?
+
+Kartondan kesilmiş bir üçgeni tek bir kalem ucunda dengede tuttuğun nokta, üçgenin **ağırlık merkezidir** ($G$). Peki üç köşeye eşit uzaklıkta bir fıskiye yerleştirmek istesen yine $G$'yi mi seçersin? Hayır; bu kez üç köşeden geçen çemberin merkezi olan **çevrel çember merkezine** ($O$) ihtiyacın vardır.
+
+Çemberin tek bir merkezi varken üçgenin farklı geometrik görevler üstlenen **dört büyük merkezi** vardır. 1765'te Leonhard Euler, bu merkezlerden üçünün ($H, G, O$) her üçgende daima aynı doğru üzerinde dizildiğini keşfetti!
+
+### Üçgenin Dört Temel Merkezi
+
+Bir üçgendeki dört yardımcı elemanın kesişim noktaları, üçgenin dört merkezini oluşturur:
+
+| Merkez | Hangi Doğruların Kesişimi? | Geometrik Anlamı | Her Zaman Üçgenin İçinde mi? |
+| :--- | :--- | :--- | :---: |
+| **$G$ — Ağırlık Merkezi** | Kenarortaylar | Denge noktası; her kenarortayı köşeden **$2:1$** böler | **Evet** (daima içeride) |
+| **$I$ — İç Teğet Merkezi** | İç açıortaylar | Üç **kenara** eşit uzaklıktaki nokta (iç teğet çember) | **Evet** (daima içeride) |
+| **$O$ — Çevrel Merkez** | Kenar orta dikmeleri | Üç **köşeye** eşit uzaklıktaki nokta (çevrel çember) | Dar: içte, Dik: hipotenüs ortası, Geniş: **dışta** |
+| **$H$ — Diklik Merkezi** | Yükseklikler | Üç yüksekliğin buluşma noktası | Dar: içte, Dik: dik köşe, Geniş: **dışta** |
+
+Özellikle **$G$ ağırlık merkezi** sınavların gözdesidir: üç kenarortayı çizdiğinde üçgen, alanları birbirine eşit **$6$ küçük üçgene** ayrılır ve her kenarortayda köşeye olan parça, kenara olan parçanın tam **$2$ katıdır** ($|AG| = 2|GD|$). Dik üçgende hipotenüse ait kenarortayın hipotenüsün yarısına eşit olması (**muhteşem üçlü**) de çevrel çember merkezinin tam hipotenüsün orta noktası olmasından gelir!
+
+### Çokgenlerin Açı ve Köşegen Geometrisi
+
+Üçgenden daha fazla kenarı olan kapalı kırık çizgilere **çokgen** denir. $n$ kenarlı bir konveks çokgenin bir köşesinden diğer köşelere çizilebilen köşegenler çokgeni tam **$(n - 2)$ tane üçgene** ayırır. Her üçgenin iç açıları toplamı $180^\circ$ olduğuna göre, $n$-genin iç açıları toplamı **$(n - 2)\cdot 180^\circ$** olur.
+
+Peki **dış açılar**? Bir çokgenin çevresinde yürüyüp her köşede dış açı kadar dönerek başladığın noktaya geldiğinde tam bir tur, yani **$360^\circ$** dönmüş olursun! Bu yüzden kenar sayısı $3$ de olsa $100$ de olsa tüm konveks çokgenlerde **dış açılar toplamı daima $360^\circ$'dir**. Düzgün bir $n$-gende tüm açılar eşit olduğundan tek bir dış açı $360^\circ / n$, tek bir iç açı ise $180^\circ - 360^\circ / n$ ile saniyeler içinde bulunur.
+
+<Callout type="formul" title="Üçgen Merkezleri, Euler Doğrusu ve Çokgen Formülleri">
+- **Euler Doğrusu:** Eşkenar olmayan her üçgende $H$, $G$ ve $O$ doğrusaldır ve $|HG| = 2 \cdot |GO|$ (eşkenar üçgende $G = I = O = H$ tek noktada çakışır).
+- **$n$-gende iç açılar toplamı:** $(n - 2) \cdot 180^\circ$, **dış açılar toplamı:** daima $360^\circ$.
+- **Düzgün $n$-gende bir dış açı:** $\alpha_{\text{dış}} = \dfrac{360^\circ}{n}$, **bir iç açı:** $\alpha_{\text{iç}} = 180^\circ - \dfrac{360^\circ}{n}$.
+- **Toplam köşegen sayısı:** $\dfrac{n(n - 3)}{2}$.
+</Callout>
+
+<Callout type="dikkat" title="Çokgenlerde iç açı sorulunca önce DIŞ AÇIYI bul!">
+Düzgün $12$-genin bir iç açısı sorulduğunda büyük çarpımlar yerine önce dış açıyı hesapla: $360^\circ / 12 = 30^\circ$, o halde iç açı hemen $180^\circ - 30^\circ = 150^\circ$! Bir iç açısı $144^\circ$ verilen çokgende ise dış açı $36^\circ$, kenar sayısı $360^\circ / 36^\circ = 10$ olarak anında bulunur.
+</Callout>
+
+## Simülasyonla keşfet: $G$, $O$, $H$ ve Euler Doğrusu
+
+Aşağıdaki simülasyonda $A$ tepe köşesini yatayda hareket ettirerek üç farklı merkezin nasıl tek bir doğruya kilitlendiğini 3 adımda gözlemle:
+
+1. **Euler doğrusu kilidi:** Sürgüyü $x_A = 1{,}6$ konumundan sağa ve sola kaydır; $H$ (kırmızı), $G$ (mavi) ve $O$ (yeşil) farklı hızlarla hareket etse de turuncu **Euler Doğrusu**'nun her üçünden aynı anda geçtiğini ve $|HG|/|GO| = 2{,}00$ oranının hiç değişmediğini gör.
+2. **İkizkenar simetri ($x_A = 0$):** Sürgüyü tam $x_A = 0{,}0$ yap; üçgen ikizkenar olur ve Euler doğrusu tam dikey simetri eksenine oturur.
+3. **Çevrel çemberi incele:** **Çevrel Çember** butonunu açık tutarak sürgüyü uçlara ($x_A = \pm 3{,}4$) çek; çemberin her zaman $A, B, C$ köşelerinden geçtiğini gözlemle.
+
+<TriangleCentersSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$A$ noktası değiştikçe $H$ diklik merkezi en hızlı, $O$ çevrel çember merkezi en yavaş hareket eder; $G$ ağırlık merkezi ise daima ikisinin arasında, $O$'ya $1$ birim, $H$'ye $2$ birim mesafede dengeyi korur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Barisentrik koordinatlar ve dokuz nokta çemberi">
+Analitik geometride üçgen merkezleri barisentrik koordinatlarla zarifçe yazılır: $G = (1:1:1)$, $I = (a:b:c)$ ve $O = (\sin 2A : \sin 2B : \sin 2C)$. Üstelik kenar orta noktaları ve yükseklik ayaklarından geçen ünlü **Dokuz Nokta Çemberi**'nin merkezi $N$ de tam $O$ ile $H$'nin ortasında, yine Euler doğrusu üzerindedir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Ağırlık merkezi ve muhteşem üçlü">
+Bir $ABC$ dik üçgeninde $m(\widehat{BAC}) = 90^\circ$ ve $G$ noktası üçgenin ağırlık merkezidir. $|AG| = 6\text{ cm}$ olduğuna göre hipotenüs $|BC|$ kaç santimetredir?
+
+<Fragment slot="cozum">
+**1. Adım — $2:1$ kuralıyla kenarortayın tamamını bul:**
+$G$ ağırlık merkezi, $A$'dan inen $[AD]$ kenarortayını $2:1$ oranında böler:
+$$
+|AG| = 6 \implies |GD| = 3 \implies |AD| = 6 + 3 = 9\text{ cm}
+$$
+
+**2. Adım — Dik üçgende muhteşem üçlüyü uygula:**
+Dik köşeden hipotenüse inen kenarortay, hipotenüsün yarısına eşittir:
+$$
+|AD| = \frac{|BC|}{2} \implies |BC| = 2 \cdot 9 = 18\text{ cm}
+$$
+
+**Kontrol:** $D$ noktası çevrel çemberin merkezidir, dolayısıyla $|DA| = |DB| = |DC| = 9\text{ cm}$ ve $|BC| = 18\text{ cm}$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Düzgün çokgende köşegen ve dış açı">
+Bir iç açısının ölçüsü, bir dış açısının ölçüsünün $5$ katı olan düzgün çokgenin toplam kaç tane köşegeni vardır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler kenar sayısı $n$'yi bulup cevabı $n$ olarak işaretler ya da bir köşeden çıkan köşegen sayısı $(n - 3)$ ile toplam köşegen sayısını karıştırır!
+
+**1. Adım — Dış açıyı bul:**
+Bir dış açıya $x$ dersek iç açı $5x$ olur. İç ve dış açı bütünlerdir:
+$$
+x + 5x = 180^\circ \implies 6x = 180^\circ \implies x = 30^\circ
+$$
+
+**2. Adım — Kenar sayısını bul:**
+$$
+n = \frac{360^\circ}{30^\circ} = 12 \quad (\text{düzgün onikigen})
+$$
+
+**3. Adım — Toplam köşegen sayısını hesapla:**
+$$
+\frac{n(n - 3)}{2} = \frac{12 \cdot (12 - 3)}{2} = \frac{12 \cdot 9}{2} = 54
+$$
+
+**Kontrol:** Bir köşeden $9$ köşegen çıkar; $12$ köşeden $12 \cdot 9 = 108$, her köşegen iki kez sayıldığı için $108 / 2 = 54$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir üçgende köşelere eşit uzaklıkta bulunan çevrel çember merkezi $O$, hangi durumda üçgenin dış bölgesinde yer alır?"
+  options={["Dar açılı üçgende", "Dik açılı üçgende", "Geniş açılı üçgende", "Eşkenar üçgende"]}
+  answer={2}
+  explanation="Dar açılı üçgende $O$ içeride, dik üçgende hipotenüsün orta noktasında, geniş açılı üçgende ise üçgenin dışındadır."
+/>
+
+<NumericQuestion
+  question="Bir üçgende $G$ ağırlık merkezi ile $O$ çevrel çember merkezi arasındaki uzaklık $|GO| = 4{,}5\text{ cm}$ olduğuna göre, $H$ diklik merkezi ile $O$ arasındaki $|HO|$ uzaklığı kaç santimetredir?"
+  answer={13.5}
+  tolerance={0.05}
+  unit="cm"
+  hint="Euler doğrusunda $G$, $H$ ile $O$ arasındadır ve $|HG| = 2|GO|$ olduğundan $|HO| = 3|GO|$ olur."
+  explanation="$|HG| = 2 \cdot 4{,}5 = 9\text{ cm}$, dolayısıyla $|HO| = |HG| + |GO| = 9 + 4{,}5 = 13{,}5\text{ cm}$."
+/>
+
+<NumericQuestion
+  question="İç açıları toplamı $1080^\circ$ olan bir konveks çokgenin kenar sayısı kaçtır?"
+  answer={8}
+  tolerance={0.01}
+  unit=""
+  hint="$(n - 2) \cdot 180^\circ = 1080^\circ$ denklemini çöz."
+  explanation="$n - 2 = 1080 / 180 = 6 \implies n = 8$ (sekizgen)."
+/>
+
+## Özet
+
+- Üçgenin dört merkezi **$G$** (kenarortaylar, $2:1$), **$I$** (açıortaylar), **$O$** (kenar orta dikmeleri) ve **$H$** (yükseklikler) noktalarıdır.
+- **Euler Doğrusu** her üçgende $H$, $G$ ve $O$'dan geçer ve $|HG| = 2|GO|$ oranını korur.
+- $n$-gende iç açılar toplamı $(n-2)\cdot 180^\circ$, dış açılar toplamı daima $360^\circ$ ve toplam köşegen sayısı $n(n-3)/2$'dir.

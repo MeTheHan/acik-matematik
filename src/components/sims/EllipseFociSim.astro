@@ -1,0 +1,208 @@
+---
+// Elips Odak ve İp Özelliği Simülasyonu: x²/a² + y²/b² = 1, PF₁ + PF₂ = 2·max(a, b)
+---
+
+<am-ellipse class="widget">
+  <div class="widget-header">📐 Simülasyon: Elipsin İp Özelliği — PF₁ + PF₂ = Sabit</div>
+  <div class="widget-body">
+    <canvas aria-label="Elips grafiği, F1 ve F2 odakları ile P noktasının odaklara uzaklıkları toplamı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yatay yarı eksen a <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="1.5" max="5" step="0.5" value="4" />
+      </div>
+      <div class="control">
+        <label>Dikey yarı eksen b <output data-for="b" data-unit=""></output></label>
+        <input type="range" name="b" min="1.5" max="4.5" step="0.5" value="2.5" />
+      </div>
+      <div class="control">
+        <label>P noktasının açısı θ <output data-for="theta" data-unit="°"></output></label>
+        <input type="range" name="theta" min="0" max="360" step="5" value="50" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Odak mesafesi c: <b data-r="c">3,12</b></span>
+      <span class="readout">PF₁ + PF₂: <b data-r="sum">4,18 + 3,82 = 8,00</b></span>
+      <span class="readout">Sabit (2a veya 2b): <b data-r="major">8,00</b></span>
+      <span class="readout">Dışmerkezlik e: <b data-r="ecc">0,78</b></span>
+    </div>
+    <p class="sim-note">
+      <b>θ</b> açısını 0°'den 360°'ye kaydır: <b>PF₁</b> uzarken <b>PF₂</b> tam aynı miktarda kısalır ve <b>PF₁ + PF₂</b> toplamı daima büyük eksen uzunluğuna eşit kalır! <b>a = b</b> yaptığında iki odak merkezde birleşir ve elips tam bir <b>çembere</b> dönüşür.
+    </p>
+  </div>
+</am-ellipse>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmEllipse extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      const bIn = bindRange(this, 'b', () => draw(), 1);
+      const thIn = bindRange(this, 'theta', () => draw(), 0);
+
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn();
+        const b = bIn();
+        const deg = thIn();
+        const rad = (deg * Math.PI) / 180;
+
+        const padL = 36, padR = 20, padT = 32, padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const scale = Math.min(plotW / 12, plotH / 10.4);
+        const cx = padL + plotW / 2;
+        const cy = padT + plotH / 2;
+
+        const sx = (x: number) => cx + x * scale;
+        const sy = (y: number) => cy - y * scale;
+
+        // Arka plan & ızgara
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        const xHalf = Math.floor((plotW / 2) / scale);
+        const yHalf = Math.floor((plotH / 2) / scale);
+        for (let gx = -xHalf; gx <= xHalf; gx++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(gx), padT);
+          ctx.lineTo(sx(gx), padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = -yHalf; gy <= yHalf; gy++) {
+          ctx.beginPath();
+          ctx.moveTo(padL, sy(gy));
+          ctx.lineTo(padL + plotW, sy(gy));
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(padL + plotW, cy);
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+
+        // Elips çizimi
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, a * scale, b * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Odaklar
+        const isCircle = Math.abs(a - b) < 1e-6;
+        const horiz = a >= b;
+        const major = Math.max(a, b);
+        const minor = Math.min(a, b);
+        const cVal = Math.sqrt(Math.max(0, major * major - minor * minor));
+
+        const f1x = horiz ? -cVal : 0;
+        const f1y = horiz ? 0 : -cVal;
+        const f2x = horiz ? cVal : 0;
+        const f2y = horiz ? 0 : cVal;
+
+        // P noktası
+        const px = a * Math.cos(rad);
+        const py = b * Math.sin(rad);
+
+        const pf1 = Math.hypot(px - f1x, py - f1y);
+        const pf2 = Math.hypot(px - f2x, py - f2y);
+
+        // İp parçaları PF1 ve PF2
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(sx(f1x), sy(f1y));
+        ctx.lineTo(sx(px), sy(py));
+        ctx.stroke();
+
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(sx(f2x), sy(f2y));
+        ctx.lineTo(sx(px), sy(py));
+        ctx.stroke();
+
+        // İp uzunluk etiketleri
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = c.success;
+        ctx.fillText(fmt(pf1, 2), sx((px + f1x) / 2) - 10, sy((py + f1y) / 2) - 8);
+        if (!isCircle) {
+          ctx.fillStyle = c.accent;
+          ctx.fillText(fmt(pf2, 2), sx((px + f2x) / 2) + 12, sy((py + f2y) / 2) - 8);
+        }
+
+        // Odak noktaları
+        const drawDot = (x: number, y: number, color: string, r: number, label: string, dy = 14) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(sx(x), sy(y), r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, sx(x), sy(y) + dy);
+        };
+
+        if (isCircle) {
+          drawDot(0, 0, c.accent, 5.5, 'O = F₁ = F₂', 16);
+        } else {
+          drawDot(f1x, f1y, c.accent, 5.5, 'F₁', horiz ? 16 : 14);
+          drawDot(f2x, f2y, c.accent, 5.5, 'F₂', horiz ? 16 : -14);
+        }
+
+        drawDot(px, py, c.danger, 6.5, 'P', py >= 0 ? -15 : 15);
+
+        // Çerçeve ve üst denklem
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        const shapeLabel = isCircle ? 'Çember (a = b)' : horiz ? 'Yatay Elips (a > b)' : 'Dikey Elips (b > a)';
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`x²/${fmt(a * a, 2)} + y²/${fmt(b * b, 2)} = 1   —   ${shapeLabel}`, padL, 16);
+
+        // Readoutlar
+        out('c').textContent = fmt(cVal, 2);
+        out('sum').textContent = `${fmt(pf1, 2)} + ${fmt(pf2, 2)} = ${fmt(pf1 + pf2, 2)}`;
+        out('major').textContent = fmt(2 * major, 2);
+        out('ecc').textContent = fmt(cVal / major, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-ellipse')) customElements.define('am-ellipse', AmEllipse);
+</script>
+
+<style>
+  am-ellipse { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

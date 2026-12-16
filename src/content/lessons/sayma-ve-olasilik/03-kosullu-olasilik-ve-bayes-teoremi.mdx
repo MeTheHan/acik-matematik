@@ -1,0 +1,168 @@
+---
+title: "Koşullu Olasılık ve Bayes Teoremi"
+description: Koşullu olasılık P(A|B), bağımsız olaylar, Toplam Olasılık Yasası, Bayes Teoremi ve tıbbi tarama testlerindeki taban oran yanılgısı.
+unit: sayma-ve-olasilik
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - Yeni bir bilgi geldiğinde örnek uzayın daralmasını koşullu olasılık $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ ile modellemek
+  - Bağımsız olaylar ile ayrık olaylar arasındaki temel farkı ayırt etmek
+  - Toplam Olasılık Yasası ve Bayes Teoremi ile ters koşullu olasılıkları (ör. tıbbi test sonuçlarını) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BayesTreeSim from '../../../components/sims/BayesTreeSim.astro';
+
+## %95 doğruluklu bir test pozitif çıktı — gerçekten hasta mısın?
+
+Diyelim ki toplumda nadir görülen (%2 yaygınlıkta) bir hastalık için rutin bir tarama testine girdin. Test oldukça kaliteli: gerçekten hasta olanların **%95**'ini yakalıyor, sağlıklı kişilerin ise yalnızca **%5**'inde yanlışlıkla pozitif veriyor. Ekranda sonuç belirdi: **POZİTİF**. İlk tepkin ne olurdu? "Test %95 doğru olduğuna göre neredeyse kesin hastayım!" diye düşünebilirsin.
+
+Sıkı dur: matematik bu sezgiyi yerle bir ediyor! Bu koşullarda gerçekten hasta olma olasılığın %95 değil, yalnızca **%28** civarındadır — yani pozitif çıkmana rağmen büyük ihtimalle **sağlıklısın**! Nasıl mı? İşte **koşullu olasılık** ve **Bayes Teoremi**, sezgilerimizin bizi aldattığı bu anlarda gerçeği berrak biçimde görmemizi sağlar.
+
+### Koşullu Olasılık: Yeni Bilgi Örnek Uzayı Daraltır
+
+Bir zar attığımızda $6$ gelme olasılığı $\frac{1}{6}$'dır. Ama arkadaşın zara bakıp "gelen sayı **çift**" dediğinde artık tüm örnek uzay $\{1, 2, 3, 4, 5, 6\}$ değil, yalnızca $\{2, 4, 6\}$ kümesidir; dolayısıyla $6$ gelme olasılığı bir anda $\frac{1}{3}$'e yükselir!
+
+Matematikte $B$ olayının gerçekleştiği bilindiğinde $A$ olayının gerçekleşme olasılığına **koşullu olasılık** denir ve $P(A \mid B)$ şeklinde gösterilir ($P(B) > 0$):
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)} \qquad \Longleftrightarrow \qquad P(A \cap B) = P(B) \cdot P(A \mid B)
+$$
+
+Eğer $B$'nin gerçekleşmesi $A$'nın olasılığını hiç değiştirmiyorsa ($P(A \mid B) = P(A)$), $A$ ve $B$ **bağımsız olaylardır** ve $P(A \cap B) = P(A) \cdot P(B)$ olur.
+
+### Toplam Olasılık Yasası ve Bayes Teoremi
+
+Gerçek hayatta çoğu zaman "neden $\to$ sonuç" olasılığını ($P(\text{Test} + \mid \text{Hasta})$) biliriz, ama bize gereken bunun tersi olan "sonuç $\to$ neden" olasılığıdır ($P(\text{Hasta} \mid \text{Test}+)$).
+
+Bir $B$ sonucuna giden tüm ayrık yolları ($A$ ve tümleyeni $A'$) toplarsak **Toplam Olasılık Yasası**'nı elde ederiz:
+
+$$
+P(B) = P(A)\cdot P(B \mid A) + P(A')\cdot P(B \mid A')
+$$
+
+Şimdi koşullu olasılık tanımında $P(A \cap B) = P(A) \cdot P(B \mid A)$ yazıp paydaya bu toplamı koyduğumuzda matematiğin ve yapay zekânın temel taşı olan **Bayes Teoremi** doğar:
+
+$$
+P(A \mid B) = \frac{P(A) \cdot P(B \mid A)}{P(A) \cdot P(B \mid A) + P(A') \cdot P(B \mid A')}
+$$
+
+Burada $P(A)$ **önsel olasılık (prior)**, $P(B \mid A)$ **olabilirlik (likelihood)**, $P(A \mid B)$ ise yeni kanıtı gördükten sonra güncellediğimiz **sonsal olasılık (posterior)** adını alır.
+
+| Kavram | Formül | Anlamı | Sık Karıştırılan Nokta |
+| :--- | :--- | :--- | :--- |
+| **Koşullu Olasılık** | $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ | $B$ gerçekleştiyse $A$ olasılığı | $P(A \mid B) \neq P(B \mid A)$! |
+| **Bağımsız Olaylar** | $P(A \cap B) = P(A)P(B)$ | Biri diğerini etkilemez | Ayrık olay ($A \cap B = \emptyset$) demek **değildir**! |
+| **Toplam Olasılık** | $\sum_i P(A_i)P(B \mid A_i)$ | $B$'ye giden tüm dalların toplamı | Ağaç diyagramındaki $B$ yapraklarını topla |
+| **Bayes Teoremi** | $\frac{P(A)P(B \mid A)}{P(B)}$ | Kanıt $B$ sonrası $A$'yı güncelle | Önsel oran $P(A)$ (taban oran) asla ihmal edilemez |
+
+<Callout type="formul" title="Koşullu Olasılık ve Bayes Teoremi">
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)} \qquad\qquad P(A \mid B) = \frac{P(A) \cdot P(B \mid A)}{P(A) \cdot P(B \mid A) + P(A') \cdot P(B \mid A')}
+$$
+**Altın Kural:** Olasılık ağacı çiz; her dal boyunca olasılıkları **çarp**, aynı sonuca çıkan dalları **topla**, aranan dalı bu toplama **böl**!
+</Callout>
+
+<Callout type="dikkat" title="Taban Oran Yanılgısı ve Ters Koşul Hatası!">
+En tehlikeli iki mantık hatası: Birincisi, $P(\text{Test}+ \mid \text{Hasta}) = \%95$ ifadesini $P(\text{Hasta} \mid \text{Test}+) = \%95$ sanmak! İkincisi, "bağımsız olaylar" ile "ayrık olayları" karıştırmak: $P(A) > 0$ ve $P(B) > 0$ olan iki **ayrık** olay ($A \cap B = \emptyset$) asla bağımsız olamaz; çünkü biri gerçekleştiğinde diğerinin olasılığı sıfıra düşer!
+</Callout>
+
+## Simülasyonla keşfet: Tıbbi Test ve 100 Kişilik Toplum
+
+Aşağıdaki Bayes simülasyonunda nadir hastalık paradoksunun neden oluştuğunu 3 adımda gözlerinle gör:
+
+1. **Nadir hastalık sürprizi:** Varsayılan ayarlarda ($P(H) = \%2$, duyarlılık $= \%95$, yanlış pozitif $= \%5$) sağdaki $100$ kişilik tabloya bak. Sadece $2$ kırmızı (gerçek pozitif) noktaya karşılık $5$ turuncu (yanlış pozitif) nokta var! Sağlıklı grup çok kalabalık olduğu için küçük bir %5'lik hata bile gerçek hastaları geçiyor ve $P(\text{Hasta} \mid +) \approx \%27{,}9$ kalıyor.
+2. **Yaygınlığı artır:** Hastalık yaygınlığını $P(H) = \%20$'ye çıkar. Kırmızı noktaların turuncu noktaları hızla geçtiğini ve $P(\text{Hasta} \mid +)$ olasılığının %82'nin üzerine sıçradığını gözlemle!
+3. **İkinci testin (ve düşük yanlış pozitifin) gücü:** Yaygınlığı tekrar $\%2$'ye indir, ama bu kez yanlış pozitif oranını `%5`'ten `%1`'e düşür. $P(\text{Hasta} \mid +)$ değerinin bir anda %66'ya fırladığını gör: tarama testlerinde yanlış pozitif oranını düşürmek hayati önem taşır!
+
+<BayesTreeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$100$ kişilik ızgara, Bayes Teoremi'nin soyut formülünü bir bakışta somutlaştırır: pozitif çıkanların tamamı (kırmızı + turuncu) yeni evrenindir ve $P(\text{Hasta} \mid +)$ sadece **kırmızıların, (kırmızı + turuncu) toplamına oranı**dır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Bayesyen çıkarım ve makine öğrenmesi">
+Modern yapay zekâ, spam filtreleri (Naive Bayes sınıflandırıcısı), tıbbi karar destek sistemleri ve robotik konumlama (Kalman/Parçacık filtreleri) doğrudan Bayes güncellemesi üzerine kuruludur. Bir tıbbi test pozitif çıktığında doktorun ikinci bir bağımsız test istemesinin matematiksel nedeni de budur: ilk testin sonsal olasılığı ($\%28$), ikinci testin **yeni önsel olasılığı** olur ve ikinci pozitif sonuçla olasılık bir anda %88'in üzerine çıkar!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Koşullu olasılık ve iki zar">
+İki hilesiz zar birlikte atılıyor. Üst yüze gelen sayıların **toplamının $8$ olduğu bilindiğine göre**, zarlardan **en az birinin $3$ gelmiş olma** olasılığı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Daraltılmış örnek uzayı ($B$ olayı: toplam $8$) yaz:**
+$$
+B = \{(2,6),\, (3,5),\, (4,4),\, (5,3),\, (6,2)\} \implies s(B) = 5
+$$
+
+**2. Adım — $B$ içinde en az bir zarın $3$ olduğu durumları ($A \cap B$) say:**
+$$
+A \cap B = \{(3,5),\, (5,3)\} \implies s(A \cap B) = 2
+$$
+
+**3. Adım — Koşullu olasılığı hesapla:**
+$$
+P(A \mid B) = \frac{s(A \cap B)}{s(B)} = \frac{2}{5} = 0{,}4
+$$
+
+**Kontrol:** Tüm $36$ durum yerine yalnızca $5$ duruma böldük; $(3,5)$ ve $(5,3)$ iki farklı sıralı ikilidir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İki fabrika ve Bayes Teoremi">
+Bir şirketin ürettiği ampullerin **%60**'ı A fabrikasından, **%40**'ı B fabrikasından gelmektedir. A fabrikasındaki ampullerin **%2**'si, B fabrikasındakilerin ise **%5**'i kusurludur. Depodan rastgele seçilen bir ampulün **kusurlu** olduğu görülüyor. Bu ampulün **B fabrikasından** gelmiş olma olasılığı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** B fabrikası toplam üretimin daha küçük bir kısmını (%40) yapıyor ama kusur oranı daha yüksek (%5). İkisini birlikte tartmadan karar veremezsin!
+
+**1. Adım — Ağaç dallarını (kesişim olasılıklarını) hesapla:**
+- A'dan gelip kusurlu olma: $P(A \cap K) = 0{,}60 \cdot 0{,}02 = 0{,}012$
+- B'den gelip kusurlu olma: $P(B \cap K) = 0{,}40 \cdot 0{,}05 = 0{,}020$
+
+**2. Adım — Toplam kusurlu olma olasılığı $P(K)$:**
+$$
+P(K) = 0{,}012 + 0{,}020 = 0{,}032
+$$
+
+**3. Adım — Bayes Teoremini uygula:**
+$$
+P(B \mid K) = \frac{P(B \cap K)}{P(K)} = \frac{0{,}020}{0{,}032} = \frac{20}{32} = \frac{5}{8} = 0{,}625
+$$
+
+**Kontrol:** $1000$ ampul düşün: $600$'ü A'dan ($12$ kusurlu), $400$'ü B'den ($20$ kusurlu). Toplam $32$ kusurlunun $20$'si B'den: $\frac{20}{32} = \%62{,}5$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$P(A) = 0{,}4$ ve $P(B) = 0{,}5$ olan iki olay **bağımsız** ise $P(A \cup B)$ kaçtır?"
+  options={["0,20", "0,70", "0,80", "0,90"]}
+  answer={1}
+  explanation="Bağımsızlık gereği $P(A \cap B) = P(A) \cdot P(B) = 0{,}4 \cdot 0{,}5 = 0{,}20$. Buradan $P(A \cup B) = P(A) + P(B) - P(A \cap B) = 0{,}4 + 0{,}5 - 0{,}2 = 0{,}70$."
+/>
+
+<NumericQuestion
+  question="Bir torbada $4$ kırmızı ve $6$ mavi bilye vardır. Torbadan geri koymaksızın art arda $2$ bilye çekiliyor. İkisinin de kırmızı gelme olasılığı ondalık olarak kaçtır? (İki ondalık basamakla yaz, ör. `0.13`.)"
+  answer={0.1333}
+  tolerance={0.01}
+  unit=""
+  hint="İlk bilyenin kırmızı olma olasılığı $\frac{4}{10}$; o çekildikten sonra ikincinin kırmızı olma olasılığı $\frac{3}{9}$'dur. Çarp!"
+  explanation="$P(K_1 \cap K_2) = \frac{4}{10} \cdot \frac{3}{9} = \frac{12}{90} = \frac{2}{15} \approx 0{,}133$."
+/>
+
+<NumericQuestion
+  question="Bir sınıftaki öğrencilerin %50'si gözlüklüdür. Gözlüklülerin %80'i, gözlüksüzlerin ise %20'si ön sırada oturuyor. Ön sırada oturan rastgele bir öğrencinin gözlüklü olma olasılığı ondalık olarak kaçtır?"
+  answer={0.8}
+  tolerance={0.01}
+  unit=""
+  hint="Bayes Teoremi: $\frac{0{,}5 \cdot 0{,}8}{0{,}5 \cdot 0{,}8 + 0{,}5 \cdot 0{,}2}$."
+  explanation="Pay $= 0{,}40$, payda $= 0{,}40 + 0{,}10 = 0{,}50$. Buradan $P(\text{Gözlüklü} \mid \text{Ön}) = \frac{0{,}40}{0{,}50} = 0{,}8$."
+/>
+
+## Özet
+
+- **Koşullu olasılık** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$, yeni bilgi ($B$) geldiğinde örnek uzayı $B$'ye daraltarak olasılığı günceller.
+- **Bağımsız olaylar** ($P(A \cap B) = P(A)P(B)$) ile **ayrık olaylar** ($A \cap B = \emptyset$) bambaşka kavramlardır.
+- **Bayes Teoremi**, $P(B \mid A)$'dan ters yönlü $P(A \mid B)$'yi bulmayı sağlar ve özellikle nadir olaylarda **önsel (taban) oranın** belirleyici etkisini ortaya koyar.

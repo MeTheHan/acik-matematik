@@ -1,0 +1,260 @@
+---
+// Graf Boyama, Kromatik Sayı χ(G) ve Dört Renk Teoremi Simülasyonu
+---
+
+<am-gcolor class="widget">
+  <div class="widget-header">🎨 Simülasyon: Graf Boyama ve Kromatik Sayı χ(G) Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="Graf boyama, kromatik sayı ve komşu düğüm çakışma kontrolü"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Hazır graflar">
+        <button type="button" class="btn-secondary active" data-g="0">Çift Parçalı C₄</button>
+        <button type="button" class="btn-secondary" data-g="1">Üçgen K₃</button>
+        <button type="button" class="btn-secondary" data-g="2">K₄</button>
+        <button type="button" class="btn-secondary" data-g="3">Düzlemsel Harita</button>
+      </div>
+      <div class="control">
+        <label>İzin verilen renk sayısı k <output data-for="k" data-unit="renk"></output></label>
+        <input type="range" name="k" min="2" max="4" step="1" value="2" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kromatik Sayı χ(G): <b data-r="chi">2</b></span>
+      <span class="readout">Çakışan Kenar: <b data-r="conf">0</b></span>
+      <span class="readout">Durum: <b data-r="st">Geçerli Boyama ✓</b></span>
+    </div>
+    <p class="sim-note">
+      Graf seç ve renk bütçesini (<b>k</b>) sürgüyle değiştir. Eğer <b>k &lt; χ(G)</b> ise komşu düğümler aynı renge düşer ve <b>kırmızı çakışma</b> uyarısı çıkar; <b>k ≥ χ(G)</b> olduğunda geçerli boyama sağlanır!
+    </p>
+  </div>
+</am-gcolor>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface ColorGraph {
+    name: string;
+    chi: number;
+    nodes: { id: string; x: number; y: number }[];
+    edges: [number, number][];
+    optimalColors: number[]; // 0..3
+  }
+
+  const PALETTE = ['#2563eb', '#16a34a', '#d97706', '#9333ea'];
+  const PALETTE_NAMES = ['Mavi', 'Yeşil', 'Turuncu', 'Mor'];
+
+  const GRAPHS: ColorGraph[] = [
+    {
+      name: 'Çift Parçalı C₄',
+      chi: 2,
+      nodes: [
+        { id: 'A', x: 0.30, y: 0.25 },
+        { id: 'B', x: 0.70, y: 0.25 },
+        { id: 'C', x: 0.70, y: 0.78 },
+        { id: 'D', x: 0.30, y: 0.78 },
+      ],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
+      optimalColors: [0, 1, 0, 1],
+    },
+    {
+      name: 'Üçgen K₃',
+      chi: 3,
+      nodes: [
+        { id: 'A', x: 0.50, y: 0.18 },
+        { id: 'B', x: 0.25, y: 0.80 },
+        { id: 'C', x: 0.75, y: 0.80 },
+      ],
+      edges: [[0, 1], [1, 2], [2, 0]],
+      optimalColors: [0, 1, 2],
+    },
+    {
+      name: 'Tam Graf K₄',
+      chi: 4,
+      nodes: [
+        { id: '1', x: 0.50, y: 0.16 },
+        { id: '2', x: 0.24, y: 0.78 },
+        { id: '3', x: 0.76, y: 0.78 },
+        { id: '4', x: 0.50, y: 0.54 },
+      ],
+      edges: [[0, 1], [1, 2], [2, 0], [0, 3], [1, 3], [2, 3]],
+      optimalColors: [0, 1, 2, 3],
+    },
+    {
+      name: 'Düzlemsel Harita (6 Bölge)',
+      chi: 4,
+      nodes: [
+        { id: 'M', x: 0.50, y: 0.50 }, // Merkez (K₄ çekirdeği)
+        { id: 'K', x: 0.50, y: 0.18 }, // Kuzey
+        { id: 'B', x: 0.26, y: 0.72 }, // Güneybatı
+        { id: 'D', x: 0.74, y: 0.72 }, // Güneydoğu
+        { id: 'S', x: 0.18, y: 0.32 }, // Batı dış
+        { id: 'Y', x: 0.82, y: 0.32 }, // Doğu dış
+      ],
+      edges: [
+        [0, 1], [0, 2], [0, 3],
+        [1, 2], [2, 3], [3, 1],
+        [4, 1], [4, 2],
+        [5, 1], [5, 3],
+      ],
+      optimalColors: [3, 0, 1, 2, 2, 1],
+    },
+  ];
+
+  class AmGColor extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-g]'));
+      let gIdx = 0;
+
+      const kIn = bindRange(this, 'k', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          gIdx = Number(b.dataset.g);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const g = GRAPHS[gIdx];
+        const k = Math.round(kIn());
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const padX = 32, padT = 36, padB = 24;
+        const areaW = W - 2 * padX;
+        const areaH = H - padT - padB;
+        const pos = g.nodes.map((n) => ({
+          x: padX + n.x * areaW,
+          y: padT + n.y * areaH,
+        }));
+
+        // Renk ataması: k renk bütçesine sıkıştır
+        const assigned = g.optimalColors.map((col) => col % k);
+
+        // Çakışmaları bul
+        let conflicts = 0;
+        const conflictEdges = new Set<number>();
+        g.edges.forEach(([u, v], idx) => {
+          if (assigned[u] === assigned[v]) {
+            conflicts++;
+            conflictEdges.add(idx);
+          }
+        });
+
+        // Kenarları çiz
+        g.edges.forEach(([u, v], idx) => {
+          const p1 = pos[u];
+          const p2 = pos[v];
+          const isConf = conflictEdges.has(idx);
+
+          ctx.save();
+          ctx.strokeStyle = isConf ? c.danger : c.muted;
+          ctx.lineWidth = isConf ? 4 : 2.2;
+          if (isConf) ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (isConf) {
+            const mx = (p1.x + p2.x) / 2;
+            const my = (p1.y + p2.y) / 2;
+            ctx.fillStyle = c.danger;
+            ctx.beginPath();
+            ctx.arc(mx, my, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('!', mx, my);
+          }
+          ctx.restore();
+        });
+
+        // Düğümleri çiz
+        g.nodes.forEach((n, i) => {
+          const p = pos[i];
+          const colIdx = assigned[i];
+
+          ctx.save();
+          ctx.fillStyle = PALETTE[colIdx];
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.id, p.x, p.y);
+          ctx.restore();
+        });
+
+        // Üst başlık ve renk paleti göstergesi
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${g.name} — k = ${fmt(k, 0)} renk`, 14, 10);
+
+        for (let i = 0; i < k; i++) {
+          const rx = W - 18 - (k - 1 - i) * 24;
+          ctx.fillStyle = PALETTE[i];
+          ctx.beginPath();
+          ctx.arc(rx, 17, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Alt lejant (aktif renk isimleri)
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`Palet: ${PALETTE_NAMES.slice(0, k).join(', ')}`, 14, H - 6);
+
+        // Readout güncelleme
+        out('chi').textContent = fmt(g.chi, 0);
+        out('conf').textContent = fmt(conflicts, 0);
+        const stEl = out('st');
+        if (conflicts === 0) {
+          stEl.textContent = k === g.chi ? 'Optimal Boyama! ✓' : 'Geçerli Boyama ✓';
+          stEl.style.color = 'var(--success)';
+        } else {
+          stEl.textContent = `Çakışma Var! (En az ${g.chi} renk gerek) ✕`;
+          stEl.style.color = 'var(--danger)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-gcolor')) customElements.define('am-gcolor', AmGColor);
+</script>
+
+<style>
+  am-gcolor { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

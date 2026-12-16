@@ -1,0 +1,174 @@
+---
+title: "Nokta Çarpım, İki Vektör Arasındaki Açı ve Dik İzdüşüm"
+description: Nokta çarpımın (iç çarpım) cebirsel ve geometrik tanımları, diklik (ortogonallik) testi, iki vektör arasındaki açı hesabı ve dik izdüşüm vektörü.
+unit: vektorler
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "İki vektörün nokta çarpımını hem bileşenlerden ($u_x v_x + u_y v_y$) hem de açı formülünden ($\\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$) hesaplamak"
+  - "Nokta çarpımın işaretinden aradaki açının dar, dik veya geniş olduğunu okumak ve $\\vec{u} \\cdot \\vec{v} = 0$ diklik testini uygulamak"
+  - "Bir vektörün başka bir vektör üzerindeki skaler ve vektörel dik izdüşümünü hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DotProductSim from '../../../components/sims/DotProductSim.astro';
+
+## İki vektör ne kadar "aynı yöne bakıyor"?
+
+Bir bavulu yerde sürüklediğini düşün. Kolu yatayla $30^\circ$ açıyla çekersen kuvvetinin çoğu bavulu ileri taşır; tam dik ($90^\circ$) yukarı çekersen ileri doğru **hiç iş yapmazsın**; ters yöne çekersen bavulu yavaşlatırsın.
+
+İki vektörün **ne ölçüde aynı doğrultuda iş birliği yaptığını** ölçen tek sayıya **nokta çarpım** (iç çarpım) denir. Sonuç bir vektör değil, **tek bir gerçel sayıdır**! Bu tek sayı sayesinde üçgen çizmeden iki vektör arasındaki açıyı, diklik kontrolünü ve gölge (izdüşüm) uzunluğunu anında bulabilirsin.
+
+### İki Yüzlü Harika Formül: Cebir ve Geometri Buluşuyor
+
+$\vec{u} = (u_x, u_y)$ ve $\vec{v} = (v_x, v_y)$ vektörlerinin nokta çarpımı iki eşdeğer yolla tanımlanır:
+
+1. **Cebirsel (bileşen) tanım:** Aynı eksendeki bileşenleri çarp ve topla.
+$$
+\vec{u} \cdot \vec{v} = u_x v_x + u_y v_y \qquad \text{(3B'de } + u_z v_z \text{)}
+$$
+
+2. **Geometrik (açı) tanım:** Uzunlukları aradaki $\theta \in [0^\circ, 180^\circ]$ açısının kosinüsüyle çarp.
+$$
+\vec{u} \cdot \vec{v} = \|\vec{u}\|\,\|\vec{v}\|\cos\theta
+$$
+
+Bu iki ifadenin aynı sayıya eşit olması (Kosinüs Teoreminin doğrudan sonucudur!) bize inanılmaz bir süper güç verir: bileşenleri bilinen herhangi iki vektör arasındaki açının kosinüsünü hemen çekebiliriz:
+
+$$
+\cos\theta = \frac{\vec{u} \cdot \vec{v}}{\|\vec{u}\|\,\|\vec{v}\|}
+$$
+
+| Aradaki Açı $\theta$ | $\cos\theta$ Değeri | Nokta Çarpım $\vec{u} \cdot \vec{v}$ | Geometrik Yorum |
+| :---: | :---: | :---: | :--- |
+| $\theta = 0^\circ$ | $+1$ | $+\|\vec{u}\|\|\vec{v}\|$ | Tam aynı yönlü (maksimum iş birliği) |
+| $0^\circ < \theta < 90^\circ$ | Pozitif ($> 0$) | **Pozitif** ($> 0$) | Dar açı; gölge $\vec{v}$ ile aynı yönde |
+| $\theta = 90^\circ$ | **$0$** | **$0$** | **Dik (ortogonal)** vektörler! |
+| $90^\circ < \theta < 180^\circ$ | Negatif ($< 0$) | **Negatif** ($< 0$) | Geniş açı; gölge $\vec{v}$'nin ters yönünde |
+| $\theta = 180^\circ$ | $-1$ | $-\|\vec{u}\|\|\vec{v}\|$ | Tam zıt yönlü |
+
+### Diklik (Ortogonallik) ve Dik İzdüşüm
+
+Tablodaki en kritik satır $\theta = 90^\circ$ durumudur: sıfırdan farklı iki vektörün dik olması için gerek ve yeter şart **$\vec{u} \cdot \vec{v} = 0$** olmasıdır. Ayrıca bir vektörü kendisiyle çarptığında $\vec{u} \cdot \vec{u} = \|\vec{u}\|^2$ çıkar.
+
+$\vec{u}$'nun $\vec{v}$ doğrusu üzerine düşen gölgesinin işaretli uzunluğuna **skaler izdüşüm** denir ve $\|\vec{u}\|\cos\theta = \dfrac{\vec{u}\cdot\vec{v}}{\|\vec{v}\|}$ ile bulunur. Bu gölgeyi $\vec{v}$ yönünde bir vektör olarak yazmak için $\hat{v} = \vec{v}/\|\vec{v}\|$ ile çarparız (**dik izdüşüm vektörü**):
+
+$$
+\operatorname{proj}_{\vec{v}}\vec{u} = \left(\frac{\vec{u} \cdot \vec{v}}{\|\vec{v}\|^2}\right)\vec{v} = \left(\frac{\vec{u} \cdot \vec{v}}{\vec{v} \cdot \vec{v}}\right)\vec{v}
+$$
+
+<Callout type="formul" title="Nokta Çarpım, Açı ve İzdüşüm Özeti">
+$$
+\vec{u} \cdot \vec{v} = u_x v_x + u_y v_y = \|\vec{u}\|\,\|\vec{v}\|\cos\theta
+$$
+$$
+\vec{u} \perp \vec{v} \iff \vec{u} \cdot \vec{v} = 0 \qquad\qquad \vec{u} \cdot \vec{u} = \|\vec{u}\|^2
+$$
+$$
+\operatorname{proj}_{\vec{v}}\vec{u} = \frac{\vec{u} \cdot \vec{v}}{\|\vec{v}\|^2}\,\vec{v}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Paydadaki vektöre ve kareye dikkat!">
+İzdüşüm formülünde $\operatorname{proj}_{\vec{v}}\vec{u}$ ("$\vec{u}$'nun $\vec{v}$ üzerine izdüşümü") hesaplanırken paydada her zaman **üzerine düşülen** vektörün karesi $\|\vec{v}\|^2$ bulunur, $\|\vec{u}\|^2$ değil! Kareyi unutursan birim vektör yerine $\vec{v}$'nin kendisiyle çarpmış olursun ve uzunluk $\|\vec{v}\|$ kat hatalı çıkar. Ayrıca nokta çarpımda $(\vec{u}\cdot\vec{v})\cdot\vec{w}$ yazılmaz; çünkü $\vec{u}\cdot\vec{v}$ bir sayıdır, onu $\vec{w}$ ile skaler çarparsın: $(\vec{u}\cdot\vec{v})\vec{w}$.
+</Callout>
+
+## Simülasyonla keşfet: Nokta Çarpım ve Dik İzdüşüm
+
+Aşağıdaki simülasyonda açının nokta çarpımı ve izdüşüm gölgesini nasıl yönettiğini 3 adımda keşfet:
+
+1. **90° diklik mucizesini gör:** Açı sürgüsünü tam **$\theta = 90^\circ$** konumuna getir; $\vec{u}$'nun $\vec{v}$ üzerindeki gölgesinin sıfıra çöktüğünü, `u · v = 0` olduğunu ve yeşil **`✓ 90° ⇒ u · v = 0`** rozetinin yandığını gözlemle.
+2. **Geniş açıya geç:** Açıyı $120^\circ$ veya $150^\circ$ yap; izdüşüm okunun kırmızıya dönerek $\vec{v}$'nin **ters tarafına** düştüğünü ve nokta çarpımın negatif değer aldığını gör.
+3. **Uzunluk etkisini test et:** $\theta = 60^\circ$ iken $\|u\| = 4$ ve $\|v\| = 3$ değerlerini değiştir; skaler izdüşümün yalnızca $\|u\|$ ve $\theta$'ya bağlı olduğunu, $\|v\|$'yi değiştirdiğinde gölgenin boyunun değişmediğini ama $u \cdot v$'nin orantılı arttığını doğrula.
+
+<DotProductSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Nokta çarpım aslında "gölge uzunluğu × taban uzunluğu"dur! Bu yüzden $\theta = 90^\circ$ olduğunda gölge yok olur ve $\vec{u}$ ile $\vec{v}$ ne kadar uzun olursa olsun nokta çarpım sıfır kalır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Cauchy–Schwarz ve kosinüs benzerliği">
+İç çarpım uzaylarında **$|\vec{u} \cdot \vec{v}| \le \|\vec{u}\|\|\vec{v}\|$** (**Cauchy–Schwarz eşitsizliği**) geçerlidir; $\cos\theta$'nın $[-1, 1]$ aralığında kalmasının sebebi budur. Yapay zekâda iki metnin anlamsal yakınlığı yüksek boyutlu vektörlerin **kosinüs benzerliği** ile ölçülür; lineer cebirde ise dik izdüşüm, **Gram–Schmidt ortogonalleştirme** algoritmasının kalbidir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Diklik şartı ve aradaki açı">
+$\vec{u} = (3, -2)$ ve $\vec{v} = (k, 6)$ vektörleri birbirine **dik** olduğuna göre $k$ kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Diklik koşulunu yaz:**
+İki vektörün dik olması için nokta çarpımları sıfır olmalıdır:
+$$
+\vec{u} \cdot \vec{v} = 0
+$$
+
+**2. Adım — Bileşenleri çarpıp topla:**
+$$
+3 \cdot k + (-2) \cdot 6 = 0 \implies 3k - 12 = 0 \implies 3k = 12 \implies k = 4
+$$
+
+**Kontrol:** $\vec{u} = (3, -2)$ ve $\vec{v} = (4, 6)$ için $3(4) + (-2)(6) = 12 - 12 = 0$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Uzunluk toplamından nokta çarpım">
+$\|\vec{u}\| = 3$, $\|\vec{v}\| = 5$ ve $\|\vec{u} + \vec{v}\| = 7$ olduğuna göre $\vec{u}$ ile $\vec{v}$ vektörleri arasındaki açı $\theta$ kaç derecedir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Bileşenler verilmemiş! Doğrudan $\cos\theta$ aramak yerine $\|\vec{u} + \vec{v}\|^2 = (\vec{u} + \vec{v}) \cdot (\vec{u} + \vec{v})$ özdeşliğini açmalısın!
+
+**1. Adım — Kareyi nokta çarpımla aç:**
+$$
+\|\vec{u} + \vec{v}\|^2 = \|\vec{u}\|^2 + 2(\vec{u} \cdot \vec{v}) + \|\vec{v}\|^2
+$$
+
+**2. Adım — Verilen uzunlukları yerleştir:**
+$$
+7^2 = 3^2 + 2(\vec{u} \cdot \vec{v}) + 5^2 \implies 49 = 9 + 2(\vec{u} \cdot \vec{v}) + 25
+$$
+$$
+49 - 34 = 2(\vec{u} \cdot \vec{v}) \implies \vec{u} \cdot \vec{v} = \frac{15}{2}
+$$
+
+**3. Adım — Açıyı bul:**
+$$
+\cos\theta = \frac{\vec{u} \cdot \vec{v}}{\|\vec{u}\|\,\|\vec{v}\|} = \frac{15/2}{3 \cdot 5} = \frac{1}{2} \implies \theta = 60^\circ
+$$
+
+**Kontrol:** $\|\vec{u} + \vec{v}\|^2 = 9 + 25 + 2(3)(5)(1/2) = 49 = 7^2$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\vec{u} = (2, -1, 3)$ ve $\vec{v} = (-4, 2, 1)$ vektörleri arasındaki açı hakkında aşağıdakilerden hangisi doğrudur?"
+  options={["Dar açıdır (0° < θ < 90°)", "Dik açıdır (θ = 90°)", "Geniş açıdır (90° < θ < 180°)", "Vektörler aynı yönlüdür (θ = 0°)"]}
+  answer={2}
+  explanation="Nokta çarpımı hesapla: $\vec{u} \cdot \vec{v} = 2(-4) + (-1)(2) + 3(1) = -8 - 2 + 3 = -7 < 0$. Nokta çarpım negatif olduğundan aradaki açı geniştir."
+/>
+
+<NumericQuestion
+  question="$\vec{u} = (4, 3)$ ve $\vec{v} = (1, -2)$ vektörlerinin nokta çarpımı $\vec{u} \cdot \vec{v}$ kaçtır?"
+  answer={-2}
+  tolerance={0.02}
+  unit=""
+  hint="Aynı eksendeki bileşenleri çarp ve topla: $u_x v_x + u_y v_y$."
+  explanation="$\vec{u} \cdot \vec{v} = 4(1) + 3(-2) = 4 - 6 = -2$."
+/>
+
+<NumericQuestion
+  question="$\vec{u} = (6, 2)$ vektörünün $\vec{v} = (3, 4)$ vektörü üzerindeki skaler dik izdüşümü kaçtır?"
+  answer={5.2}
+  tolerance={0.05}
+  unit=""
+  hint="Skaler izdüşüm formülü: $\frac{\vec{u} \cdot \vec{v}}{\|\vec{v}\|}$."
+  explanation="$\vec{u} \cdot \vec{v} = 6(3) + 2(4) = 26$ ve $\|\vec{v}\| = \sqrt{3^2 + 4^2} = 5$. Skaler izdüşüm $26 / 5 = 5{,}2$ olur."
+/>
+
+## Özet
+
+- **Nokta çarpım**, iki vektörü tek bir sayıya bağlar: $\vec{u} \cdot \vec{v} = u_x v_x + u_y v_y = \|\vec{u}\|\|\vec{v}\|\cos\theta$.
+- Sıfırdan farklı iki vektörün **dik** olması ancak ve ancak **$\vec{u} \cdot \vec{v} = 0$** olmasıyla mümkündür; işaret pozitifse açı dar, negatifse geniştir.
+- $\vec{u}$'nun $\vec{v}$ üzerine dik izdüşüm vektörü $\operatorname{proj}_{\vec{v}}\vec{u} = \dfrac{\vec{u} \cdot \vec{v}}{\|\vec{v}\|^2}\,\vec{v}$ formülüyle bulunur.

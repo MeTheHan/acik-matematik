@@ -1,0 +1,175 @@
+---
+title: "De Moivre Teoremi ve Birliğin Kökleri"
+description: De Moivre teoremiyle yüksek kuvvet hesaplama, karmaşık sayıların n. dereceden kökleri, birliğin kökleri ve Argand düzlemindeki düzgün çokgen geometrisi.
+unit: karmasik-sayilar
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - De Moivre teoremiyle $[r(\cos\theta + i\sin\theta)]^n = r^n(\cos n\theta + i\sin n\theta)$ yüksek kuvvetleri saniyeler içinde hesaplamak
+  - $z^n = w$ denkleminin $n$ adet farklı karmaşık kökünü bulup Argand düzleminde düzgün $n$-gen köşeleri olarak çizmek
+  - Birliğin $n$. köklerinin ($z^n = 1$) açı simetrisini, kökler toplamının $0$ olmasını ve trigonometrik uygulamalarını kullanmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DeMoivreRootsSim from '../../../components/sims/DeMoivreRootsSim.astro';
+
+## $(1 + i)^{12}$ sayısını binom açmadan 3 saniyede nasıl hesaplarsın?
+
+Önüne $(1 + i)^{12}$ konulduğunda iki seçeneğin vardır: ya $13$ terimli binom açılımıyla uğraşırsın ya da kutupsal bakış açısını devreye sokarsın. İki karmaşık sayıyı çarparken uzunlukları çarpıp açıları topladığımıza göre, bir sayıyı kendisiyle **$n$ kez çarpmak** uzunluğun $n$. kuvvetini alır, açıyı ise **$n$ ile çarpar!**
+
+Bu fikir yalnızca dev kuvvetleri çözmekle kalmaz, aynı zamanda $z^5 = 1$ gibi denklemlerin gizli geometrisini — birim çemberdeki düzgün çokgenleri — ortaya çıkaran **De Moivre teoremine** ulaşır.
+
+### De Moivre Teoremi: Kuvvet Almak Dönmeyi Çarpmaktır
+
+$z = r(\cos\theta + i\sin\theta) = r e^{i\theta}$ ve herhangi bir $n \in \mathbb{Z}$ tam sayısı için:
+
+$$
+z^n = \big[r(\cos\theta + i\sin\theta)\big]^n = r^n(\cos n\theta + i\sin n\theta) = r^n e^{in\theta}
+$$
+
+Şimdi baştaki soruya dönelim: $1 + i = \sqrt{2}\,\text{cis}\,45^\circ$ olduğundan:
+
+$$
+(1 + i)^{12} = (\sqrt{2})^{12}\,\text{cis}(12 \cdot 45^\circ) = 64\,\text{cis}\,540^\circ = 64\,\text{cis}\,180^\circ = -64
+$$
+
+On üç terimli açılım tek satırda bitti! Ayrıca $(\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta$ eşitliğinde gerçel ve sanal kısımları eşitleyerek $\cos 2\theta$, $\sin 2\theta$, $\cos 3\theta$ gibi katlı açı formüllerini ezbersiz türetebilirsin.
+
+### Karmaşık Kök Bulma ve Birliğin $n$. Kökleri
+
+Peki $w = r\,\text{cis}\,\theta$ verildiğinde **$z^n = w$** denkleminin kaç karmaşık kökü vardır? Bir açıyı $2\pi$ ($360^\circ$) döndürdüğümüzde aynı noktaya geldiğimizden $w = r\,\text{cis}(\theta + 2\pi k)$ yazıp $n$. kökü aldığımızda $k = 0, 1, \dots, n-1$ için **tam $n$ farklı kök** çıkar:
+
+$$
+w_k = \sqrt[n]{r}\left[\cos\left(\frac{\theta + 2\pi k}{n}\right) + i\sin\left(\frac{\theta + 2\pi k}{n}\right)\right] = r^{1/n} e^{i\frac{\theta + 2\pi k}{n}}
+$$
+
+Özel olarak **$z^n = 1$** denkleminin çözümlerine **birliğin $n$. dereceden kökleri** denir. Tüm kökler birim çember üzerindedir, ilki $w_0 = 1$ olur ve ardışık iki kök arasındaki açı **$\Delta\theta = \frac{360^\circ}{n} = \frac{2\pi}{n}$** kadardır.
+
+| Derece ($n$) | Açı Adımı ($\Delta\theta$) | Oluşan Şekil | Birliğin Kökleri ($z^n = 1$) | Kökler Toplamı |
+| :---: | :---: | :--- | :--- | :---: |
+| $2$ | $180^\circ$ ($\pi$) | Doğru parçası | $1,\; -1$ | $0$ |
+| $3$ | $120^\circ$ ($2\pi/3$) | Eşkenar üçgen | $1,\; -\frac{1}{2} + \frac{\sqrt{3}}{2}i,\; -\frac{1}{2} - \frac{\sqrt{3}}{2}i$ | $0$ |
+| $4$ | $90^\circ$ ($\pi/2$) | Kare | $1,\; i,\; -1,\; -i$ | $0$ |
+| $6$ | $60^\circ$ ($\pi/3$) | Düzgün altıgen | $\pm 1,\; \pm\frac{1}{2} \pm \frac{\sqrt{3}}{2}i$ | $0$ |
+| $8$ | $45^\circ$ ($\pi/4$) | Düzgün sekizgen | $\pm 1,\; \pm i,\; \pm\frac{\sqrt{2}}{2} \pm \frac{\sqrt{2}}{2}i$ | $0$ |
+
+Geometrik olarak bu $n$ vektör birim çemberi kusursuz bir simetriyle paylaştığı için ağırlık merkezleri tam orijindedir; bu da cebirsel olarak $z^n - 1 = 0$ denkleminde $z^{n-1}$ teriminin katsayısı sıfır olduğundan **kökler toplamının daima $0$** ($\sum_{k=0}^{n-1} w_k = 0$) olduğunu doğrular!
+
+<Callout type="formul" title="De Moivre Teoremi ve n. Dereceden Kökler">
+$$
+\big[r\,\text{cis}\,\theta\big]^n = r^n\,\text{cis}(n\theta) \qquad (n \in \mathbb{Z})
+$$
+$$
+z^n = r\,\text{cis}\,\theta \implies w_k = \sqrt[n]{r}\,\text{cis}\left(\frac{\theta + 360^\circ k}{n}\right), \quad k \in \{0, 1, \dots, n-1\}
+$$
+$$
+z^n = 1 \text{ için } \sum_{k=0}^{n-1} w_k = 0 \qquad\text{ve}\qquad w_k = (w_1)^k
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınav tuzağı: 360°k periyodunu unutma!">
+$z^4 = 16\,\text{cis}\,80^\circ$ çözerken sadece açıyı $4$'e bölüp $2\,\text{cis}\,20^\circ$ bulmak yetmez! Diğer kökler $\Delta\theta = 90^\circ$ ekleyerek gelir: $2\,\text{cis}\,110^\circ$, $2\,\text{cis}\,200^\circ$ ve $2\,\text{cis}\,290^\circ$. $k$ daima $0$'dan $n-1$'e kadar gider.
+</Callout>
+
+## Simülasyonla keşfet: Birliğin Kökleri ve Düzgün Çokgenler
+
+Aşağıdaki simülasyonda $z^n = 1$ köklerinin çokgen geometrisini 3 adımda gözlemle:
+
+1. **Düzgün beşgeni incele:** $n = 5$ iken açı adımının $\Delta\theta = 72^\circ$ olduğunu ve $w_0 = 1$'in daima sabit kaldığını gör.
+2. **Çift ve tek $n$ farkını yakala:** **`n = 3 (Üçgen)`**, **`n = 4 (Kare)`** ve **`n = 6 (Altıgen)`** arasında geç; $n$ çiftken $-1$'in her zaman kök olduğunu, tekken olmadığını fark et.
+3. **Sürgüyü $n = 8$'e çek:** Düzgün sekizgende $w_1$'in $45^\circ$ açıda durduğunu ve kuvvetlerinin tüm köşeleri gezdiğini doğrula.
+
+<DeMoivreRootsSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Birliğin $n$. kökleri yalnızca $n$ tane sayı değildir; her biri $w_1 = e^{i2\pi/n}$ ilk kökünün bir kuvvetidir ($w_k = w_1^k$) ve simetrik yerleşimleri nedeniyle toplamları her zaman sıfır olur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Devirli gruplar, FFT ve Cebirin Temel Teoremi">
+Birliğin $n$. kökleri $\mu_n = \{1, w_1, \dots, w_1^{n-1}\}$, çarpma altında $\mathbb{Z}/n\mathbb{Z}$'ye izomorfik bir **devirli grup** oluşturur. **Hızlı Fourier Dönüşümü (FFT)**, sinyal işleme ve polinom çarpımını $O(N^2)$'den $O(N \log N)$'e indirirken bu simetriyi kullanır. Ayrıca **Cebirin Temel Teoremi**, $n$. derece her karmaşık polinomun $\mathbb{C}$'de tam $n$ kökü olduğunu garanti eder.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): De Moivre ile yüksek kuvvet hesaplama">
+$z = 1 + \sqrt{3}\,i$ olduğuna göre $z^6$ karmaşık sayısını bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — $z$'yi kutupsal biçime çevir:**
+- Modül: $r = \sqrt{1^2 + (\sqrt{3})^2} = \sqrt{4} = 2$
+- Argüman: $\cos\theta = \frac{1}{2}$, $\sin\theta = \frac{\sqrt{3}}{2}$ (1. bölge) $\implies \theta = 60^\circ$.
+
+Yani $z = 2\,\text{cis}\,60^\circ$.
+
+**2. Adım — De Moivre teoremini uygula:**
+$$
+z^6 = 2^6\,\text{cis}(6 \cdot 60^\circ) = 64\,\text{cis}\,360^\circ
+$$
+
+**3. Adım — Kartezyen sonuca dön:**
+$\cos 360^\circ = 1$ ve $\sin 360^\circ = 0$ olduğundan:
+$$
+z^6 = 64(1 + 0i) = 64
+$$
+
+**Kontrol:** $z^3 = 8\,\text{cis}\,180^\circ = -8$ olduğundan $z^6 = (-8)^2 = 64$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Karmaşık küp kökler ve üçgenin alanı">
+$z^3 = -8i$ denkleminin tüm karmaşık köklerini bulunuz ve Argand düzleminde bu köklerin oluşturduğu üçgenin alanını hesaplayınız.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $-8i$ negatif sanal eksendedir; argümanı $90^\circ$ değil **$270^\circ$**'dir!
+
+**1. Adım — Sağ tarafı kutupsal yaz:**
+$-8i = 8\,\text{cis}\,270^\circ$.
+
+**2. Adım — Kök formülünü $n = 3$ için uygula:**
+Modül $\sqrt[3]{8} = 2$, başlangıç açısı $\frac{270^\circ}{3} = 90^\circ$ ve açı adımı $\Delta\theta = \frac{360^\circ}{3} = 120^\circ$ olur:
+- $k = 0$: $w_0 = 2\,\text{cis}\,90^\circ = 2i$
+- $k = 1$: $w_1 = 2\,\text{cis}\,210^\circ = -\sqrt{3} - i$
+- $k = 2$: $w_2 = 2\,\text{cis}\,330^\circ = \sqrt{3} - i$
+
+**3. Adım — Eşkenar üçgenin alanını bul:**
+Üç kök, yarıçapı $R = 2$ olan çemberde merkez açıları $120^\circ$ olan üç eş dilim oluşturur:
+$$
+\text{Alan} = 3 \cdot \left(\frac{1}{2} R^2 \sin 120^\circ\right) = 3 \cdot \frac{1}{2} \cdot 4 \cdot \frac{\sqrt{3}}{2} = 3\sqrt{3}
+$$
+
+**Kontrol:** $w_0 + w_1 + w_2 = 2i + (-\sqrt{3} - i) + (\sqrt{3} - i) = 0$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$z^6 = 64$ denkleminin Argand düzlemindeki köklerinin oluşturduğu düzgün altıgenin ardışık iki köşesi arasındaki merkez açı kaç derecedir?"
+  options={["30°", "45°", "60°", "72°"]}
+  answer={2}
+  explanation="$z^n = w$ denkleminin kökleri çemberi $n$ eşit parçaya böler. $n = 6$ için merkez açı $\Delta\theta = \frac{360^\circ}{6} = 60^\circ$ olur."
+/>
+
+<NumericQuestion
+  question="$z = \sqrt{2}\,(\cos 15^\circ + i\sin 15^\circ)$ olduğuna göre $z^6$ sayısının modülü $|z^6|$ kaçtır?"
+  answer={8}
+  tolerance={0.02}
+  unit=""
+  hint="De Moivre teoremine göre $|z^n| = |z|^n$ olur."
+  explanation="$|z| = \sqrt{2}$ olduğundan $|z^6| = (\sqrt{2})^6 = 2^3 = 8$."
+/>
+
+<NumericQuestion
+  question="$z^5 = 1$ denkleminin beş karmaşık kökü $w_0, w_1, w_2, w_3, w_4$ ise $w_0 + w_1 + w_2 + w_3 + w_4$ toplamı kaçtır?"
+  answer={0}
+  tolerance={0.02}
+  unit=""
+  hint="Birliğin n. kökleri birim çemberde simetrik dağılır; ağırlık merkezleri orijindir."
+  explanation="Her $n \ge 2$ için birliğin $n$. köklerinin toplamı $0$'dır."
+/>
+
+## Özet
+
+- **De Moivre teoremi**, $[r\,\text{cis}\,\theta]^n = r^n\,\text{cis}(n\theta)$ eşitliğiyle yüksek karmaşık kuvvetleri tek adımda hesaplar.
+- $z^n = r\,\text{cis}\,\theta$ denkleminin tam **$n$ farklı kökü** vardır; bu kökler yarıçapı $\sqrt[n]{r}$ olan çemberde $\Delta\theta = 360^\circ/n$ aralıkla bir düzgün $n$-gen oluşturur.
+- **Birliğin $n$. kökleri** ($z^n = 1$) $w_k = e^{i2\pi k/n}$ biçimindedir, her biri $w_1$'in kuvvetidir ve tüm köklerin toplamı daima **$0$**'dır.

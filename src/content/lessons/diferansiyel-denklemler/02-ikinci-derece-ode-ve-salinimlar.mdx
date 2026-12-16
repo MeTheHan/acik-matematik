@@ -1,0 +1,175 @@
+---
+title: "İkinci Derece Diferansiyel Denklemler ve Sönümlü Salınımlar"
+description: "Sabit katsayılı ikinci derece homojen diferansiyel denklemler, karakteristik polinom, az sönümlü, kritik sönümlü ve aşırı sönümlü salınım rejimleri ile zorlanmış rezonans."
+unit: diferansiyel-denklemler
+order: 2
+duration: 22
+level: İleri
+objectives:
+  - "Sabit katsayılı ikinci derece homojen denklemi karakteristik ikinci derece polinoma indirgemek"
+  - "Diskriminant ve sönüm oranı (zeta) üzerinden az sönümlü, kritik sönümlü ve aşırı sönümlü rejimleri ayırt etmek"
+  - "Belirsiz katsayılar yöntemiyle zorlanmış salınımlarda özel çözümü ve rezonans koşulunu belirlemek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DampedOscSim from '../../../components/sims/DampedOscSim.astro';
+
+## Otomobil amortisöründen gökdelenlere: Evrenin ritmi ikinci derecedendir
+
+Arabanla bir kasisten geçtiğinde süspansiyon yayları neden beş dakika boyunca zıplamaya devam etmez? Ya da neden bir kapı hidroliği kapıyı ne sertçe çarpar ne de dakikalarca kapanmayı bekletir? Çünkü doğadaki mekanik ve elektriksel sistemlerin neredeyse tamamı Newton'un ikinci yasası ($F = ma = m y''$) ya da Kirchhoff gerilim yasası gereği **ikinci derece doğrusal diferansiyel denklemlerle** yönetilir:
+
+$$
+m y'' + c y' + k y = F(t)
+$$
+
+Burada $m$ kütle (eylemsizlik), $c$ sürtünme veya amortisör katsayısı (sönüm), $k$ ise yay sertliğidir. Sağ taraf $F(t) = 0$ olduğunda sistem dış kuvvet olmadan kendi hâlinde salınır (**homojen denklem**). Denklemi $m$'ye bölüp mühendislik standart biçimine yazdığımızda karşımıza şu zarif form çıkar:
+
+$$
+y'' + 2\zeta\omega_0 y' + \omega_0^2 y = 0
+$$
+
+Burada $\omega_0 = \sqrt{k/m}$ sistemin **doğal açısal frekansı**, $\zeta = \dfrac{c}{2\sqrt{mk}}$ ise boyutsuz **sönüm oranı (zeta)** olarak adlandırılır. Tüm hareketin karakteri yalnızca $\zeta$ sayısının $1$'den küçük, eşit veya büyük olmasına bağlıdır!
+
+### Karakteristik Denklem: Türevi Cebire Çevirmek
+
+Sabit katsayılı $a y'' + b y' + c y = 0$ denklemini çözmek için en güçlü sezgimiz üstel fonksiyonların türev altında şekil değiştirmemesidir: $y(t) = e^{rt}$ denemesini yerine koyduğunda $(a r^2 + b r + c)e^{rt} = 0$ elde edersin. $e^{rt} > 0$ daima sıfırdan farklı olduğu için geriye yalnızca cebirsel **karakteristik denklem** kalır:
+
+$$
+a r^2 + b r + c = 0 \qquad (\Delta = b^2 - 4ac)
+$$
+
+İkinci derece bir denklemin diskriminantı $\Delta$ üç olasılık sunar ve bu üç olasılık fiziksel dünyanın üç temel sönüm rejimine bire bir karşılık gelir:
+
+| Diskriminant / Sönüm | Karakteristik Kökler | Genel Çözüm $y_h(t)$ | Fiziksel Davranış |
+| :--- | :--- | :--- | :--- |
+| $\Delta > 0$ ($\zeta > 1$) | İki farklı gerçel kök $r_1, r_2$ | $C_1 e^{r_1 t} + C_2 e^{r_2 t}$ | **Aşırı sönümlü:** Salınım yok; bal içinde hareket gibi yavaşça dengeye döner |
+| $\Delta = 0$ ($\zeta = 1$) | Çakışık gerçel kök $r_1 = r_2 = r$ | $(C_1 + C_2 t)e^{rt}$ | **Kritik sönümlü:** Salınım yapmadan dengeye en hızlı ulaşan ideal sınır |
+| $\Delta < 0$ ($0 < \zeta < 1$) | Karmaşık eşlenik $\alpha \pm i\beta$ | $e^{\alpha t}\bigl(C_1\cos\beta t + C_2\sin\beta t\bigr)$ | **Az sönümlü:** Genliği üstel zarf içinde küçülen salınımlar |
+| $\alpha = 0$ ($\zeta = 0$) | Saf sanal kök $\pm i\omega_0$ | $C_1\cos\omega_0 t + C_2\sin\omega_0 t$ | **Sönümsüz harmonik:** Enerji kaybı olmadan sonsuz periyodik salınım |
+
+Karmaşık köklerde Euler özdeşliği ($e^{i\beta t} = \cos\beta t + i\sin\beta t$) devreye girer: gerçel kısım $\alpha = -\zeta\omega_0$ üstel sönüm zarfını belirlerken, sanal kısım $\beta = \omega_0\sqrt{1 - \zeta^2}$ gözlenen **sönümlü salınım frekansını** verir.
+
+### Homojen Olmayan Denklemler ve Rezonans
+
+Eğer sisteme dışarıdan bir $g(t)$ kuvveti uygulanıyorsa ($a y'' + b y' + c y = g(t)$), genel çözüm iki parçanın toplamıdır: $y(t) = y_h(t) + y_p(t)$. Burada $y_h(t)$ homojen kısmın genel çözümü, $y_p(t)$ ise sağ tarafa uygun olarak seçilen **özel çözümdür**. **Belirsiz katsayılar yönteminde**, $g(t)$ bir polinom, üstel veya trigonometrik fonksiyon ise $y_p(t)$ için aynı aileden bir aday yazılır.
+
+Eğer sönümsüz bir sisteme ($y'' + \omega_0^2 y = F_0 \cos(\omega t)$) tam olarak kendi doğal frekansında ($\omega = \omega_0$) dış kuvvet uygularsan, aday çözüm homojen çözümle çakışır ve $t$ ile çarpılır: $y_p(t) = A t \sin(\omega_0 t)$. Genlik zamanla sınırsız büyür; işte buna **rezonans** denir.
+
+<Callout type="formul" title="İkinci Derece Sabit Katsayılı ODE Özeti">
+$$
+y'' + 2\zeta\omega_0 y' + \omega_0^2 y = 0 \implies r_{1,2} = \omega_0\Bigl(-\zeta \pm \sqrt{\zeta^2 - 1}\Bigr)
+$$
+$$
+\text{Homojen olmayan genel çözüm: } \quad y(t) = y_h(t) + y_p(t)
+$$
+</Callout>
+
+<Callout type="dikkat" title="Çakışık kök ve özel çözüm çakışmasında 't' çarpanını unutma!">
+Diskriminant $\Delta = 0$ çıktığında $y_h(t) = C_1 e^{rt} + C_2 e^{rt}$ yazarsan iki terim doğrusal bağımlı olur ve ikinci sabiti kaybedersin; doğru ikinci çözüm mutlaka **$t e^{rt}$** olmalıdır! Aynı şekilde homojen olmayan denklemde $g(t) = e^{2t}$ iken $r = 2$ zaten karakteristik kökse, özel çözüm adayı $A e^{2t}$ yerine **$A t e^{2t}$** (çift kökse $A t^2 e^{2t}$) alınmalıdır.
+</Callout>
+
+## Simülasyonla keşfet: Sönümlü Salınımlar ve Kritik Sınır
+
+Aşağıdaki simülasyonda sönüm oranı $\zeta$'yı değiştirerek üç fiziksel rejimi 3 adımda karşılaştır:
+
+1. **Az sönümlü zarfı gör:** Başlangıçtaki **$\zeta = 0{,}25$** değerinde eğrinin kesikli turuncu üstel zarf içinde salındığını ve köklerin karmaşık eşlenik olduğunu incele.
+2. **Kritik sönümün hızını yakala:** **Kritik Sönüm ($\zeta = 1$)** butonuna tıkla; eğrinin kesikli referans çizgisiyle tam çakıştığını, sıfırın altına hiç inmeden (salınım yapmadan) dengeye en hızlı şekilde oturduğunu gör.
+3. **Aşırı sönümü kıyasla:** Sürgüyü **$\zeta = 1{,}75$** değerine çek; şaşırtıcı biçimde daha fazla sürtünmenin sistemi dengeye daha *yavaş* getirdiğini ve iki farklı gerçel kök oluştuğunu gözlemle.
+
+<DampedOscSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Mühendisler otomobil amortisörlerini, asansör frenlerini ve hassas ölçüm ibrelerini genellikle $\zeta \approx 0{,}7\text{–}1{,}0$ aralığında tasarlar: $\zeta$ çok küçükse sistem rahatsız edici biçimde sallanır, $\zeta > 1$ ise hantal ve yavaş kalır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Wronskian ve Parametrelerin Değişimi">
+İki çözüm $y_1, y_2$'nin bir temel çözüm kümesi oluşturması için **Wronskian determinantının** $W(y_1, y_2) = y_1 y_2' - y_1' y_2 \neq 0$ olması gerekir. Sağ taraf $g(t) = \sec t$ veya $\ln t$ gibi belirsiz katsayılar yönteminin kapsamadığı bir fonksiyonsa, Wronskian üzerinden kurulan **Parametrelerin Değişimi (Variation of Parameters)** yöntemi her sürekli $g(t)$ için özel çözümü garanti eder.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Az sönümlü başlangıç değer problemi">
+$y'' + 2y' + 5y = 0$ denkleminin $y(0) = 2$ ve $y'(0) = 2$ başlangıç koşullarını sağlayan özel çözümünü bul.
+
+<Fragment slot="cozum">
+**1. Adım — Karakteristik denklemi çöz:**
+$$
+r^2 + 2r + 5 = 0 \implies \Delta = 4 - 20 = -16 < 0
+$$
+Kökler $r_{1,2} = \dfrac{-2 \pm 4i}{2} = -1 \pm 2i$ olur ($\alpha = -1$, $\beta = 2$).
+
+**2. Adım — Genel çözümü yaz:**
+$$
+y(t) = e^{-t}\bigl(C_1\cos 2t + C_2\sin 2t\bigr)
+$$
+
+**3. Adım — Başlangıç koşullarını uygula:**
+- $y(0) = 1 \cdot (C_1 \cdot 1 + 0) = 2 \implies C_1 = 2$.
+- Türevi al: $y'(t) = -e^{-t}(C_1\cos 2t + C_2\sin 2t) + e^{-t}(-2C_1\sin 2t + 2C_2\cos 2t)$.
+- $y'(0) = -C_1 + 2C_2 = 2 \implies -2 + 2C_2 = 2 \implies C_2 = 2$.
+
+Özel çözüm **$y(t) = 2e^{-t}(\cos 2t + \sin 2t)$** olarak bulunur. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Rezonans çakışmalı özel çözüm">
+$y'' - 4y' + 4y = 6e^{2t}$ homojen olmayan diferansiyel denkleminin genel çözümünü bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Karakteristik denklem $(r - 2)^2 = 0$ çift köke ($r_1 = r_2 = 2$) sahip! Sağ taraftaki $e^{2t}$ terimi hem $e^{2t}$ hem de $t e^{2t}$ ile çakıştığı için özel çözüm adayını **$t^2$** ile çarpmalısın!
+
+**1. Adım — Homojen çözümü yaz:**
+$$
+y_h(t) = (C_1 + C_2 t)e^{2t}
+$$
+
+**2. Adım — Çakışmayan özel çözüm adayını kur:**
+$y_p(t) = A t^2 e^{2t}$ seçelim. Türevlerini al:
+- $y_p' = A(2t + 2t^2)e^{2t}$
+- $y_p'' = A(2 + 8t + 4t^2)e^{2t}$
+
+**3. Adım — Denklemde yerine koy:**
+$$
+y_p'' - 4y_p' + 4y_p = A\bigl[(2 + 8t + 4t^2) - 4(2t + 2t^2) + 4t^2\bigr]e^{2t} = 2A e^{2t}
+$$
+$2A e^{2t} = 6e^{2t} \implies A = 3$ bulunur.
+
+**4. Adım — Genel çözümü birleştir:**
+$$
+y(t) = (C_1 + C_2 t + 3t^2)e^{2t}
+$$
+Kontrol: $t$ ve $t^2$ terimlerinin hepsi sadeleşti, yalnızca sabit $2A$ kaldı! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$y'' + 6y' + k y = 0$ diferansiyel denkleminin **kritik sönümlü** olması için $k$ kaç olmalıdır?"
+  options={["3", "6", "9", "12"]}
+  answer={2}
+  explanation="Kritik sönüm $\Delta = 0$ koşuluna karşılık gelir: $6^2 - 4(1)(k) = 0 \implies 36 - 4k = 0 \implies k = 9$."
+/>
+
+<NumericQuestion
+  question="$y'' + 4y' + 16y = 0$ sönümlü salınım denkleminin sönüm oranı $\zeta$ kaçtır?"
+  answer={0.5}
+  tolerance={0.02}
+  unit=""
+  hint="$\omega_0^2 = 16 \implies \omega_0 = 4$ ve $2\zeta\omega_0 = 4$ eşitliğini kullan."
+  explanation="$\omega_0 = 4$ olduğundan $2\zeta(4) = 4 \implies \zeta = 4/8 = 0{,}5$ (az sönümlü rejim)."
+/>
+
+<NumericQuestion
+  question="$y'' - 5y' + 6y = 12$ denkleminin sabit özel çözümü $y_p$ kaçtır?"
+  answer={2}
+  tolerance={0.02}
+  unit=""
+  hint="Sabit bir aday $y_p = A$ için $y_p' = 0$ ve $y_p'' = 0$ olur."
+  explanation="$0 - 0 + 6A = 12 \implies A = 2$."
+/>
+
+## Özet
+
+- Sabit katsayılı $a y'' + b y' + c y = 0$ denklemi $a r^2 + b r + c = 0$ karakteristik polinomuna dönüşür.
+- $\zeta < 1$ ($\Delta < 0$) **az sönümlü** salınım, $\zeta = 1$ ($\Delta = 0$) **kritik sönüm**, $\zeta > 1$ ($\Delta > 0$) ise **aşırı sönüm** rejimini verir.
+- Homojen olmayan denklemlerde genel çözüm $y = y_h + y_p$'dir; sağ taraf homojen çözümle çakıştığında aday çözümü $t$ (veya çift kökte $t^2$) ile çarparak rezonans terimini elde ederiz.

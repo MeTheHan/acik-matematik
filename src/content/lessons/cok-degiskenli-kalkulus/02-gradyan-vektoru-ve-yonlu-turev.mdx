@@ -1,0 +1,155 @@
+---
+title: "Gradyan Vektörü, Yönlü Türev ve En Dik Yükseliş"
+description: "Gradyan vektörü ∇f tanımı, birim vektör doğrultusunda yönlü türev, en dik yükseliş/iniş yönleri ve eşyükselti eğrilerine diklik."
+unit: cok-degiskenli-kalkulus
+order: 2
+duration: 18
+level: İleri
+objectives:
+  - "İki değişkenli bir skaler alanın gradyan vektörünü (∇f) hesaplamak"
+  - "Birim u yönündeki yönlü türevi D_u f = ∇f · u iç çarpımıyla bulmak"
+  - "Gradyanın eşyükselti eğrilerine dik olduğunu ve en dik yükselişi gösterdiğini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GradientFieldSim from '../../../components/sims/GradientFieldSim.astro';
+
+## Sisli bir dağda zirveye en hızlı hangi yönden çıkarsın?
+
+Kendini yoğun sis altındaki bir dağ yamacında düşün. Zirveyi göremiyorsun ama ayağının altındaki eğimi hissedebiliyorsun. İlk derste yalnızca doğu ($x$) ve kuzey ($y$) yönlerindeki eğimleri ($f_x$ ve $f_y$) ölçmeyi öğrendin. Peki ya herhangi bir açıyla yürürsen eğim ne olur? Ve en önemlisi: **en hızlı yükselmek** için pusulanı tam hangi yöne çevirmelisin?
+
+Bu sorunun cevabı, çok değişkenli kalkülüsün kalbindeki **gradyan vektörüdür ($\nabla f$)**. Sadece topografyada değil, yapay zeka modellerini eğiten *gradyan inişi (gradient descent)* algoritmasının temelinde de bu vektör yatar!
+
+### Gradyan Vektörü ve Yönlü Türev
+
+Türevlenebilir bir $f(x, y)$ fonksiyonunun **gradyanı**, kısmi türevleri tek bir vektörde toplar:
+
+$$
+\nabla f(x, y) = \left\langle \frac{\partial f}{\partial x},\; \frac{\partial f}{\partial y} \right\rangle = f_x\,\mathbf{i} + f_y\,\mathbf{j}
+$$
+
+Boyu $1$ olan bir **birim yön vektörü** $\mathbf{u} = \langle u_1, u_2 \rangle$ ($|\mathbf{u}| = 1$) seçtiğinde, bu yönde ilerlerken $f$'nin anlık değişim hızına **yönlü türev** ($D_{\mathbf{u}} f$) denir. Zincir kuralı gereği yönlü türev, gradyan ile birim vektörün iç çarpımıdır:
+
+$$
+D_{\mathbf{u}} f(x, y) = \nabla f(x, y) \cdot \mathbf{u} = f_x\,u_1 + f_y\,u_2 = |\nabla f|\,\cos\varphi
+$$
+
+Burada $\varphi$, $\nabla f$ ile $\mathbf{u}$ arasındaki açıdır. Bu kosinüs bağıntısı doğanın üç temel kuralını açığa çıkarır:
+
+| Yürüyüş Yönü $\mathbf{u}$ | Açı $\varphi$ | $D_{\mathbf{u}} f$ | Geometrik Anlam |
+| :--- | :---: | :---: | :--- |
+| $\nabla f$ ile aynı yön | $0^\circ$ | $+|\nabla f|$ (**Maks.**) | **En dik yükseliş** yönü |
+| $\nabla f$ ile zıt yön | $180^\circ$ | $-|\nabla f|$ (**Min.**) | **En dik iniş** yönü (gradyan inişi) |
+| $\nabla f$'ye dik yön | $90^\circ$ | $0$ | **Eşyükselti (kontur) eğrisine teğet** |
+| Genel dar açı | $0^\circ < \varphi < 90^\circ$ | $|\nabla f|\cos\varphi > 0$ | Yükseliş var, en dik değil |
+
+### Eşyükselti Eğrilerine Diklik (Ortogonallik)
+
+Bir haritadaki **eşyükselti (kontur) eğrileri**, $f(x, y) = c$ sabit yükseklik çizgileridir. Bu eğri boyunca yürürsen yükseklik değişmez, yani $D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u} = 0$ olur. Bu eşitlik $\nabla f$'nin eşyükselti eğrisine **her noktada $90^\circ$ dik** olduğunu kanıtlar!
+
+<Callout type="formul" title="Gradyan ve Yönlü Türev Altın Formülleri">
+$$
+\nabla f = \langle f_x,\; f_y \rangle \qquad\qquad D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u} \quad (|\mathbf{u}| = 1)
+$$
+$$
+\text{Maks. artış hızı} = |\nabla f| \qquad\qquad \text{En dik yükseliş yönü} = \frac{\nabla f}{|\nabla f|}
+$$
+$$
+\text{En dik iniş yönü} = -\nabla f \qquad\qquad \nabla f \perp \text{Kontur eğrisi } f(x, y) = c
+$$
+</Callout>
+
+<Callout type="dikkat" title="Klasik sınav tuzağı: Birim vektöre dönüştürmeyi unutmak!">
+"$\mathbf{v} = \langle 3, 4 \rangle$ vektörü yönündeki yönlü türevi bul" dendiğinde doğrudan $\nabla f \cdot \mathbf{v}$ hesaplama! $|\mathbf{v}| = 5$ olduğu için önce boyuna bölüp birim vektör $\mathbf{u} = \langle 3/5,\; 4/5 \rangle$ oluştur, ardından $\nabla f \cdot \mathbf{u}$ uygula!
+</Callout>
+
+## Simülasyonla keşfet: Eşyükselti Haritası ve Gradyan Vektörü
+
+Aşağıdaki simülasyonda gradyanın eşyükselti eğrilerine dikliğini ve en dik yükseliş kuralını 3 adımda doğrula:
+
+1. **Diklik kuralını gör:** **Eliptik Tepe ($f(x, y) = 4 - 0{,}5x^2 - y^2$)** seçiliyken $(1{,}2;\; 0{,}8)$ noktasında kırmızı $\nabla f$ okunun orijine değil, mavi eliptik konturun kesikli teğetine **tam $90^\circ$ dik** yöneldiğini incele.
+2. **En dik yükselişi yakala:** Açı $\theta$'yı değiştirerek turuncu $\mathbf{u}$ okunu kırmızı $\nabla f$ üzerine getir; $D_{\mathbf{u}} f$ değerinin $|\nabla f| = 2{,}00$ maksimumuna çıktığını, teğetle hizalandığında ise $0$'a düştüğünü gözlemle.
+3. **Eyer alanını keşfet:** **Eyer Alanı ($f(x, y) = x^2 - y^2$)** butonuna tıkla; konturların hiperbollere dönüştüğünü ve $\nabla f$'nin daima $x$-eksenine tırmanıp $y$-ekseninden uzaklaştığını gör.
+
+<GradientFieldSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kontur çizgilerinin sıklaştığı bölgelerde yükseklik hızla değiştiği için $|\nabla f|$ büyür ve kırmızı ok uzar. Eliptik bir tepede en dik çıkış yönü zirvenin kendisine değil, o anki elipsin normaline doğrudur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Makine öğrenmesinde gradyan inişi">
+Derin öğrenmede kayıp fonksiyonu $L(\mathbf{w})$, milyonlarca ağırlığa bağlı bir skaler alandır. Hatayı en hızlı azaltmak için ağırlıklar her adımda gradyanın **tersi** yönünde güncellenir: $\mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\nabla L(\mathbf{w}_t)$. Burada $\eta > 0$ öğrenme oranı, $-\nabla L$ ise en dik iniş yönüdür.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Birim yön vektörüyle yönlü türev">
+$f(x, y) = x^2 y + 3y^2$ fonksiyonunun $(1, 2)$ noktasında $\mathbf{v} = \langle 3, -4 \rangle$ doğrultusundaki yönlü türevini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Gradyanı hesapla:**
+$f_x = 2xy$ ve $f_y = x^2 + 6y$ olduğundan $\nabla f(1, 2) = \langle 4, 13 \rangle$.
+
+**2. Adım — Birim yön vektörü:**
+$|\mathbf{v}| = \sqrt{3^2 + (-4)^2} = 5 \implies \mathbf{u} = \left\langle \frac{3}{5},\; -\frac{4}{5} \right\rangle$.
+
+**3. Adım — İç çarpım:**
+$$
+D_{\mathbf{u}} f(1, 2) = 4\left(\frac{3}{5}\right) + 13\left(-\frac{4}{5}\right) = \frac{12 - 52}{5} = -8
+$$
+
+**Kontrol:** Negatif değer, bu yönde $f$'nin azaldığını gösterir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): En hızlı soğuma ve sabit sıcaklık yönü">
+Bir levhada sıcaklık $T(x, y) = 100\,e^{-x^2 - 2y^2}$ olsun. $(1, -1)$ noktasında sıcaklığın (a) **en hızlı düştüğü** birim yönü, (b) **değişmediği** bir yön vektörünü bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** En hızlı **soğuma** istendiği için $+\nabla T$ değil **$-\nabla T$** yönünü almalısın!
+
+**1. Adım — Gradyanı bul:**
+$T_x = -200x\,e^{-x^2 - 2y^2}$, $T_y = -400y\,e^{-x^2 - 2y^2}$. $(1, -1)$'de:
+$$
+\nabla T(1, -1) = 200\,e^{-3}\langle -1,\; 2 \rangle
+$$
+
+**2. Adım — (a) En hızlı soğuma ($-\nabla T$):**
+$-\nabla T$, $\langle 1, -2 \rangle$ yönündedir. Boyu $\sqrt{5}$ olduğundan $\mathbf{u}_{\text{iniş}} = \left\langle \frac{1}{\sqrt{5}},\; -\frac{2}{\sqrt{5}} \right\rangle$.
+
+**3. Adım — (b) Sabit sıcaklık ($\nabla T \cdot \mathbf{w} = 0$):**
+$-w_1 + 2w_2 = 0 \implies \mathbf{w} = \langle 2, 1 \rangle$ (eşsıcaklık eğrisine teğet). ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$f(x, y) = x^2 - 3xy + y^2$ fonksiyonunun $(2, 1)$ noktasında en dik yükseliş yönü hangi vektörle paraleldir?"
+  options={["⟨1, −4⟩", "⟨−1, 4⟩", "⟨4, 1⟩", "⟨7, −4⟩"]}
+  answer={0}
+  explanation="$f_x(2, 1) = 2(2) - 3(1) = 1$ ve $f_y(2, 1) = -3(2) + 2(1) = -4$. En dik yükseliş yönü $\nabla f(2, 1) = \langle 1, -4 \rangle$ olur."
+/>
+
+<NumericQuestion
+  question="$f(x, y) = 3x^2 + 2y^2$ fonksiyonunun $(1, 2)$ noktasındaki maksimum değişim hızı ($|\nabla f|$) kaçtır?"
+  answer={10}
+  tolerance={0.02}
+  unit=""
+  hint="$\nabla f(1, 2) = \langle 6, 8 \rangle$ vektörünün uzunluğunu hesapla."
+  explanation="$|\nabla f(1, 2)| = \sqrt{6^2 + 8^2} = \sqrt{100} = 10$."
+/>
+
+<NumericQuestion
+  question="$f(x, y) = x^2 y - y^3$ fonksiyonunun $(2, 1)$ noktasında $\mathbf{v} = \langle 4, 3 \rangle$ yönündeki yönlü türevi $D_{\mathbf{u}} f(2, 1)$ kaçtır?"
+  answer={3.8}
+  tolerance={0.02}
+  unit=""
+  hint="$\nabla f(2, 1) = \langle 4, 1 \rangle$ ile $\mathbf{u} = \langle 4/5, 3/5 \rangle$ iç çarpımını al."
+  explanation="$D_{\mathbf{u}} f = 4(0{,}8) + 1(0{,}6) = 3{,}2 + 0{,}6 = 3{,}8$."
+/>
+
+## Özet
+
+- **Gradyan** $\nabla f = \langle f_x, f_y \rangle$, tüm yönsel eğim bilgisini tek vektörde toplar.
+- Birim $\mathbf{u}$ yönündeki **yönlü türev** $D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u} = |\nabla f|\cos\varphi$ ile hesaplanır; yön vektörü daima birimleştirilmelidir.
+- $\nabla f$ **en dik yükselişi**, $-\nabla f$ **en dik inişi** gösterir ve her noktada **eşyükselti eğrisine $90^\circ$ diktir**.

@@ -1,0 +1,234 @@
+---
+// Aritmetik ve Geometrik Dizi Karşılaştırma Simülasyonu
+---
+
+<am-seqcomp class="widget">
+  <div class="widget-header">📈 Simülasyon: Aritmetik ve Geometrik Dizi Yarışı</div>
+  <div class="widget-body">
+    <canvas aria-label="Aritmetik ve geometrik dizi terimlerinin karşılaştırmalı nokta grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>İlk terim a₁ <output data-for="a1" data-unit=""></output></label>
+        <input type="range" name="a1" min="1" max="5" step="0.5" value="2" />
+      </div>
+      <div class="control">
+        <label>Aritmetik fark d <output data-for="d" data-unit=""></output></label>
+        <input type="range" name="d" min="-2" max="5" step="0.5" value="3" />
+      </div>
+      <div class="control">
+        <label>Geometrik çarpan r <output data-for="r" data-unit=""></output></label>
+        <input type="range" name="r" min="0.5" max="2.0" step="0.1" value="1.5" />
+      </div>
+      <div class="control">
+        <label>Terim sayısı n <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="3" max="10" step="1" value="7" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aritmetik aₙ = <b data-r="an">20,00</b></span>
+      <span class="readout">Aritmetik Sₙ = <b data-r="sa">77,00</b></span>
+      <span class="readout">Geometrik gₙ = <b data-r="gn">22,78</b></span>
+      <span class="readout">Geometrik Sₙ = <b data-r="sg">64,34</b></span>
+    </div>
+    <p class="sim-note">
+      Mavi noktalar <b>aritmetik diziyi</b> (aₖ = a₁ + (k − 1)d), turuncu noktalar <b>geometrik diziyi</b> (gₖ = a₁ · rᵏ⁻¹) gösterir. Diziler yalnızca doğal sayı indekslerinde tanımlı olduğu için grafik sürekli bir eğri değil, ayrık noktalardan oluşur.
+    </p>
+  </div>
+</am-seqcomp>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmSeqComp extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const a1In = bindRange(this, 'a1', () => draw(), 1);
+      const dIn = bindRange(this, 'd', () => draw(), 1);
+      const rIn = bindRange(this, 'r', () => draw(), 1);
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a1 = a1In();
+        const d = dIn();
+        const r = rIn();
+        const n = Math.round(nIn());
+
+        const arith: number[] = [];
+        const geom: number[] = [];
+        let sumA = 0;
+        let sumG = 0;
+        for (let k = 1; k <= n; k++) {
+          const ak = a1 + (k - 1) * d;
+          const gk = a1 * Math.pow(r, k - 1);
+          arith.push(ak);
+          geom.push(gk);
+          sumA += ak;
+          sumG += gk;
+        }
+
+        const allVals = [0, ...arith, ...geom];
+        let yMin = Math.min(...allVals);
+        let yMax = Math.max(...allVals);
+        const span = Math.max(yMax - yMin, 4);
+        yMin = yMin < 0 ? yMin - span * 0.12 : 0;
+        yMax = yMax + span * 0.14;
+
+        const padL = 52, padR = 24, padT = 36, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const sx = (k: number) => padL + ((k - 0.5) / n) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Yatay ızgara
+        const gridCount = 5;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= gridCount; i++) {
+          const val = yMin + (i / gridCount) * (yMax - yMin);
+          const py = sy(val);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+          ctx.fillText(fmt(val, Math.abs(val) >= 100 ? 0 : 1), padL - 6, py);
+        }
+
+        // Dikey ızgara ve n etiketleri
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let k = 1; k <= n; k++) {
+          const px = sx(k);
+          ctx.strokeStyle = c.border;
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          ctx.fillStyle = c.muted;
+          ctx.fillText(`n=${k}`, px, padT + plotH + 8);
+        }
+
+        // Sıfır ekseni
+        const y0 = sy(0);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(padL + plotW, y0);
+        ctx.stroke();
+
+        // Rehber kesikli çizgiler (görsel takip için hafif)
+        const drawGuide = (vals: number[], color: string) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          vals.forEach((v, i) => {
+            const px = sx(i + 1), py = sy(v);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        drawGuide(arith, c.primary);
+        drawGuide(geom, c.accent);
+
+        // Ayrık noktalar
+        const drawDots = (vals: number[], color: string, offsetX: number, labelAbove: boolean) => {
+          vals.forEach((v, i) => {
+            const px = sx(i + 1) + offsetX;
+            const py = sy(v);
+            // İnce sap çizgisi
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(px, y0);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = c.bg;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Son terim veya seyrek etiket
+            if (n <= 7 || i === n - 1 || i === 0) {
+              ctx.fillStyle = color;
+              ctx.font = 'bold 10.5px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = labelAbove ? 'bottom' : 'top';
+              const ly = labelAbove ? Math.max(padT + 12, py - 8) : Math.min(padT + plotH - 12, py + 8);
+              ctx.fillText(fmt(v, Math.abs(v) >= 50 ? 0 : 1), px, ly);
+            }
+          });
+        };
+
+        drawDots(arith, c.primary, -3, false);
+        drawDots(geom, c.accent, 3, true);
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst lejant
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(padL + 6, 17, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText(`Aritmetik (d = ${fmt(d, 1)})`, padL + 16, 17);
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(padL + 175, 17, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText(`Geometrik (r = ${fmt(r, 1)})`, padL + 185, 17);
+
+        // Readout güncelleme
+        out('an').textContent = fmt(arith[n - 1], 2);
+        out('sa').textContent = fmt(sumA, 2);
+        out('gn').textContent = fmt(geom[n - 1], 2);
+        out('sg').textContent = fmt(sumG, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-seqcomp')) customElements.define('am-seqcomp', AmSeqComp);
+</script>
+
+<style>
+  am-seqcomp { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

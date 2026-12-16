@@ -1,0 +1,160 @@
+---
+title: "Doğrusal Regresyon (OLS), Korelasyon ve Hipotez Testi"
+description: "En Küçük Kareler (OLS) doğrusal regresyonu, artık kareleri toplamı (SSE), Pearson korelasyon katsayısı r ve R², p-değeri, sıfır hipotezi ve I./II. tip hatalar."
+unit: olasilik-istatistik
+order: 3
+duration: 22
+level: İleri
+objectives:
+  - "En Küçük Kareler (OLS) yöntemiyle en iyi uyum doğrusunun eğimini ve kesenini hesaplayıp yorumlamak"
+  - "Pearson korelasyon katsayısı r ile belirleme katsayısı R² arasındaki ilişkiyi ve korelasyon-nedensellik ayrımını açıklamak"
+  - "Sıfır hipotezi (H₀), p-değeri, anlamlılık düzeyi (α) ve I./II. tip karar hatalarını doğru yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LinearRegSim from '../../../components/sims/LinearRegSim.astro';
+
+## Verilerin içinden geçen en dürüst doğruyu nasıl çizersin?
+
+Bir öğrencinin haftalık çalışma saati ($x$) ile sınav notu ($y$) arasında bir ilişki olduğunu düşünüyorsun. Elinde 8 öğrencinin verileri var ve bunları koordinat düzlemine noktalar hâlinde serptiğinde (serpilme diyagramı) noktalar yukarı doğru yükselen bir bulut oluşturuyor, ama hiçbiri tek bir doğrunun üzerinde değil. Bu bulutun içinden geçen **en iyi tahmin doğrusunu** $\hat{y} = mx + b$ nasıl seçersin?
+
+İşte Carl Friedrich Gauss ve Adrien-Marie Legendre'ın 19. yüzyılın başında bulduğu **En Küçük Kareler (OLS — Ordinary Least Squares)** yöntemi tam bu soruyu yanıtlar. Her $(x_i, y_i)$ veri noktası ile doğrunun o noktadaki tahmini $\hat{y}_i = m x_i + b$ arasındaki dikey farka **artık (residual)** denir: $e_i = y_i - \hat{y}_i$. OLS doğrusu, tüm bu dikey artıkların **karelerinin toplamını** (yani $\text{SSE} = \sum_{i=1}^n e_i^2$) mutlak minimum yapan tek doğrudur!
+
+### Eğim, Kesen, Pearson $r$ ve $R^2$
+
+$\text{SSE}(m, b)$ fonksiyonunun $m$ ve $b$'ye göre kısmi türevlerini sıfıra eşitlediğinde OLS doğrusunun kapalı formülü çıkar:
+
+$$
+m = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = r\,\frac{s_y}{s_x}, \qquad b = \bar{y} - m\bar{x}
+$$
+
+Buradaki ikinci eşitlik olağanüstü bir geometrik gerçeği gösterir: OLS doğrusu **daima $(\bar{x}, \bar{y})$ ortalama noktasından geçer**! Formüldeki **$r$** ise $-1$ ile $+1$ arasında değer alan **Pearson korelasyon katsayısıdır**:
+- $r \approx +1$: Güçlü pozitif doğrusal ilişki ($x$ arttıkça $y$ artar).
+- $r \approx -1$: Güçlü negatif doğrusal ilişki ($x$ arttıkça $y$ azalır).
+- $r \approx 0$: Doğrusal ilişki yok (dikkat: parabol gibi *doğrusal olmayan* güçlü bir ilişki yine de $r = 0$ verebilir!).
+
+**Belirleme katsayısı $R^2 = r^2$** ise basit doğrusal regresyonda $y$ değişkenindeki toplam değişkenliğin yüzde kaçının $x$ tarafından açıklandığını söyler. Örneğin $r = 0{,}90$ ise $R^2 = 0{,}81$ olur; yani notlardaki varyansın %81'i çalışma süresiyle açıklanır.
+
+### Hipotez Testi, p-Değeri ve Karar Hataları
+
+Peki bulduğun bir ilişki veya ilaç etkisi gerçekten var mı, yoksa sadece şans eseri mi oluştu? Bunu sınamak için **istatistiksel hipotez testi** kurarız:
+1. **Sıfır Hipotezi ($H_0$):** "Etki yok / fark sıfır / eğim $m = 0$" diyen statüko iddiası.
+2. **Alternatif Hipotez ($H_1$):** Kanıtlamaya çalıştığın araştırma iddiası (örneğin $\mu \neq \mu_0$ veya $m > 0$).
+3. **Test İstatistiği ve $p$-değeri:** **$p$-değeri**, "$H_0$ gerçekten doğru olsaydı, elimizdeki kadar (veya daha) uç bir sonucu yalnızca şans eseri görme olasılığımız" demektir.
+4. **Karar Kuralı:** Önceden seçilen **anlamlılık düzeyi** (genellikle $\alpha = 0{,}05$) ile karşılaştır: **$p < \alpha$ ise $H_0$ reddedilir** (sonuç istatistiksel olarak anlamlıdır); $p \ge \alpha$ ise $H_0$'ı reddetmek için yeterli kanıt yoktur.
+
+| Gerçek Durum $\backslash$ Karar | $H_0$'ı Reddetme | $H_0$'ı Reddet |
+| :--- | :--- | :--- |
+| **$H_0$ Gerçekte Doğru** | Doğru Karar (Güven $= 1 - \alpha$) | **I. Tip Hata** (Yanlış Pozitif, olasılık $\alpha$) |
+| **$H_0$ Gerçekte Yanlış** | **II. Tip Hata** (Yanlış Negatif, olasılık $\beta$) | Doğru Karar (**Test Gücü** $= 1 - \beta$) |
+
+<Callout type="formul" title="OLS Regresyon ve Tek Örneklem z-Testi">
+$$
+\text{SSE} = \sum_{i=1}^n (y_i - \hat{y}_i)^2, \qquad m = r\,\frac{s_y}{s_x}, \qquad b = \bar{y} - m\bar{x}, \qquad R^2 = r^2
+$$
+$$
+\text{Karar Kuralı: } \quad p < \alpha \implies H_0 \text{ reddedilir} \qquad \Bigl(z_{\text{test}} = \frac{\bar{x} - \mu_0}{\sigma / \sqrt{N}}\Bigr)
+$$
+</Callout>
+
+<Callout type="dikkat" title="Üç büyük istatistik efsanesi: Korelasyon, ekstrapolasyon ve p-değeri!">
+1. **Korelasyon nedensellik değildir:** Dondurma satışlarıyla boğulma vakaları arasında $r = 0{,}95$ çıkması dondurmanın boğulmaya yol açtığını göstermez; her ikisini de **yaz sıcaklığı** (karıştırıcı değişken) tetikler!
+2. **Ekstrapolasyon tuzağı:** Veri aralığının çok dışındaki $x$ değerleri için regresyon doğrusuyla tahmin yapmak tehlikelidir.
+3. **$p$-değeri "$H_0$'ın doğru olma olasılığı" değildir!** Doğrusu: "$H_0$ doğru varsayıldığında bu veriyi (veya daha ucunu) görme olasılığıdır."
+</Callout>
+
+## Simülasyonla keşfet: En Küçük Kareler (OLS) Artık Alanları
+
+Aşağıdaki simülasyonda her noktanın doğrudan sapmasının nasıl bir kare alan ($e_i^2$) oluşturduğunu 3 adımda keşfet:
+
+1. **Artık karelerini gör:** Başlangıç doğrusunda ($m = 0{,}40, b = 3{,}00$) kırmızı karelerin ne kadar büyük olduğunu ve toplam alanın ($\text{SSE}$) $15$'in üzerinde çıktığını incele.
+2. **El ile optimize et:** **$m$** eğimini artırıp **$b$** kesenini düşürerek kırmızı karelerin toplam alanını olabildiğince küçültmeye çalış; $\text{SSE}$ değerinin nasıl hızla eridiğini takip et.
+3. **Analitik minimumu yakala:** **✨ En İyi Doğru (OLS)** butonuna tıkla; karelerin yeşile dönerek minimum $\text{SSE}$ değerine oturduğunu ve güçlü korelasyonu ($r \approx 0{,}97$, $R^2 \approx \%94$) doğrula.
+
+<LinearRegSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Artıkların kendisini değil **karelerini** minimize ettiğimiz için, doğrudan çok uzakta kalan tek bir aykırı nokta dev bir kare alanı üretir ve regresyon doğrusunu kendi tarafına çekebilir (kaldıraç etkisi).
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Normal Denklemler ve Gauss–Markov Teoremi">
+Çoklu doğrusal regresyonda ($y = X\beta + \varepsilon$) OLS çözümü, gözlem vektörü $y$'nin sütun uzayı $\operatorname{Col}(X)$ üzerine **dik izdüşümüdür** ve $\hat{\beta} = (X^\top X)^{-1} X^\top y$ normal denklemiyle bulunur. Hatalar sıfır ortalamalı, sabit varyanslı (homoskedastik) ve ilişkisiz olduğunda **Gauss–Markov Teoremi**, OLS tahminleyicisinin tüm doğrusal yansız tahminleyiciler içinde en küçük varyansa sahip olduğunu (**BLUE**) kanıtlar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Özet istatistiklerden OLS doğrusu bulma">
+Bir veri setinde $\bar{x} = 4$, $\bar{y} = 10$, $s_x = 2$, $s_y = 5$ ve Pearson korelasyon katsayısı $r = 0{,}8$ olarak ölçülüyor. OLS regresyon doğrusunu ve $x = 6$ için tahmin edilen $\hat{y}$ değerini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Eğimi hesapla:**
+$$
+m = r\,\frac{s_y}{s_x} = 0{,}8 \cdot \frac{5}{2} = 0{,}8 \cdot 2{,}5 = 2
+$$
+
+**2. Adım — Keseni bul (doğru $(\bar{x}, \bar{y})$'den geçer):**
+$$
+b = \bar{y} - m\bar{x} = 10 - 2(4) = 2
+$$
+Regresyon doğrusu **$\hat{y} = 2x + 2$** olarak elde edilir.
+
+**3. Adım — Tahmin yap ve $R^2$'yi yorumla:**
+$x = 6$ için $\hat{y} = 2(6) + 2 = \mathbf{14}$ bulunur. Ayrıca $R^2 = 0{,}8^2 = 0{,}64$ olduğundan $y$'deki değişkenliğin %64'ü $x$ tarafından açıklanır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Hipotez testi, z-istatistiği ve I. tip hata">
+Bir kahve makinesinin fincan başına ortalama $\mu_0 = 200\text{ ml}$ kahve doldurduğu iddia ediliyor ($\sigma = 10\text{ ml}$). Rastgele alınan $N = 25$ fincanın ortalaması $\bar{x} = 195\text{ ml}$ çıkıyor. $\alpha = 0{,}05$ anlamlılık düzeyinde çift kuyruklu test ($H_1: \mu \neq 200$, kritik değer $|z_{\text{krit}}| = 1{,}96$) ile $H_0$ reddedilir mi?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Çift kuyruklu testte $\alpha = 0{,}05$ iki kuyruğa $\%2{,}5 + \%2{,}5$ bölünür; kritik değer $1{,}645$ değil **$1{,}96$** olur!
+
+**1. Adım — Hipotezleri yaz:**
+$H_0: \mu = 200\text{ ml}$ ve $H_1: \mu \neq 200\text{ ml}$.
+
+**2. Adım — Standart hata ve test istatistiğini hesapla:**
+$$
+\sigma_{\bar{x}} = \frac{10}{\sqrt{25}} = 2\text{ ml} \implies z_{\text{test}} = \frac{195 - 200}{2} = -2{,}50
+$$
+
+**3. Adım — Karar ver:**
+$|z_{\text{test}}| = 2{,}50 > 1{,}96$ olduğundan ($p \approx 0{,}012 < 0{,}05$), **$H_0$ reddedilir**! Makinenin ortalama $200\text{ ml}$ doldurduğu iddiasına karşı istatistiksel olarak anlamlı kanıt vardır. Eğer makine gerçekte sorunsuzsa bu kararla bir **I. Tip Hata** yapmış oluruz. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir hipotez testinde $p = 0{,}032$ bulunmuş ve anlamlılık düzeyi $\alpha = 0{,}05$ seçilmiştir. Aşağıdaki yorumlardan hangisi doğrudur?"
+  options={[
+    "Sıfır hipotezinin doğru olma olasılığı %3,2'dir.",
+    "$p < \\alpha$ olduğundan $H_0$ reddedilir; sonuç $\\alpha = 0{,}05$ düzeyinde anlamlıdır.",
+    "$p < \\alpha$ olduğundan $H_0$ kabul edilir ve kanıtlanmıştır.",
+    "Anlamlılık düzeyi $\\alpha = 0{,}01$ yapılsa da $H_0$ kesinlikle reddedilir."
+  ]}
+  answer={1}
+  explanation="$p = 0{,}032 < 0{,}05 = \alpha$ olduğu için $H_0$ reddedilir. Ancak $\alpha = 0{,}01$ seçilseydi $0{,}032 > 0{,}01$ olacağından $H_0$ reddedilemezdi; ayrıca $p$-değeri hiçbir zaman $H_0$'ın doğru olma olasılığı değildir."
+/>
+
+<NumericQuestion
+  question="Basit doğrusal regresyonda $x$ ile $y$ arasındaki Pearson korelasyon katsayısı $r = -0{,}7$ ise $y$'deki varyansın yüzde kaçı ($R^2$, % cinsinden) $x$ tarafından açıklanır?"
+  answer={49}
+  tolerance={0.1}
+  unit="%"
+  hint="$R^2 = r^2$ hesabında negatif işaretin karesi pozitiftir; sonucu 100 ile çarp."
+  explanation="$R^2 = (-0{,}7)^2 = 0{,}49$, yani varyansın %49'u doğrusal modelle açıklanır."
+/>
+
+<NumericQuestion
+  question="$\hat{y} = 1{,}5x + 4$ OLS regresyon doğrusuna göre $(x = 4, y = 13)$ veri noktasının **artık karesi ($e_i^2$)** kaçtır?"
+  answer={9}
+  tolerance={0.05}
+  unit=""
+  hint="Önce $\hat{y} = 1{,}5(4) + 4 = 10$ değerini bul, sonra $e_i = y_i - \hat{y}_i$ farkının karesini al."
+  explanation="$\hat{y} = 10$ olduğundan artık $e_i = 13 - 10 = 3$ ve artık karesi $e_i^2 = 3^2 = 9$."
+/>
+
+## Özet
+
+- **En Küçük Kareler (OLS)** doğrusu $\hat{y} = mx + b$, dikey artık karelerinin toplamını ($\text{SSE} = \sum e_i^2$) minimum yapar ve daima $(\bar{x}, \bar{y})$ noktasından geçer.
+- **Pearson $r \in [-1, 1]$** doğrusal ilişkinin yönünü ve gücünü, **$R^2 = r^2$** ise açıklanan varyans oranını verir; ancak korelasyon tek başına nedensellik kanıtlamaz.
+- **Hipotez testinde** $p < \alpha$ ise $H_0$ reddedilir; doğru bir $H_0$'ı reddetmek **I. Tip Hata ($\alpha$)**, yanlış bir $H_0$'ı reddedememek ise **II. Tip Hata ($\beta$)** olarak adlandırılır.

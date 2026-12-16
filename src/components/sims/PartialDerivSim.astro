@@ -1,0 +1,364 @@
+---
+// Kısmi Türevler ve Teğet Düzlem Simülasyonu: 3B Yüzey, x-Kesiti ve y-Kesiti
+---
+
+<am-partial class="widget">
+  <div class="widget-header">📐 Simülasyon: Kısmi Türevler — 3B Yüzeyde x ve y Kesit Eğimleri</div>
+  <div class="widget-body">
+    <canvas aria-label="Üç boyutlu yüzey, x-kesiti ve y-kesiti teğet doğruları görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Yüzey seçimi">
+        <button type="button" class="btn-secondary active" data-surf="0">Paraboloid: z = 4 − x² − y²</button>
+        <button type="button" class="btn-secondary" data-surf="1">Eyer Yüzeyi: z = x² − y²</button>
+      </div>
+      <div class="control">
+        <label>x₀ konumu <output data-for="x0" data-unit=""></output></label>
+        <input type="range" name="x0" min="-1.6" max="1.6" step="0.2" value="0.8" />
+      </div>
+      <div class="control">
+        <label>y₀ konumu <output data-for="y0" data-unit=""></output></label>
+        <input type="range" name="y0" min="-1.6" max="1.6" step="0.2" value="0.6" />
+      </div>
+      <div class="control">
+        <label>Bakış açısı θ <output data-for="yaw" data-unit="°"></output></label>
+        <input type="range" name="yaw" min="15" max="75" step="5" value="35" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yükseklik z₀ = <b data-r="z0">3,00</b></span>
+      <span class="readout">∂z/∂x (x-kesiti eğimi) = <b data-r="fx">−1,60</b></span>
+      <span class="readout">∂z/∂y (y-kesiti eğimi) = <b data-r="fy">−1,20</b></span>
+    </div>
+    <p class="sim-note">
+      <b>Mavi eğri</b> (y = y₀ sabit) üzerindeki teğetin eğimi <b>∂z/∂x</b>, <b>turuncu eğri</b> (x = x₀ sabit) üzerindeki teğetin eğimi <b>∂z/∂y</b> değeridir. Bu iki teğet doğru, noktadaki <b>teğet düzlemi</b> (yarı saydam yama) belirler.
+    </p>
+  </div>
+</am-partial>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface SurfacePreset {
+    name: string;
+    f: (x: number, y: number) => number;
+    fx: (x: number, y: number) => number;
+    fy: (x: number, y: number) => number;
+    zOffset: number;
+    zScale: number;
+  }
+
+  const SURFACES: SurfacePreset[] = [
+    {
+      name: 'z = 4 − x² − y²',
+      f: (x, y) => 4 - x * x - y * y,
+      fx: (x) => -2 * x,
+      fy: (_x, y) => -2 * y,
+      zOffset: 1.4,
+      zScale: 0.36,
+    },
+    {
+      name: 'z = x² − y²',
+      f: (x, y) => x * x - y * y,
+      fx: (x) => 2 * x,
+      fy: (_x, y) => -2 * y,
+      zOffset: 0.0,
+      zScale: 0.34,
+    },
+  ];
+
+  class AmPartial extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-surf]'));
+      let surfIdx = 0;
+
+      const x0In = bindRange(this, 'x0', () => draw(), 1);
+      const y0In = bindRange(this, 'y0', () => draw(), 1);
+      const yawIn = bindRange(this, 'yaw', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          surfIdx = Number(b.dataset.surf);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const s = SURFACES[surfIdx];
+        const x0 = x0In();
+        const y0 = y0In();
+        const yaw = (yawIn() * Math.PI) / 180;
+        const pitch = (28 * Math.PI) / 180;
+
+        const scale = Math.min(W, H) * 0.19;
+        const cx = W * 0.5;
+        const cy = H * 0.56;
+
+        // 3B -> 2B izdüşüm fonksiyonu
+        const proj = (x: number, y: number, z: number) => {
+          const xr = x * Math.cos(yaw) - y * Math.sin(yaw);
+          const yr = x * Math.sin(yaw) + y * Math.cos(yaw);
+          const zs = (z - s.zOffset) * s.zScale;
+          return {
+            sx: cx + xr * scale,
+            sy: cy - (zs * scale * 1.45 - yr * Math.sin(pitch) * scale),
+            depth: yr,
+          };
+        };
+
+        // Taban ızgarası (z = 0 düzlemi referansı)
+        const baseZ = surfIdx === 0 ? -2.2 : -2.6;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 0.8;
+        for (let t = -2; t <= 2; t += 1) {
+          const p1 = proj(t, -2, baseZ);
+          const p2 = proj(t, 2, baseZ);
+          ctx.beginPath();
+          ctx.moveTo(p1.sx, p1.sy);
+          ctx.lineTo(p2.sx, p2.sy);
+          ctx.stroke();
+
+          const q1 = proj(-2, t, baseZ);
+          const q2 = proj(2, t, baseZ);
+          ctx.beginPath();
+          ctx.moveTo(q1.sx, q1.sy);
+          ctx.lineTo(q2.sx, q2.sy);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        const origin = proj(0, 0, baseZ);
+        const xEnd = proj(2.45, 0, baseZ);
+        const yEnd = proj(0, 2.45, baseZ);
+        const zEnd = proj(0, 0, surfIdx === 0 ? 4.8 : 4.2);
+
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        for (const [end, label] of [
+          [xEnd, 'x'],
+          [yEnd, 'y'],
+          [zEnd, 'z'],
+        ] as const) {
+          ctx.beginPath();
+          ctx.moveTo(origin.sx, origin.sy);
+          ctx.lineTo(end.sx, end.sy);
+          ctx.stroke();
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, end.sx + (end.sx - origin.sx) * 0.08, end.sy + (end.sy - origin.sy) * 0.08);
+        }
+
+        // Yüzey ağı (Painter's algorithm: arkadan öne sıralı dörtgenler)
+        const N = 16;
+        const minC = -2;
+        const maxC = 2;
+        const step = (maxC - minC) / N;
+
+        interface Quad {
+          pts: { sx: number; sy: number }[];
+          depth: number;
+          zAvg: number;
+        }
+        const quads: Quad[] = [];
+        for (let i = 0; i < N; i++) {
+          for (let j = 0; j < N; j++) {
+            const xA = minC + i * step;
+            const xB = xA + step;
+            const yA = minC + j * step;
+            const yB = yA + step;
+            const p00 = proj(xA, yA, s.f(xA, yA));
+            const p10 = proj(xB, yA, s.f(xB, yA));
+            const p11 = proj(xB, yB, s.f(xB, yB));
+            const p01 = proj(xA, yB, s.f(xA, yB));
+            const zAvg = (s.f(xA, yA) + s.f(xB, yA) + s.f(xB, yB) + s.f(xA, yB)) / 4;
+            quads.push({
+              pts: [p00, p10, p11, p01],
+              depth: (p00.depth + p10.depth + p11.depth + p01.depth) / 4,
+              zAvg,
+            });
+          }
+        }
+        quads.sort((a, b) => a.depth - b.depth);
+
+        for (const q of quads) {
+          const norm = Math.max(0, Math.min(1, (q.zAvg + 4) / 8));
+          const hue = 215 - norm * 35;
+          const light = 48 + norm * 18;
+          ctx.fillStyle = `hsla(${hue}, 65%, ${light}%, 0.24)`;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+          ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
+          ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
+          ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // x-kesiti eğrisi (y = y0 sabit, x değişiyor) -> c.primary
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let k = 0; k <= 60; k++) {
+          const x = minC + (k / 60) * (maxC - minC);
+          const pt = proj(x, y0, s.f(x, y0));
+          if (k === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+
+        // y-kesiti eğrisi (x = x0 sabit, y değişiyor) -> c.accent
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let k = 0; k <= 60; k++) {
+          const y = minC + (k / 60) * (maxC - minC);
+          const pt = proj(x0, y, s.f(x0, y));
+          if (k === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+
+        // Seçili nokta ve kısmi türevler
+        const z0 = s.f(x0, y0);
+        const fxVal = s.fx(x0, y0);
+        const fyVal = s.fy(x0, y0);
+
+        // Teğet düzlem yaması (küçük bir kare [-d, d] x [-d, d])
+        const d = 0.58;
+        const tp = (dx: number, dy: number) =>
+          proj(x0 + dx, y0 + dy, z0 + fxVal * dx + fyVal * dy);
+        const c1 = tp(-d, -d);
+        const c2 = tp(d, -d);
+        const c3 = tp(d, d);
+        const c4 = tp(-d, d);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(c1.sx, c1.sy);
+        ctx.lineTo(c2.sx, c2.sy);
+        ctx.lineTo(c3.sx, c3.sy);
+        ctx.lineTo(c4.sx, c4.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // x-doğrultusunda teğet doğru (∂z/∂x)
+        const txA = tp(-0.95, 0);
+        const txB = tp(0.95, 0);
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(txA.sx, txA.sy);
+        ctx.lineTo(txB.sx, txB.sy);
+        ctx.stroke();
+
+        // y-doğrultusunda teğet doğru (∂z/∂y)
+        const tyA = tp(0, -0.95);
+        const tyB = tp(0, 0.95);
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(tyA.sx, tyA.sy);
+        ctx.lineTo(tyB.sx, tyB.sy);
+        ctx.stroke();
+
+        // Tabana dik izdüşüm çizgisi
+        const pSurface = proj(x0, y0, z0);
+        const pBase = proj(x0, y0, baseZ);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pBase.sx, pBase.sy);
+        ctx.lineTo(pSurface.sx, pSurface.sy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.muted;
+        ctx.beginPath();
+        ctx.arc(pBase.sx, pBase.sy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Yüzeydeki P(x0, y0, z0) noktası
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(pSurface.sx, pSurface.sy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Sol üst başlık & gösterge
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(s.name, 14, 12);
+
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = c.primary;
+        ctx.fillText(`● x-kesiti (∂z/∂x = ${fmt(fxVal, 2)})`, 14, 32);
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`● y-kesiti (∂z/∂y = ${fmt(fyVal, 2)})`, 14, 49);
+        ctx.fillStyle = c.success;
+        ctx.fillText('■ Teğet düzlem yaması', 14, 66);
+
+        // Kritik nokta rozeti (fx = 0 ve fy = 0)
+        if (Math.abs(fxVal) < 1e-6 && Math.abs(fyVal) < 1e-6) {
+          const badge = surfIdx === 0 ? '✓ YEREL MAKSİMUM (Yatay Teğet Düzlem)' : '✓ EYER NOKTASI (∇z = 0)';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 18;
+          const bx = W - tw - 12;
+          const by = 10;
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badge, bx + tw / 2, by + 12);
+        }
+
+        // Readoutlar
+        out('z0').textContent = fmt(z0, 2);
+        out('fx').textContent = fmt(fxVal, 2);
+        out('fy').textContent = fmt(fyVal, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-partial')) customElements.define('am-partial', AmPartial);
+</script>
+
+<style>
+  am-partial { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

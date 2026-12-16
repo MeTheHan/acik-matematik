@@ -1,0 +1,160 @@
+---
+title: "Silindir, Koni ve Küre Hacmi: Arşimet'in 1 : 2 : 3 Oranı"
+description: "Döner cisimler olarak silindir, koni ve kürenin yüzey alanı ve hacim formülleri; koninin açınımı ile Arşimet'in meşhur 1 : 2 : 3 hacim bağıntısı."
+unit: kati-cisimler
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Silindir, koni ve kürenin hacim ve yüzey alanı formüllerini birbiriyle ilişkilendirerek kullanmak"
+  - "Dik koninin açınımındaki daire diliminin merkez açısını ($\\alpha / 360^\\circ = r / l$) hesaplamak"
+  - "Arşimet'in $h = 2r$ yüksekliğindeki Koni : Küre : Silindir = $1 : 2 : 3$ oranını uygulamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SphereConeSim from '../../../components/sims/SphereConeSim.astro';
+
+## Arşimet mezar taşına neden bir küre ve silindir kazınmasını vasiyet etti?
+
+Arşimet'in en çok gurur duyduğu keşfi, bir **silindirin** içine tam oturan **kürenin** hem hacminin hem de yüzey alanının silindirin tam **$2/3$**'ü olduğunu ispatlamasıydı; bu yüzden mezar taşına bir silindir içindeki küre kazınmasını vasiyet etti.
+
+Dairesel tabanlı bu üçlü (**silindir, koni, küre**), bir dikdörtgen, dik üçgen veya yarım dairenin kendi ekseni etrafında $360^\circ$ döndürülmesiyle elde edilen **döner cisimlerdir**.
+
+### Silindir ve Koni: Prizma ve Piramidin Dairesel Hâli
+
+Taban yarıçapı $r$ ve yüksekliği $h$ olan bir **dik dairesel silindir**, tabanı daire ($A_{\text{taban}} = \pi r^2$) olan bir prizma gibi davranır. Yanal yüzeyi açtığında eni taban çevresi $2\pi r$, boyu $h$ olan bir dikdörtgen çıkar:
+
+$$
+A_{\text{yanal}} = 2\pi r h \qquad\qquad A_{\text{tüm}} = 2\pi r^2 + 2\pi r h \qquad\qquad V_{\text{silindir}} = \pi r^2 h
+$$
+
+**Dik dairesel koni** ise tabanı daire olan bir piramittir; dolayısıyla hacmi aynı taban ve yükseklikteki silindirin tam **$1/3$**'üdür ($V_{\text{koni}} = \frac{1}{3}\pi r^2 h$). Koninin tepe noktasını taban çemberine bağlayan eğik doğru parçasına **ana doğru ($l$)** denir ve Pisagor'dan $l^2 = r^2 + h^2$ sağlanır. Koninin yanal yüzeyi açıldığında yarıçapı $l$, yay uzunluğu $2\pi r$ olan bir **daire dilimi** oluşur. Bu dilimin merkez açısı $\alpha$ olmak üzere $\frac{\alpha}{360^\circ} = \frac{r}{l}$ eşitliği ve yanal alan **$A_{\text{yanal}} = \pi r l$** formülü elde edilir.
+
+### Küre ve Arşimet'in 1 : 2 : 3 Mucizesi
+
+Uzayda sabit bir merkeze eşit $r$ uzaklıktaki noktaların oluşturduğu **kürenin** hacmi $V_{\text{küre}} = \frac{4}{3}\pi r^3$, yüzey alanı ise tam dört büyük dairenin alanına eşit olan $A_{\text{küre}} = 4\pi r^2$'dir.
+
+Şimdi yarıçapı $r$ ve yüksekliği $h = 2r$ (kürenin çapı) olan üç cismi yan yana koyalım:
+- **Koni:** $V_{\text{koni}} = \frac{1}{3}\pi r^2 (2r) = \frac{2}{3}\pi r^3$ (**1 pay**)
+- **Küre:** $V_{\text{küre}} = \frac{4}{3}\pi r^3$ (**2 pay**)
+- **Silindir:** $V_{\text{silindir}} = \pi r^2 (2r) = 2\pi r^3 = \frac{6}{3}\pi r^3$ (**3 pay**)
+
+Gördüğün gibi **Koni : Küre : Silindir = 1 : 2 : 3** oranı her yarıçap için kusursuz biçimde korunur ve $V_{\text{koni}} + V_{\text{küre}} = V_{\text{silindir}}$ olur!
+
+| Döner Cisim | Yanal Alan | Toplam Yüzey Alanı | Hacim ($V$) | $h = 2r$ İken Hacim |
+| :--- | :---: | :---: | :---: | :---: |
+| **Silindir** ($r, h$) | $2\pi r h$ | $2\pi r^2 + 2\pi r h$ | $\pi r^2 h$ | $2\pi r^3$ (3 pay) |
+| **Koni** ($r, h, l$) | $\pi r l$ | $\pi r^2 + \pi r l$ | $\frac{1}{3}\pi r^2 h$ | $\frac{2}{3}\pi r^3$ (1 pay) |
+| **Küre** ($r$) | — | $4\pi r^2$ | $\frac{4}{3}\pi r^3$ | $\frac{4}{3}\pi r^3$ (2 pay) |
+
+<Callout type="formul" title="Silindir, Koni ve Kürenin Altın Formülleri">
+$$
+V_{\text{silindir}} = \pi r^2 h \qquad\qquad V_{\text{koni}} = \frac{1}{3}\pi r^2 h \qquad\qquad V_{\text{küre}} = \frac{4}{3}\pi r^3
+$$
+$$
+A_{\text{yanal, koni}} = \pi r l \qquad \left(\frac{\alpha}{360^\circ} = \frac{r}{l}\right) \qquad\qquad A_{\text{küre}} = 4\pi r^2
+$$
+</Callout>
+
+<Callout type="dikkat" title="Yarım kürenin yüzey alanı 2πr² değildir!">
+İçi dolu bir küreyi tam ortadan ikiye kestiğinde oluşan **yarım kürenin** toplam yüzey alanı sorulursa sadece $4\pi r^2 / 2 = 2\pi r^2$ yazma! Kesim yerinde ortaya çıkan düz dairesel tabanın alanı ($\pi r^2$) da dış yüzeye eklenir. Dolayısıyla içi dolu bir yarım kürenin toplam yüzey alanı $2\pi r^2 + \pi r^2 = \mathbf{3\pi r^2}$'dir!
+</Callout>
+
+## Simülasyonla keşfet: Arşimet'in 1 : 2 : 3 Oranı
+
+Aşağıdaki simülasyonda aynı yarıçap $r$ ve yükseklik $h = 2r$ değerlerine sahip koni, küre ve silindiri 3 adımda incele:
+
+1. **Oranı doğrula:** $r = 3{,}0$ iken hacimlerin sırasıyla $18\pi$, $36\pi$ ve $54\pi$ olduğunu; $18 + 36 = 54$ eşitliğini ve alttaki çubukların tam $1 : 2 : 3$ oranında dolduğunu gör.
+2. **Küp büyümesini (r³) hisset:** Yarıçapı $r = 1{,}0$'dan $r = 2{,}0$'a çıkar. Yarıçap $2$ katına çıktığında üç hacmin de tam **$8$ katına** ($2^3$) fırladığını gözlemle!
+3. **Büyük ölçeğe geç:** $r = 6{,}0$ yaptığında kürenin hacmi $288\pi \approx 904{,}8$ br³ olur; buna rağmen Koni : Küre : Silindir oranının hâlâ milimi milimine $1 : 2 : 3$ kaldığını doğrula.
+
+<SphereConeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$V_{\text{küre}} = \frac{4}{3}\pi r^3$ formülünü asla ezberden karıştırmazsın: silindirin ($2\pi r^3$) üçte ikisidir! Ayrıca bir kürenin hacminin yarıçapa göre türevi $\frac{d}{dr}\!\left(\frac{4}{3}\pi r^3\right) = 4\pi r^2$ doğrudan yüzey alanını verir — çünkü yarıçapı $dr$ artırmak küreyi $4\pi r^2$ alanlı ince bir kabukla sarmaktır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Cavalieri İlkesi ile küre hacmi ispatı">
+Yarıçapı $r$ olan yarım küre ile, içi ters koni oyulmuş ($r, h=r$) silindiri aynı düzleme koy. Tabandan $z$ yükseklikte yarım kürenin kesiti $\pi(r^2 - z^2)$ alanlı daire, oyuk silindirin kesiti ise $\pi r^2 - \pi z^2$ alanlı halkadır! Kesitler özdeş olduğundan Cavalieri İlkesiyle $V_{\text{yarım küre}} = \pi r^3 - \frac{1}{3}\pi r^3 = \frac{2}{3}\pi r^3 \implies V_{\text{küre}} = \frac{4}{3}\pi r^3$ bulunur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Dik koninin açınım açısı ve yanal alanı">
+Taban yarıçapı $r = 3\text{ cm}$ ve yüksekliği $h = 4\text{ cm}$ olan dik dairesel koninin yanal alanını, hacmini ve yanal yüzey açınımındaki daire diliminin merkez açısını bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Ana doğru uzunluğunu ($l$) bul:**
+$$
+l = \sqrt{r^2 + h^2} = \sqrt{3^2 + 4^2} = 5\text{ cm}
+$$
+
+**2. Adım — Yanal alan ve hacmi hesapla:**
+$$
+A_{\text{yanal}} = \pi r l = \pi \cdot 3 \cdot 5 = \mathbf{15\pi\text{ cm}^2}
+$$
+$$
+V = \frac{1}{3}\pi r^2 h = \frac{1}{3}\pi \cdot 9 \cdot 4 = \mathbf{12\pi\text{ cm}^3}
+$$
+
+**3. Adım — Açınım merkez açısını ($\alpha$) bul:**
+$$
+\frac{\alpha}{360^\circ} = \frac{r}{l} = \frac{3}{5} \implies \alpha = 360^\circ \cdot \frac{3}{5} = \mathbf{216^\circ}
+$$
+
+**Kontrol:** $r < l$ olduğu için $\alpha < 360^\circ$ çıktı. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Silindire atılan kürenin suyu yükseltmesi">
+Taban yarıçapı $R = 6\text{ cm}$ olan dik silindir biçimindeki bir kapta bir miktar su vardır. Kabın içine yarıçapı $r = 3\text{ cm}$ olan demir bir küre tamamen batacak biçimde atıldığında kaptaki su seviyesi kaç santimetre yükselir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Kürenin yarıçapı ($3$) ile silindirin yarıçapını ($6$) birbirine karıştırma! Yükselen su silindirinin taban yarıçapı kabın yarıçapı olan $R = 6$'dır.
+
+**1. Adım — Kürenin hacmini hesapla:**
+$$
+V_{\text{küre}} = \frac{4}{3}\pi r^3 = \frac{4}{3}\pi \cdot 3^3 = 36\pi\text{ cm}^3
+$$
+
+**2. Adım — Yükselen suyun hacmine eşitle:**
+Su seviyesi $\Delta h$ kadar yükseldiğinde yer değiştiren su hacmi $\pi R^2 \Delta h$ olur:
+$$
+\pi \cdot 6^2 \cdot \Delta h = 36\pi \implies 36\pi \cdot \Delta h = 36\pi \implies \Delta h = \mathbf{1\text{ cm}}
+$$
+
+**Kontrol:** $R = 2r$ olduğu için kabın taban alanı kürenin büyük dairesinin $4$ katıdır; bu yüzden yükselme küçük ve tam $1\text{ cm}$ çıktı. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Taban yarıçapı $r$ ve yüksekliği $2r$ olan bir silindirin hacmi $90\text{ cm}^3$ ise, bu silindirin içine tam sığan kürenin hacmi kaç $\text{cm}^3$'tür?"
+  options={["30", "45", "60", "75"]}
+  answer={2}
+  explanation="Arşimet'in $1 : 2 : 3$ oranına göre kürenin hacmi, onu çevreleyen silindirin tam $\frac{2}{3}$'üdür: $90 \cdot \frac{2}{3} = 60\text{ cm}^3$."
+/>
+
+<NumericQuestion
+  question="Yarıçapı $r = 3\text{ cm}$ olan bir kürenin hacmi $k\pi\text{ cm}^3$ ise $k$ sayısı kaçtır?"
+  answer={36}
+  tolerance={0.02}
+  unit=""
+  hint="$V = \frac{4}{3}\pi r^3$ formülünde $r = 3$ yaz."
+  explanation="$V = \frac{4}{3}\pi \cdot 3^3 = \frac{4}{3}\pi \cdot 27 = 36\pi \implies k = 36$."
+/>
+
+<NumericQuestion
+  question="Yanal yüzey açınımı yarıçapı $l = 12\text{ cm}$ ve merkez açısı $\alpha = 120^\circ$ olan bir daire dilimiyle oluşturulan dik koninin taban yarıçapı $r$ kaç santimetredir?"
+  answer={4}
+  tolerance={0.02}
+  unit="cm"
+  hint="Koninin açınım bağıntısı: $\frac{r}{l} = \frac{\alpha}{360^\circ}$."
+  explanation="$\frac{r}{12} = \frac{120^\circ}{360^\circ} = \frac{1}{3} \implies r = 4\text{ cm}$."
+/>
+
+## Özet
+
+- Silindir ($V = \pi r^2 h$) ve koni ($V = \frac{1}{3}\pi r^2 h$) dairesel tabanlı prizma ve piramit gibidir; koninin açınımında $\frac{r}{l} = \frac{\alpha}{360^\circ}$ ve $A_{\text{yanal}} = \pi r l$ geçerlidir.
+- Kürenin hacmi $V = \frac{4}{3}\pi r^3$, yüzey alanı $A = 4\pi r^2$'dir (içi dolu yarım kürenin toplam alanı ise $3\pi r^2$'dir).
+- Aynı yarıçap $r$ ve yükseklik $h = 2r$ değerlerinde **Koni : Küre : Silindir = 1 : 2 : 3** oranı daima korunur.

@@ -1,0 +1,256 @@
+---
+// Sayı Kümeleri (N ⊂ Z ⊂ Q ⊂ R) ve Sayı Doğrusunda Geometrik √2 Çizimi
+---
+
+<am-numline class="widget">
+  <div class="widget-header">📏 Simülasyon: Sayı Kümeleri Hiyerarşisi ve √2'nin Geometrik İnşası</div>
+  <div class="widget-body">
+    <canvas aria-label="Sayı kümeleri iç içe kutuları ve sayı doğrusunda kök 2 çizimi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-num="3">3</button>
+        <button type="button" class="btn-secondary" data-num="-4">−4</button>
+        <button type="button" class="btn-secondary" data-num="0.75">3/4</button>
+        <button type="button" class="btn-secondary active" data-num="sqrt2">√2</button>
+        <button type="button" class="btn-secondary" data-num="pi">π</button>
+        <button type="button" class="btn-secondary" data-num="e">e</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Seçili Sayı: <b data-r="num">√2 ≈ 1,4142...</b></span>
+      <span class="readout">Ait Olduğu Kümeler: <b data-r="sets">𝕀, ℝ</b></span>
+      <span class="readout">Tür: <b data-r="kind">İrrasyonel (Cebirsel)</b></span>
+    </div>
+    <p class="sim-note" data-r="note">
+      <b>√2</b> iki tam sayının oranı olarak yazılamasa da, kenarları 1 ve 1 olan dik üçgenin hipotenüsünü pergelle sayı doğrusuna indirerek tam yerini çizebiliriz!
+    </p>
+  </div>
+</am-numline>
+
+<script>
+  import { fitCanvas, fmt, themeColors } from '../../scripts/canvas';
+
+  type NumKey = '3' | '-4' | '0.75' | 'sqrt2' | 'pi' | 'e';
+
+  interface NumInfo {
+    label: string;
+    val: number;
+    approx: string;
+    inN: boolean;
+    inZ: boolean;
+    inQ: boolean;
+    inI: boolean;
+    kind: string;
+    note: string;
+  }
+
+  const NUMS: Record<NumKey, NumInfo> = {
+    '3': {
+      label: '3', val: 3, approx: '3', inN: true, inZ: true, inQ: true, inI: false,
+      kind: 'Doğal Sayı (ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ)',
+      note: '3 en içteki ℕ (doğal sayılar) kümesindedir; dolayısıyla onu kapsayan ℤ, ℚ ve ℝ kümelerinin tamamına aittir.',
+    },
+    '-4': {
+      label: '−4', val: -4, approx: '−4', inN: false, inZ: true, inQ: true, inI: false,
+      kind: 'Negatif Tam Sayı (ℤ ⊂ ℚ ⊂ ℝ)',
+      note: '−4 doğal sayı değildir, ama tam sayıdır (ℤ); paydası 1 olan −4/1 kesriyle rasyoneldir (ℚ) ve reeldir (ℝ).',
+    },
+    '0.75': {
+      label: '3/4', val: 0.75, approx: '0,75', inN: false, inZ: false, inQ: true, inI: false,
+      kind: 'Rasyonel Sayı (ℚ ⊂ ℝ)',
+      note: '3/4 = 0,75 tam sayı değildir, ancak iki tam sayının oranı olduğundan rasyonel sayılar (ℚ) kümesindedir.',
+    },
+    sqrt2: {
+      label: '√2', val: Math.SQRT2, approx: '1,414213...', inN: false, inZ: false, inQ: false, inI: true,
+      kind: 'İrrasyonel (𝕀 ⊂ ℝ)',
+      note: '√2 kesir olarak yazılamaz, ama 1×1 dik üçgenin hipotenüsünü pergelle sayı doğrusuna indirerek tam noktasını bulabiliriz!',
+    },
+    pi: {
+      label: 'π', val: Math.PI, approx: '3,141592...', inN: false, inZ: false, inQ: false, inI: true,
+      kind: 'İrrasyonel / Aşkın (𝕀 ⊂ ℝ)',
+      note: 'π çemberin çevresinin çapına oranıdır; ondalık açılımı asla devretmeden sonsuza dek gider.',
+    },
+    e: {
+      label: 'e', val: Math.E, approx: '2,718281...', inN: false, inZ: false, inQ: false, inI: true,
+      kind: 'İrrasyonel / Aşkın (𝕀 ⊂ ℝ)',
+      note: 'Euler sayısı e ≈ 2,71828... bileşik faiz ve üstel büyümenin doğal tabanıdır; rasyonel değildir.',
+    },
+  };
+
+  class AmNumline extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let current: NumKey = 'sqrt2';
+      let cv = fitCanvas(canvas, 0.52);
+
+      const btns = [...this.querySelectorAll<HTMLButtonElement>('[data-num]')];
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          current = b.dataset.num as NumKey;
+          btns.forEach((x) => x.classList.toggle('active', x.dataset.num === current));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const info = NUMS[current];
+
+        // Üst kısım: İç içe kümeler diyagramı (ℝ = ℚ ∪ 𝕀, ℕ ⊂ ℤ ⊂ ℚ)
+        const topH = H * 0.44;
+        const pad = 16;
+        const rw = W - 2 * pad;
+        const rh = topH - 16;
+
+        // ℝ kutusu
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(pad, 10, rw, rh, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.primary; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('ℝ (Reel Sayılar)', pad + 10, 26);
+
+        // ℚ kutusu (sol %68) ve 𝕀 kutusu (sağ %28)
+        const qx = pad + 10, qy = 34, qw = rw * 0.66, qh = rh - 34;
+        ctx.fillStyle = info.inQ ? 'rgba(34, 197, 94, 0.16)' : c.surface;
+        ctx.strokeStyle = info.inQ ? c.success : c.border;
+        ctx.lineWidth = info.inQ ? 2 : 1;
+        ctx.beginPath(); ctx.roundRect(qx, qy, qw, qh, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = info.inQ ? c.success : c.muted; ctx.font = 'bold 11px system-ui';
+        ctx.fillText('ℚ (Rasyonel)', qx + 8, qy + 16);
+
+        // ℤ kutusu
+        const zx = qx + 8, zy = qy + 22, zw = qw * 0.72, zh = qh - 28;
+        ctx.fillStyle = info.inZ ? 'rgba(34, 197, 94, 0.22)' : c.bg;
+        ctx.strokeStyle = info.inZ ? c.success : c.border;
+        ctx.lineWidth = info.inZ ? 2 : 1;
+        ctx.beginPath(); ctx.roundRect(zx, zy, zw, zh, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = info.inZ ? c.success : c.muted;
+        ctx.fillText('ℤ (Tam)', zx + 8, zy + 15);
+
+        // ℕ kutusu
+        const nx = zx + 8, ny = zy + 20, nw = zw * 0.62, nh = zh - 26;
+        ctx.fillStyle = info.inN ? 'rgba(34, 197, 94, 0.32)' : c.surface;
+        ctx.strokeStyle = info.inN ? c.success : c.border;
+        ctx.lineWidth = info.inN ? 2 : 1;
+        ctx.beginPath(); ctx.roundRect(nx, ny, nw, nh, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = info.inN ? c.success : c.muted;
+        ctx.fillText('ℕ (Doğal)', nx + 8, ny + 15);
+
+        // 𝕀 kutusu
+        const ix = qx + qw + 10, iy = qy, iw = rw - qw - 30, ih = qh;
+        ctx.fillStyle = info.inI ? 'rgba(239, 68, 68, 0.18)' : c.surface;
+        ctx.strokeStyle = info.inI ? c.danger : c.border;
+        ctx.lineWidth = info.inI ? 2 : 1;
+        ctx.beginPath(); ctx.roundRect(ix, iy, iw, ih, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = info.inI ? c.danger : c.muted;
+        ctx.fillText('𝕀 (İrrasyonel)', ix + 8, iy + 16);
+
+        // Alt kısım: Sayı Doğrusu (-5 .. +5)
+        const lineY = H * 0.82;
+        const minV = -5, maxV = 5;
+        const xOf = (v: number) => pad + 18 + ((v - minV) / (maxV - minV)) * (W - 2 * pad - 36);
+        const unitPx = xOf(1) - xOf(0);
+
+        // Eksen çizgisi
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xOf(minV) - 10, lineY);
+        ctx.lineTo(xOf(maxV) + 10, lineY);
+        ctx.stroke();
+
+        // Tam sayı çentikleri
+        for (let v = minV; v <= maxV; v++) {
+          const x = xOf(v);
+          ctx.strokeStyle = v === 0 ? c.primary : c.muted;
+          ctx.lineWidth = v === 0 ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, lineY - 6);
+          ctx.lineTo(x, lineY + 6);
+          ctx.stroke();
+          ctx.fillStyle = c.muted;
+          ctx.font = v === 0 ? 'bold 12px system-ui' : '11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(v), x, lineY + 20);
+        }
+
+        // Eğer √2 seçiliyse 1×1 dik üçgen + pergel yayı çiz!
+        if (current === 'sqrt2') {
+          const x0 = xOf(0);
+          const x1 = xOf(1);
+          const topY = lineY - unitPx;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x0, lineY);
+          ctx.lineTo(x1, lineY);
+          ctx.lineTo(x1, topY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Kenar etiketleri
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('1', (x0 + x1) / 2, lineY - 5);
+          ctx.fillText('1', x1 + 10, (lineY + topY) / 2);
+          ctx.fillStyle = c.danger;
+          ctx.fillText('√2', (x0 + x1) / 2 - 12, (lineY + topY) / 2 - 6);
+
+          // Pergel yayı
+          const rad = Math.hypot(unitPx, unitPx);
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = c.danger;
+          ctx.beginPath();
+          ctx.arc(x0, lineY, rad, -Math.PI / 4, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Seçili sayı noktası
+        const px = xOf(info.val);
+        ctx.fillStyle = info.inI ? c.danger : c.success;
+        ctx.beginPath();
+        ctx.arc(px, lineY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = 'bold 13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${info.label} (${fmt(info.val, 2)})`, px, lineY - 14);
+
+        const sets: string[] = [];
+        if (info.inN) sets.push('ℕ');
+        if (info.inZ) sets.push('ℤ');
+        if (info.inQ) sets.push('ℚ');
+        if (info.inI) sets.push('𝕀');
+        sets.push('ℝ');
+
+        out('num').textContent = `${info.label} = ${info.approx}`;
+        out('sets').textContent = sets.join(', ');
+        out('kind').textContent = info.kind;
+        out('note').textContent = info.note;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-numline')) customElements.define('am-numline', AmNumline);
+</script>
+
+<style>
+  am-numline { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,159 @@
+---
+title: "Normal Dağılım, z-Skoru ve Merkezi Limit Teoremi"
+description: "Gauss çan eğrisi, 68-95-99,7 ampirik kuralı, z-skoru ile standartlaştırma ve bağımsız rastgele değişkenlerin ortalamasını normale yaklaştıran Merkezi Limit Teoremi."
+unit: olasilik-istatistik
+order: 2
+duration: 20
+level: Orta
+objectives:
+  - "Normal dağılımın simetrisini, 68-95-99,7 kuralını ve z-skoru dönüşümünü kullanarak olasılık ve yüzdelik hesaplamak"
+  - "Farklı ölçeklerdeki ölçümleri z-skoru yardımıyla adil biçimde karşılaştırmak"
+  - "Merkezi Limit Teoremi ile örneklem ortalamasının dağılımını ve standart hatayı (σ/√N) belirlemek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import NormalCltSim from '../../../components/sims/NormalCltSim.astro';
+
+## Doğanın her yerinde neden aynı çan eğrisi karşımıza çıkar?
+
+Bir sınıftaki öğrencilerin boylarını ölçsen, bir fabrikanın ürettiği vidaların milimetrik çaplarına baksan ya da bir teleskobun kaydettiği ölçüm hatalarını grafiğe döksen şaşırtıcı bir desenle karşılaşırsın: değerlerin çoğu ortalamanın etrafında kümelenir, uçlara gidildikçe sayı simetrik ve pürüzsüz biçimde azalır. İşte matematiğin en ünlü eğrisi olan **Normal (Gauss) Dağılımı**, yalnızca iki parametreyle tamamen belirlenir: merkezdeki ortalama **$\mu$** ve genişliği ayarlayan standart sapma **$\sigma$**. Bunu kısaca $X \sim \mathcal{N}(\mu, \sigma^2)$ olarak yazarız.
+
+Normal dağılımın olasılık yoğunluk fonksiyonu şudur:
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{1}{2}\left(\frac{x - \mu}{\sigma}\right)^2}
+$$
+
+Eğrinin altındaki toplam alan daima $1$'dir (%100 olasılık) ve iki nokta arasındaki alan, rastgele seçilen bir değerin o aralığa düşme olasılığını verir.
+
+### 68–95–99,7 Kuralı ve z-Skoru
+
+Normal dağılımın en sevilen yönü, $\mu$ ve $\sigma$ ne olursa olsun standart sapma cinsinden aynı oranları korumasıdır (**Ampirik Kural**):
+
+| Aralık | Eğri Altındaki Alan (Olasılık) | İki Uçta Kalan Toplam Kuyruk | Tek Bir Kuyruk Olasılığı |
+| :--- | :---: | :---: | :---: |
+| $\mu \pm 1\sigma$ ($|z| \le 1$) | **%68,27** ($\approx \%68$) | %31,73 | %15,87 |
+| $\mu \pm 2\sigma$ ($|z| \le 2$) | **%95,45** ($\approx \%95$) | %4,55 | %2,28 |
+| $\mu \pm 3\sigma$ ($|z| \le 3$) | **%99,73** ($\approx \%99{,}7$) | %0,27 | %0,135 |
+
+Peki iki farklı sınavı nasıl kıyaslarsın? Diyelim ki fizik sınavından $78$ (ortalama $66$, $\sigma = 6$) ve kimya sınavından $84$ (ortalama $76$, $\sigma = 8$) aldın. Hangisinde sınıfına göre daha başarılısın? Bunun için her veriyi kendi ortalamasından çıkarıp kendi standart sapmasına bölerek **standart normal dağılım** $\mathcal{N}(0, 1)$ ölçeğine çeviririz. Elde edilen boyutsuz sayıya **z-skoru** denir:
+
+$$
+z = \frac{x - \mu}{\sigma}
+$$
+
+Fizikte $z = \frac{78 - 66}{6} = +2{,}0$ (ortalamanın tam $2$ standart sapma üstü, yani en iyi %2,3'lük dilim!), kimyada ise $z = \frac{84 - 76}{8} = +1{,}0$ çıkar. Ham puanın daha düşük görünse de fizik performansın istatistiksel olarak çok daha etkileyicidir!
+
+### Merkezi Limit Teoremi (CLT): Kaostan Doğan Çan Eğrisi
+
+Peki normal dağılım doğada neden bu kadar yaygındır? Yanıt olasılık kuramının tacı olan **Merkezi Limit Teoremi'ndedir (CLT)**. Diyelim ki elinde hiç de normal olmayan (örneğin bir zarın düzgün dikdörtgen dağılımı veya çarpık bir bekleme süresi) bir ana kütle var; ortalaması $\mu$, standart sapması $\sigma$ (sonlu) olsun. Bu kütleden birbirinden bağımsız $N$ tane örnek çekip **örneklem ortalamasını** $\bar{X} = \frac{1}{N}\sum_{i=1}^N X_i$ hesaplarsan, $N$ büyüdükçe (pratikte çoğu dağılım için $N \ge 30$ yeterlidir, simetrik dağılımlarda $N = 8$ bile harika sonuç verir!):
+
+$$
+\bar{X} \approx \mathcal{N}\!\left(\mu,\; \frac{\sigma^2}{N}\right) \qquad \text{ve standart hata: } \quad \sigma_{\bar{X}} = \frac{\sigma}{\sqrt{N}}
+$$
+
+Yani tek tek olaylar ne kadar garip dağılırsa dağılsın, çok sayıda bağımsız rastgele etkinin **toplamı veya ortalaması** kaçınılmaz olarak Gauss çan eğrisine dönüşür! Üstelik örneklem büyüdükçe ortalamanın etrafındaki saçılım $\sqrt{N}$ oranında daralır.
+
+<Callout type="formul" title="z-Skoru ve Merkezi Limit Teoremi">
+$$
+\text{Tek gözlem için: } z = \frac{x - \mu}{\sigma} \qquad\qquad \text{Örneklem ortalaması için: } z = \frac{\bar{x} - \mu}{\sigma / \sqrt{N}}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Tek bir kişi mi, yoksa N kişilik grubun ortalaması mı?">
+Sınavlarda en çok puan kaybettiren dikkatsizlik $\sqrt{N}$ paydasını unutmaktır! Soru "rastgele seçilen **bir** ürünün ağırlığının $505\text{ g}$'ı geçme olasılığı" diyorsa $\sigma$ kullanırsın. Ama "rastgele seçilen **25 ürünün ortalamasının** $505\text{ g}$'ı geçme olasılığı" diyorsa standart sapma yerine **standart hata** $\sigma_{\bar{x}} = \sigma/\sqrt{25} = \sigma/5$ kullanmalısın!
+</Callout>
+
+## Simülasyonla keşfet: Zarlardan Çan Eğrisine (Merkezi Limit Teoremi)
+
+Aşağıdaki simülasyonda dümdüz bir zar dağılımının yalnızca $N = 8$ zarın ortalamasıyla nasıl kusursuz bir Gauss çan eğrisine dönüştüğünü 3 adımda keşfet:
+
+1. **Düzgün dağılımı gör:** **$N = 1$ Zar** seçiliyken tüm 6 çubuğun aynı yükseklikte (dikdörtgen) olduğunu ve kırmızı çan eğrisine hiç benzemediğini gözlemle.
+2. **Çan eğrisinin doğuşunu izle:** Sırasıyla **$N = 2$** (üçgen!), **$N = 4$** ve **$N = 8$ Zar** butonlarına tıkla; histogramın kırmızı Gauss eğrisine bire bir oturduğunu ve standart hatanın $1{,}71$'den $0{,}60$'a daraldığını gör.
+3. **68–95–99,7 kuralını doğrula:** **$z$-skoru bandı** sürgüsünü $1{,}0\sigma$, $2{,}0\sigma$ ve $3{,}0\sigma$ yap; yeşil bölgedeki normal olasılığın tam olarak **%68,3**, **%95,4** ve **%99,7** değerlerini verdiğini takip et.
+
+<NormalCltSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Zar sayısını $4$ katına ($N = 1 \to 4$) çıkardığında standart hata tam yarıya ($1{,}71 \to 0{,}85$) düştü. Standart hatayı yarıya indirmek için örneklem sayısını daima **$4$ katına** çıkarman gerekir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Standart Hatanın Karekök Yasası ve Cauchy İstisnası">
+CLT'nin $\sigma/\sqrt{N}$ ölçeklemesi, bağımsız değişkenlerin varyanslarının doğrusal toplanmasından gelir: $\operatorname{Var}\!\left(\frac{1}{N}\sum X_i\right) = \frac{1}{N^2}\cdot N\sigma^2 = \frac{\sigma^2}{N}$. Ancak teoremin gizli şartı **varyansın sonlu olmasıdır**: kalın kuyruklu **Cauchy dağılımında** ortalama ve varyans tanımsız olduğu için $N$ tane Cauchy değişkeninin ortalaması yine aynı genişlikte bir Cauchy dağılımı verir ve normale yakınsamaz!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): 68–95–99,7 kuralıyla yüzdelik bulma">
+Bir üniversite giriş sınavında puanlar $\mu = 300$ ve $\sigma = 40$ ile normal dağılmaktadır. $260$ ile $380$ arasında puan alan öğrencilerin yaklaşık yüzdesi kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Uç değerlerin z-skorlarını hesapla:**
+- $z_1 = \dfrac{260 - 300}{40} = -1$
+- $z_2 = \dfrac{380 - 300}{40} = +2$
+
+**2. Adım — Simetriyi kullanarak iki parçayı topla:**
+Normal eğri $\mu$'ye göre tam simetriktir:
+- $-1 \le z \le 0$ arası alan: $\dfrac{\%68}{2} = \%34$
+- $0 \le z \le +2$ arası alan: $\dfrac{\%95}{2} = \%47{,}5$
+
+**3. Adım — Toplam olasılık:**
+$$
+\%34 + \%47{,}5 = \mathbf{\%81{,}5}
+$$
+Kontrol: $\mu \pm 1\sigma$ (%68) aralığından büyük, $\mu \pm 2\sigma$ (%95) aralığından küçük bir değer elde ettik. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Merkezi Limit Teoremi ile örneklem olasılığı">
+Bir çağrı merkezinde görüşme süreleri çarpık bir dağılıma sahiptir; ortalaması $\mu = 6\text{ dk}$ ve standart sapması $\sigma = 2\text{ dk}$'dır. Rastgele seçilen $N = 64$ görüşmenin **ortalama süresinin** $6{,}5\text{ dk}$'dan uzun olma olasılığı yaklaşık kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Ana kütle normal değil (çarpık), ama $N = 64 \ge 30$ olduğundan **Merkezi Limit Teoremi** devreye girer! İkinci tuzak ise $\sigma = 2$ yerine **standart hatayı** kullanmaktır.
+
+**1. Adım — Standart hatayı hesapla:**
+$$
+\sigma_{\bar{X}} = \frac{\sigma}{\sqrt{N}} = \frac{2}{\sqrt{64}} = \frac{2}{8} = 0{,}25\text{ dk}
+$$
+
+**2. Adım — Örneklem ortalamasının z-skorunu bul:**
+$$
+z = \frac{6{,}5 - 6{,}0}{0{,}25} = \frac{0{,}5}{0{,}25} = +2{,}0
+$$
+
+**3. Adım — Sağ kuyruk olasılığını oku:**
+68–95–99,7 kuralına göre $|z| \le 2$ alanı %95,45 (yaklaşık %95), iki kuyruk toplamı %4,55 (yaklaşık %5), yalnızca sağ kuyruk ($z > 2$) ise bunun yarısı yani **yaklaşık %2,3** ($0{,}023$) olur! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir popülasyonun standart sapması $\sigma = 24$'tür. Örneklem ortalamasının standart hatasını $\sigma_{\bar{X}} = 3$ düzeyine indirmek için örneklem büyüklüğü $N$ kaç seçilmelidir?"
+  options={["8", "16", "32", "64"]}
+  answer={3}
+  explanation="$\sigma_{\bar{X}} = \dfrac{24}{\sqrt{N}} = 3 \implies \sqrt{N} = 8 \implies N = 64$ olmalıdır."
+/>
+
+<NumericQuestion
+  question="Ortalaması $\mu = 72$ ve standart sapması $\sigma = 8$ olan normal dağılımlı bir sınavda $z$-skoru $+1{,}5$ olan bir öğrencinin ham puanı kaçtır?"
+  answer={84}
+  tolerance={0.05}
+  unit=""
+  hint="$x = \mu + z \cdot \sigma$ formülünü kullan."
+  explanation="$x = 72 + 1{,}5 \cdot 8 = 72 + 12 = 84$."
+/>
+
+<NumericQuestion
+  question="$\mu = 100$, $\sigma = 15$ olan bir normal dağılımda $130$'dan **büyük** değerlerin yaklaşık yüzdesi kaçtır? (Ampirik kurala göre % cinsinden, örn. 2,5 gibi yaz)"
+  answer={2.5}
+  tolerance={0.3}
+  unit="%"
+  hint="$130 = 100 + 2(15)$ yani $z = +2$. İki kuyruk toplamı yaklaşık %5, sağ kuyruk yarısıdır."
+  explanation="$z = (130 - 100)/15 = +2$. $|z| \le 2$ alanı yaklaşık %95 (%95,45) olduğundan $z > 2$ sağ kuyruk olasılığı yaklaşık %2,5 (%2,28) olur."
+/>
+
+## Özet
+
+- **Normal dağılım** $\mathcal{N}(\mu, \sigma^2)$ simetriktir ve verilerin yaklaşık **%68**'i $\mu \pm 1\sigma$, **%95**'i $\mu \pm 2\sigma$, **%99,7**'si $\mu \pm 3\sigma$ aralığındadır.
+- **$z = (x - \mu)/\sigma$** skoru farklı ölçeklerdeki ölçümleri standart normal $\mathcal{N}(0, 1)$ ekseninde kıyaslamayı sağlar.
+- **Merkezi Limit Teoremi**, ana dağılım ne olursa olsun yeterince büyük $N$ örneklem ortalamasının $\mu$ ortalamalı ve $\sigma/\sqrt{N}$ standart hatalı bir normal dağılıma yakınsadığını garanti eder.

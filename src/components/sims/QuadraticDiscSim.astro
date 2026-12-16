@@ -1,0 +1,222 @@
+---
+// İkinci Derece Denklemler ve Diskriminant (Δ = b² - 4ac) Görselleştiricisi
+---
+
+<am-quaddisc class="widget">
+  <div class="widget-header">📈 Simülasyon: Parabol, Tepe Noktası ve Diskriminant (Δ = b² − 4ac)</div>
+  <div class="widget-body">
+    <canvas aria-label="y = ax² + bx + c parabolünün, tepe noktasının ve reel köklerinin canlı grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Başkatsayı a <output data-for="a"></output></label>
+        <input type="range" name="a" min="-2" max="2" step="0.25" value="1" />
+      </div>
+      <div class="control">
+        <label>Orta katsayı b <output data-for="b"></output></label>
+        <input type="range" name="b" min="-6" max="6" step="0.5" value="-2" />
+      </div>
+      <div class="control">
+        <label>Sabit terim c <output data-for="c"></output></label>
+        <input type="range" name="c" min="-6" max="6" step="0.5" value="-3" />
+      </div>
+      <div class="control btn-row" style="grid-column: 1 / -1;">
+        <button type="button" class="btn-secondary" data-preset="pos">Δ &gt; 0 İki Kök</button>
+        <button type="button" class="btn-secondary" data-preset="zero">Δ = 0 Teğet</button>
+        <button type="button" class="btn-secondary" data-preset="neg">Δ &lt; 0 Reel Kök Yok</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Δ = <b data-r="disc">16,0</b></span>
+      <span class="readout">Kökler: <b data-r="roots">x₁ = −1,0 · x₂ = 3,0</b></span>
+      <span class="readout">Tepe T(r, k): <b data-r="vertex">(1,0 ; −4,0)</b></span>
+      <span class="readout">Durum: <b data-r="status">İki farklı reel kök</b></span>
+    </div>
+    <p class="sim-note">Diskriminant <b>Δ = b² − 4ac</b>, parabolün x-eksenini kaç kez kestiğini belirler: <b>Δ &gt; 0</b> ise 2 kesişim, <b>Δ = 0</b> ise tepe noktası x-eksenine teğet (çakışık kök), <b>Δ &lt; 0</b> ise parabol x-eksenine hiç değmez.</p>
+  </div>
+</am-quaddisc>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  const PRESETS: Record<string, [number, number, number]> = {
+    pos: [1, -2, -3],
+    zero: [1, -4, 4],
+    neg: [1, -2, 3],
+  };
+
+  class AmQuaddisc extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const aIn = bindRange(this, 'a', () => draw(), 2);
+      const bIn = bindRange(this, 'b', () => draw(), 1);
+      const cIn = bindRange(this, 'c', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const vals = PRESETS[btn.dataset.preset!];
+          if (!vals) return;
+          (['a', 'b', 'c'] as const).forEach((name, i) => {
+            const el = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+            el.value = String(vals[i]);
+            el.dispatchEvent(new Event('input'));
+          });
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        let a = aIn();
+        const b = bIn(), k = cIn();
+        if (Math.abs(a) < 1e-6) a = 0.0001; // a=0 dejenerasyonunu önlemek için uyaralım
+
+        const xRange = 7;
+        const yRange = 7;
+        const toX = (x: number) => (W / 2) + (x / xRange) * (W / 2);
+        const toY = (y: number) => (H / 2) - (y / yRange) * (H / 2);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = -6; gx <= 6; gx++) {
+          ctx.beginPath(); ctx.moveTo(toX(gx), 0); ctx.lineTo(toX(gx), H); ctx.stroke();
+        }
+        for (let gy = -6; gy <= 6; gy++) {
+          ctx.beginPath(); ctx.moveTo(0, toY(gy)); ctx.lineTo(W, toY(gy)); ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0));
+        ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H);
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let gx = -6; gx <= 6; gx += 2) {
+          if (gx !== 0) ctx.fillText(String(gx), toX(gx), toY(0) + 4);
+        }
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        for (let gy = -6; gy <= 6; gy += 2) {
+          if (gy !== 0) ctx.fillText(String(gy), toX(0) - 5, toY(gy));
+        }
+
+        const isDegenerate = Math.abs(aIn()) < 1e-6;
+        if (isDegenerate) {
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(toX(-xRange), toY(b * -xRange + k));
+          ctx.lineTo(toX(xRange), toY(b * xRange + k));
+          ctx.stroke();
+          out('disc').textContent = '— (a = 0)';
+          out('roots').textContent = '1. derece doğru';
+          out('vertex').textContent = 'Yok';
+          out('status').textContent = 'a ≠ 0 olmalı!';
+          return;
+        }
+
+        const disc = b * b - 4 * a * k;
+        const vx = -b / (2 * a);
+        const vy = a * vx * vx + b * vx + k;
+
+        // Simetri ekseni
+        ctx.save();
+        ctx.strokeStyle = c.accent;
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(toX(vx), 0); ctx.lineTo(toX(vx), H);
+        ctx.stroke();
+        ctx.restore();
+
+        // Parabol çizimi
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= W; px += 2) {
+          const x = ((px - W / 2) / (W / 2)) * xRange;
+          const y = a * x * x + b * x + k;
+          const py = toY(y);
+          if (py >= -40 && py <= H + 40) {
+            if (!started) { ctx.moveTo(px, py); started = true; }
+            else ctx.lineTo(px, py);
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+
+        // Tepe noktası
+        if (toY(vy) >= -10 && toY(vy) <= H + 10) {
+          ctx.fillStyle = c.accent;
+          ctx.beginPath(); ctx.arc(toX(vx), toY(vy), 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(`T(${fmt(vx, 1)}; ${fmt(vy, 1)})`, toX(vx) + 8, toY(vy) + (a > 0 ? 12 : -12));
+        }
+
+        // Kökler
+        const drawRoot = (r: number, label: string) => {
+          const px = toX(r), py = toY(0);
+          if (px < -10 || px > W + 10) return;
+          ctx.save();
+          ctx.fillStyle = c.success;
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText(label, px, py - 10);
+          ctx.restore();
+        };
+
+        out('disc').textContent = fmt(disc, 2);
+        out('vertex').textContent = `(${fmt(vx, 2)} ; ${fmt(vy, 2)})`;
+
+        if (disc > 1e-6) {
+          const sq = Math.sqrt(disc);
+          const r1 = (-b - sq) / (2 * a);
+          const r2 = (-b + sq) / (2 * a);
+          const lo = Math.min(r1, r2), hi = Math.max(r1, r2);
+          drawRoot(lo, `x₁=${fmt(lo, 1)}`);
+          drawRoot(hi, `x₂=${fmt(hi, 1)}`);
+          out('roots').textContent = `x₁ = ${fmt(lo, 2)} · x₂ = ${fmt(hi, 2)}`;
+          out('status').textContent = 'İki farklı reel kök (Δ > 0)';
+        } else if (Math.abs(disc) <= 1e-6) {
+          const r = -b / (2 * a);
+          drawRoot(r, `x₁=x₂=${fmt(r, 1)}`);
+          out('roots').textContent = `x₁ = x₂ = ${fmt(r, 2)}`;
+          out('status').textContent = 'Çakışık tek reel kök (Δ = 0)';
+        } else {
+          out('roots').textContent = 'Reel kök yok (karmaşık)';
+          out('status').textContent = 'x-eksenini kesmez (Δ < 0)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-quaddisc')) customElements.define('am-quaddisc', AmQuaddisc);
+</script>
+
+<style>
+  am-quaddisc { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

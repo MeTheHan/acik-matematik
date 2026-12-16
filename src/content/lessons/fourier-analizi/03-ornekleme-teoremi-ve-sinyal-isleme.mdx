@@ -1,0 +1,166 @@
+---
+title: "Nyquist–Shannon Örnekleme Teoremi ve Dijital Sinyal İşleme"
+description: "Analog sinyallerin dijitalleştirilmesi, Nyquist–Shannon örnekleme teoremi (fₛ ≥ 2 f_max), örtüşme (aliasing) yanılsaması ve ses/görüntü uygulamaları."
+unit: fourier-analizi
+order: 3
+duration: 17
+level: İleri
+objectives:
+  - "Sürekli analog bir sinyalin ayrık örneklerden kayıpsız geri elde edilme şartını (fₛ ≥ 2 f_max) ifade etmek"
+  - "Yetersiz örnekleme durumunda ortaya çıkan örtüşme (aliasing) olayını ve sahte frekans formülünü hesaplamak"
+  - "CD ses kalitesinin neden 44,1 kHz seçildiğini ve anti-aliasing filtrelerinin görevini açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import NyquistSampleSim from '../../../components/sims/NyquistSampleSim.astro';
+
+## Filmlerde hızla dönen araba tekerlekleri neden bazen geri dönüyormuş gibi görünür?
+
+Aksiyon filmlerinde hızla dönen araba tekerleklerinin aniden **ters yöne** dönüyormuş gibi göründüğünü fark ettin mi? Gözlerin seni kandırmıyor; o anda **örtüşme (aliasing)** adı verilen bir sinyal işleme olayına tanık oluyorsun!
+
+Sinema kamerası saniyede 24 kare (24 Hz) çeker. Tekerlek saniyede 23 tur atıyorsa her yeni karede jant teli biraz geride yakalanır ve beynin onu saniyede 1 tur **geriye** dönüyor sanır! Analog dünyayı (ses, görüntü) bilgisayarın ayrık sayılarına çevirirken bu tuzağa düşmemenin kesin kuralına **Nyquist–Shannon Örnekleme Teoremi** denir.
+
+### Nyquist–Shannon Teoremi: Kayıpsız Dijitalleştirmenin Altın Sınırı
+
+Bir ses dalgasını $x(t)$ her $T_s = 1/f_s$ saniyede bir ölçtüğümüzde ($f_s$: **örnekleme hızı**), yalnızca bu ayrık noktalardan orijinal dalgayı **%100 kayıpsız** geri çizebilir miyiz? Harry Nyquist ve Claude Shannon'ın teoremi buna tek bir şartla "EVET" der: örnekleme hızı, sinyalin en yüksek frekansı $f_{\max}$'ın en az **iki katı** olmalıdır!
+
+$$
+f_s \ge 2 f_{\max}
+$$
+
+Burada **$2 f_{\max}$** değerine **Nyquist hızı (Nyquist rate)**, verilen bir örnekleme sisteminin güvenle yakalayabileceği en yüksek frekans olan **$f_s / 2$** değerine ise **Nyquist frekansı** denir.
+
+| Uygulama Alanı | En Yüksek Frekans ($f_{\max}$) | Nyquist Sınırı ($2 f_{\max}$) | Gerçek Standart ($f_s$) | Neden Biraz Daha Yüksek? |
+| :--- | :---: | :---: | :---: | :--- |
+| **Telefon Sesi** | $3,4\text{ kHz}$ | $6,8\text{ kHz}$ | **$8\text{ kHz}$** | Konuşma anlaşılırlığı için yeterli bant |
+| **Müzik CD'si** | $20\text{ kHz}$ (insan kulağı) | $40\text{ kHz}$ | **$44,1\text{ kHz}$** | Anti-aliasing filtresine güvenli geçiş payı |
+| **Stüdyo / Video Sesi** | $20\text{ kHz}$ | $40\text{ kHz}$ | **$48\text{ kHz}$** | Video kare hızlarıyla (24/30 fps) tam senkron |
+| **Sinema Kamerası** | Hareket frekansı | $2 f_{\text{hareket}}$ | **$24\text{ fps}$** | Hızlı pervanelerde aliasing (geri dönme) oluşur |
+
+### Örtüşme (Aliasing) ve Sahte Frekansın Matematiği
+
+$f_s$ hızıyla örnekleme, frekans uzayında spektrumun $f_s$ aralıklarla kopyalarını üretir. $f_s < 2 f_{\max}$ olursa bu kopyalar **üst üste biner (örtüşür / alias)** ve yüksek frekanslı sinyal düşük frekanslı sahte bir dalgaya dönüşür!
+
+Gerçek frekansı $f$ olan sinüs $f_s$ ile örneklendiğinde algılanan sahte frekans şöyledir:
+
+$$
+f_{\text{alias}} = \big|\,f - m \cdot f_s\,\big| \qquad \text{burada } m = \text{round}\!\left(\frac{f}{f_s}\right)
+$$
+
+Örneğin $f = 3\text{ Hz}$ dalgayı $f_s = 4\text{ Hz}$ ile örneklersek $m = 1$ olur ve sistem onu $|3 - 4| = 1\text{ Hz}$ sanır!
+
+<Callout type="formul" title="Nyquist–Shannon Şartı ve Örtüşme (Aliasing) Formülü">
+Kayıpsız geri oluşturma (reconstruction) için gerek ve yeter şart:
+$$
+f_s \ge 2 f_{\max} \qquad\Longleftrightarrow\qquad f_{\max} \le \frac{f_s}{2}
+$$
+Yetersiz örneklemede ($f_s < 2f$) ortaya çıkan sahte (alias) frekans:
+$$
+f_{\text{alias}} = \left|\,f - \operatorname{round}\!\left(\frac{f}{f_s}\right)\cdot f_s\,\right|
+$$
+</Callout>
+
+<Callout type="dikkat" title="Örtüşme bir kez oluşursa sonradan temizlenemez!">
+Aliasing bir kez oluştuğunda yüksek frekanslı sinyal düşük frekans bandının içine **karışmıştır** ve sonradan yazılımla ayrılamaz. Bu yüzden her ses kartı ve kamera, örneklemeden **önce** analog bir **alçak geçiren (anti-aliasing) filtre** ile $f_s/2$ üstünü baştan keser!
+</Callout>
+
+## Simülasyonla keşfet: Nyquist Sınırı ve Sahte Dalga
+
+Aşağıdaki simülasyonda örnekleme hızını Nyquist sınırının altına indirerek sahte (alias) dalganın doğuşunu 3 adımda canlı izle:
+
+1. **Güvenli bölgeyi gör:** Başlangıçta $f = 3\text{ Hz}$ ve $f_s = 8\text{ Hz}$ iken ($8 \ge 6$), yeşil noktaların mavi sinyali eksiksiz yakaladığını ve **`NYQUIST SAĞLANDI`** rozetini doğrula.
+2. **Sınırı aş ve örtüşmeyi tetikle:** **$f_s$** sürgüsünü **$6\text{ Hz}$'in altına**, örneğin **$f_s = 4\text{ Hz}$** değerine çek; tüm kırmızı örnek noktalarının üzerinden kusursuzca geçen **$1\text{ Hz}$'lik sahte kırmızı dalgayı** gör!
+3. **Tam durma anını yakala:** $f = 3\text{ Hz}$ iken **$f_s = 3\text{ Hz}$** yap; her örneğin sıfır çizgisine düştüğünü ve $3\text{ Hz}$'lik canlı bir dalganın tamamen **$0\text{ Hz}$ (düz çizgi)** gibi göründüğünü keşfet!
+
+<NyquistSampleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$f = 3\text{ Hz}$ ve $f_s = 4\text{ Hz}$ durumunda kırmızı sahte dalga ($1\text{ Hz}$) ile mavi gerçek dalga ($3\text{ Hz}$), **her bir örnek noktasında birebir aynı değere** sahiptir! Sadece noktalara bakan bir bilgisayarın hangisinin gerçek olduğunu anlaması matematiksel olarak imkânsızdır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Whittaker–Shannon Sinc İnterpolasyonu">
+$f_s > 2 f_{\max}$ sağlandığında sürekli $x(t)$ sinyali ayrık $x[n] = x(nT_s)$ örneklerinden **Whittaker–Shannon interpolasyonu** ile kusursuzca geri kurulur:
+$$
+x(t) = \sum_{n=-\infty}^{\infty} x[n]\,\operatorname{sinc}\!\left(\frac{t - n T_s}{T_s}\right), \qquad \operatorname{sinc}(u) = \frac{\sin(\pi u)}{\pi u}
+$$
+Bu işlem frekans uzayında ideal bir dikdörtgen alçak geçiren filtreyle çarpmaya denktir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Birleşik sinyalin Nyquist örnekleme hızı">
+$x(t) = 2\cos(2\pi \cdot 150 t) + 5\sin(2\pi \cdot 400 t) - \cos(2\pi \cdot 650 t)$ analog sinyalini bilgi kaybetmeden dijitalleştirmek için en az kaç Hz örnekleme hızı gerekir?
+
+<Fragment slot="cozum">
+**1. Adım — Tüm bileşen frekanslarını listele:**
+Sinyal $150\text{ Hz}$, $400\text{ Hz}$ ve $650\text{ Hz}$ frekanslarını içerir.
+
+**2. Adım — En yüksek frekansı ($f_{\max}$) seç:**
+$$
+f_{\max} = \max(150,\; 400,\; 650) = 650\text{ Hz}
+$$
+
+**3. Adım — Nyquist şartını uygula:**
+$$
+f_s \ge 2 f_{\max} = 2 \times 650 = 1300\text{ Hz}
+$$
+Kayıpsız örnekleme için saniyede en az **$1300$ örnek ($1300\text{ Hz}$)** alınmalıdır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Yüksek frekansın sahte (alias) frekansını bulma">
+$f = 17\text{ Hz}$ frekanslı bir titreşim sensörü sinyali, saniyede yalnızca $f_s = 10\text{ Hz}$ hızla örnekleniyor. Bilgisayar ekranında bu titreşim kaç Hz olarak algılanır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $17 - 10 = 7\text{ Hz}$ deyip bırakma! Nyquist frekansı $f_s / 2 = 5\text{ Hz}$ olduğundan algılanan frekans daima **$[0,\; f_s/2] = [0,\; 5]\text{ Hz}$** aralığında olmak zorundadır!
+
+**1. Adım — En yakın tam kat $m$'yi bul:**
+$$
+m = \operatorname{round}\!\left(\frac{f}{f_s}\right) = \operatorname{round}\!\left(\frac{17}{10}\right) = \operatorname{round}(1,7) = 2
+$$
+
+**2. Adım — Sahte (alias) frekansı hesapla:**
+$$
+f_{\text{alias}} = |f - m \cdot f_s| = |17 - 2 \times 10| = |17 - 20| = 3\text{ Hz}
+$$
+
+**Kontrol:** $3\text{ Hz} \le 5\text{ Hz}$ (Nyquist frekansı) şartını sağlar. Sensör $17\text{ Hz}$'lik hızlı titreşimi sahte bir **$3\text{ Hz}$** dalgası olarak raporlar! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Müzik CD'lerinde sesin 44,1 kHz (saniyede 44.100 örnek) hızla kaydedilmesinin temel matematiksel nedeni nedir?"
+  options={[
+    "İnsan kulağının 44,1 kHz'e kadar tüm sesleri duyabilmesi",
+    "İnsan işitme üst sınırı olan ~20 kHz'in Nyquist sınırı (40 kHz) üzerinde güvenli bir filtre payı bırakmak",
+    "44,1 sayısının asal sayı olması nedeniyle sıkıştırmayı kolaylaştırması",
+    "Daha yüksek örnekleme hızının insan kulağında gürültü (aliasing) oluşturması"
+  ]}
+  answer={1}
+  explanation="İnsan kulağı en fazla ~20 kHz duyar; Nyquist–Shannon teoremi en az 40 kHz gerektirir. 44,1 kHz seçimi, analog anti-aliasing filtresine 20 kHz ile 22,05 kHz arasında gerçekçi bir geçiş bandı bırakır."
+/>
+
+<NumericQuestion
+  question="İçerdiği en yüksek frekans 250 Hz olan bir biyomedikal EKG sinyalini örtüşme (aliasing) olmadan örneklemek için minimum Nyquist hızı kaç Hz olmalıdır?"
+  answer={500}
+  tolerance={0.01}
+  unit="Hz"
+  hint="Nyquist hızı en yüksek frekansın tam 2 katıdır: fₛ ≥ 2 f_max."
+  explanation="f_Nyquist = 2 × 250 Hz = 500 Hz olmalıdır."
+/>
+
+<NumericQuestion
+  question="Gerçek frekansı 9 Hz olan bir sinüs sinyali 12 Hz örnekleme hızıyla (Nyquist sınırı 18 Hz'in altında!) örneklenirse kaç Hz'lik sahte (alias) dalga olarak algılanır?"
+  answer={3}
+  tolerance={0.01}
+  unit="Hz"
+  hint="f_alias = |f − round(f / fₛ) · fₛ| formülünde f = 9 ve fₛ = 12 yaz."
+  explanation="m = round(9 / 12) = 1 olduğundan f_alias = |9 − 1 × 12| = 3 Hz olarak algılanır."
+/>
+
+## Özet
+
+- **Nyquist–Shannon Örnekleme Teoremi**, $f_{\max}$ bant sınırlı bir sinyalin kayıpsız geri kurulabilmesi için **$f_s \ge 2 f_{\max}$** şartını koyar.
+- $f_s < 2 f_{\max}$ olduğunda spektrum kopyaları üst üste biner ve yüksek frekanslar $f_{\text{alias}} = |f - m f_s|$ sahte frekansıyla **örtüşme (aliasing)** oluşturur.
+- Örtüşmeyi önlemek için örneklemeden *önce* analog **anti-aliasing (alçak geçiren)** filtre kullanılır.

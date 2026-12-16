@@ -1,0 +1,274 @@
+---
+// Kirişten Teğete Limit (Δx -> 0) ve Anlık Değişim Oranı Simülasyonu
+---
+
+<am-tangent class="widget">
+  <div class="widget-header">📈 Simülasyon: Kirişten Teğete — Δx → 0 İken Eğim Nereye Gider?</div>
+  <div class="widget-body">
+    <canvas aria-label="Kiriş doğrusu ve teğet doğrusunun karşılaştırmalı grafiği"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Fonksiyon seçimi">
+        <button type="button" class="btn-secondary active" data-fn="0">f(x) = x²</button>
+        <button type="button" class="btn-secondary" data-fn="1">f(x) = sin(x)</button>
+      </div>
+      <div class="control">
+        <label>Temas noktası x₀ <output data-for="x0" data-unit=""></output></label>
+        <input type="range" name="x0" min="-2.0" max="2.0" step="0.1" value="1.0" />
+      </div>
+      <div class="control">
+        <label>Adım aralığı h = Δx <output data-for="h" data-unit=""></output></label>
+        <input type="range" name="h" min="0.02" max="2.0" step="0.02" value="1.20" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kiriş eğimi (Δy/Δx): <b data-r="sec">3,200</b></span>
+      <span class="readout">Teğet eğimi f'(x₀): <b data-r="tan">2,000</b></span>
+      <span class="readout">Fark |m_kiriş − f'(x₀)|: <b data-r="diff">1,200</b></span>
+    </div>
+    <p class="sim-note">
+      <b>h = Δx</b> sürgüsünü sola çekerek <b>0,02</b>'ye yaklaştır: turuncu kiriş doğrusu yeşil teğet doğrusunun üzerine tam oturur ve ortalama değişim oranı anlık türeve dönüşür!
+    </p>
+  </div>
+</am-tangent>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface DiffPreset {
+    label: string;
+    fn: (x: number) => number;
+    df: (x: number) => number;
+    xMin: number;
+    xMax: number;
+    yMin: number;
+    yMax: number;
+  }
+
+  const PRESETS: DiffPreset[] = [
+    {
+      label: "f(x) = x²   |   f'(x) = 2x",
+      fn: (x) => x * x,
+      df: (x) => 2 * x,
+      xMin: -3.2,
+      xMax: 4.2,
+      yMin: -1.5,
+      yMax: 9.5,
+    },
+    {
+      label: "f(x) = sin(x)   |   f'(x) = cos(x)",
+      fn: (x) => Math.sin(x),
+      df: (x) => Math.cos(x),
+      xMin: -3.5,
+      xMax: 4.5,
+      yMin: -1.8,
+      yMax: 1.8,
+    },
+  ];
+
+  class AmTangent extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-fn]'));
+      let fnIdx = 0;
+
+      const x0In = bindRange(this, 'x0', () => draw(), 1);
+      const hIn = bindRange(this, 'h', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.54);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          fnIdx = Number(b.dataset.fn);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const p = PRESETS[fnIdx];
+        const x0 = x0In();
+        const h = hIn();
+        const x1 = x0 + h;
+        const y0 = p.fn(x0);
+        const y1 = p.fn(x1);
+        const mSec = (y1 - y0) / h;
+        const mTan = p.df(x0);
+        const diff = Math.abs(mSec - mTan);
+
+        const padL = 46, padR = 20, padT = 36, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const { xMin, xMax, yMin, yMax } = p;
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(gx), padT);
+          ctx.lineTo(sx(gx), padT + plotH);
+          ctx.stroke();
+        }
+        const yStep = yMax - yMin > 5 ? 2 : 0.5;
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          ctx.beginPath();
+          ctx.moveTo(padL, sy(gy));
+          ctx.lineTo(padL + plotW, sy(gy));
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL, sy(0));
+        ctx.lineTo(padL + plotW, sy(0));
+        ctx.moveTo(sx(0), padT);
+        ctx.lineTo(sx(0), padT + plotH);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Eğim üçgeni (Δx ve Δy)
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(sx(x0), sy(y0));
+        ctx.lineTo(sx(x1), sy(y0));
+        ctx.lineTo(sx(x1), sy(y1));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx(x0), sy(y0));
+        ctx.lineTo(sx(x1), sy(y0));
+        ctx.lineTo(sx(x1), sy(y1));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Ana eğri
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 260; i++) {
+          const x = xMin + (i / 260) * (xMax - xMin);
+          const px = sx(x), py = sy(p.fn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Teğet doğrusu (yeşil)
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(sx(xMin), sy(y0 + mTan * (xMin - x0)));
+        ctx.lineTo(sx(xMax), sy(y0 + mTan * (xMax - x0)));
+        ctx.stroke();
+
+        // Kiriş doğrusu (turuncu/accent)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sx(xMin), sy(y0 + mSec * (xMin - x0)));
+        ctx.lineTo(sx(xMax), sy(y0 + mSec * (xMax - x0)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // P(x0, y0) ve Q(x0+h, y1) noktaları
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.arc(sx(x0), sy(y0), 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(sx(x1), sy(y1), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          ctx.fillText(String(gx), sx(gx), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          ctx.fillText(fmt(gy, yStep < 1 ? 1 : 0), padL - 6, sy(gy));
+        }
+
+        // Üst başlık ve gösterge
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.label, padL, 18);
+
+        if (diff < 0.06) {
+          const badge = '✓ Kiriş = Teğet!';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 18;
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.roundRect(padL + plotW - tw, 6, tw, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText(badge, padL + plotW - tw / 2, 18);
+        }
+
+        out('sec').textContent = fmt(mSec, 3);
+        out('tan').textContent = fmt(mTan, 3);
+        out('diff').textContent = fmt(diff, 3);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-tangent')) customElements.define('am-tangent', AmTangent);
+</script>
+
+<style>
+  am-tangent { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

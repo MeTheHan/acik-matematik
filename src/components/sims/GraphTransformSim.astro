@@ -1,0 +1,209 @@
+---
+// Grafik Dönüşümleri Stüdyosu: y = a · f(x - h) + k
+---
+
+<am-transform class="widget">
+  <div class="widget-header">🎨 Simülasyon: Grafik Dönüşümleri — y = a · f(x − h) + k</div>
+  <div class="widget-body">
+    <canvas aria-label="Temel fonksiyon f(x) ile dönüştürülmüş y = a·f(x-h)+k grafiğinin karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control btn-row" style="grid-column: 1 / -1;">
+        <button type="button" class="btn-secondary active" data-parent="sq">f(x) = x²</button>
+        <button type="button" class="btn-secondary" data-parent="abs">f(x) = |x|</button>
+        <button type="button" class="btn-secondary" data-parent="sqrt">f(x) = √x</button>
+        <button type="button" class="btn-secondary" data-parent="sin">f(x) = sin(x)</button>
+        <button type="button" class="btn-secondary" data-reset="1">↺ Sıfırla</button>
+      </div>
+      <div class="control">
+        <label>Dikey ölçek / yansıma a <output data-for="a"></output></label>
+        <input type="range" name="a" min="-2.5" max="2.5" step="0.25" value="1" />
+      </div>
+      <div class="control">
+        <label>Yatay öteleme h <output data-for="h"></output></label>
+        <input type="range" name="h" min="-4" max="4" step="0.5" value="2" />
+      </div>
+      <div class="control">
+        <label>Dikey öteleme k <output data-for="k"></output></label>
+        <input type="range" name="k" min="-4" max="4" step="0.5" value="1" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Denklem: <b data-r="eq">y = (x − 2,0)² + 1,0</b></span>
+      <span class="readout">Kilit Nokta: <b data-r="key">(0 ; 0) → (2,0 ; 1,0)</b></span>
+      <span class="readout">Yansıma: <b data-r="flip">Yok (a &gt; 0)</b></span>
+    </div>
+    <p class="sim-note">Kesikli eğri temel <b>f(x)</b> grafiğidir. <b>h &gt; 0</b> iken <b>f(x − h)</b> grafiği <b>sağa</b> öteler! <b>k</b> grafiği yukarı/aşağı taşır; <b>a &lt; 0</b> ise grafiği x-eksenine göre ters çevirir.</p>
+  </div>
+</am-transform>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type ParentId = 'sq' | 'abs' | 'sqrt' | 'sin';
+
+  const PARENTS: Record<ParentId, {
+    fn: (u: number) => number;
+    format: (a: number, h: number, k: number) => string;
+  }> = {
+    sq: {
+      fn: (u) => u * u,
+      format: (a, h, k) => `${fmtA(a)}(${fmtInside(h)})²${fmtK(k)}`,
+    },
+    abs: {
+      fn: (u) => Math.abs(u),
+      format: (a, h, k) => `${fmtA(a)}|${fmtInside(h)}|${fmtK(k)}`,
+    },
+    sqrt: {
+      fn: (u) => (u >= 0 ? Math.sqrt(u) : NaN),
+      format: (a, h, k) => `${fmtA(a)}√(${fmtInside(h)})${fmtK(k)}`,
+    },
+    sin: {
+      fn: (u) => Math.sin(u),
+      format: (a, h, k) => `${fmtA(a)}sin(${fmtInside(h)})${fmtK(k)}`,
+    },
+  };
+
+  function fmtA(a: number) {
+    if (Math.abs(a - 1) < 1e-9) return '';
+    if (Math.abs(a + 1) < 1e-9) return '−';
+    return `${fmt(a, 2)}·`;
+  }
+  function fmtInside(h: number) {
+    if (Math.abs(h) < 1e-9) return 'x';
+    return h > 0 ? `x − ${fmt(h, 1)}` : `x + ${fmt(-h, 1)}`;
+  }
+  function fmtK(k: number) {
+    if (Math.abs(k) < 1e-9) return '';
+    return k > 0 ? ` + ${fmt(k, 1)}` : ` − ${fmt(-k, 1)}`;
+  }
+
+  class AmTransform extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let parent: ParentId = 'sq';
+      const aIn = bindRange(this, 'a', () => draw(), 2);
+      const hIn = bindRange(this, 'h', () => draw(), 1);
+      const kIn = bindRange(this, 'k', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const pBtns = this.querySelectorAll<HTMLButtonElement>('[data-parent]');
+      pBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          parent = btn.dataset.parent as ParentId;
+          pBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          draw();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-reset]')?.addEventListener('click', () => {
+        const set = (name: string, val: number) => {
+          const el = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+          el.value = String(val);
+          el.dispatchEvent(new Event('input'));
+        };
+        set('a', 1); set('h', 0); set('k', 0);
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const a = aIn(), h = hIn(), k = kIn();
+        const xRange = 7;
+        const yRange = 6;
+        const toX = (x: number) => W / 2 + (x / xRange) * (W / 2);
+        const toY = (y: number) => H / 2 - (y / yRange) * (H / 2);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let g = -6; g <= 6; g++) {
+          ctx.beginPath(); ctx.moveTo(toX(g), 0); ctx.lineTo(toX(g), H); ctx.stroke();
+        }
+        for (let g = -5; g <= 5; g++) {
+          ctx.beginPath(); ctx.moveTo(0, toY(g)); ctx.lineTo(W, toY(g)); ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0));
+        ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H);
+        ctx.stroke();
+
+        const cfg = PARENTS[parent];
+
+        const plotFn = (fn: (x: number) => number, color: string, width: number, dashed: boolean) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (dashed) ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          let started = false;
+          for (let px = 0; px <= W; px += 2) {
+            const x = ((px - W / 2) / (W / 2)) * xRange;
+            const y = fn(x);
+            if (Number.isFinite(y) && toY(y) >= -30 && toY(y) <= H + 30) {
+              if (!started) { ctx.moveTo(px, toY(y)); started = true; }
+              else ctx.lineTo(px, toY(y));
+            } else {
+              started = false;
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Temel eğri (kesikli)
+        plotFn(cfg.fn, c.muted, 2, true);
+        // Dönüştürülmüş eğri (düz)
+        plotFn((x) => a * cfg.fn(x - h) + k, c.primary, 3, false);
+
+        // Kilit nokta (0,0) -> (h, k) taşıma vektörü
+        ctx.save();
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(h), toY(0));
+        ctx.lineTo(toX(h), toY(k));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.muted;
+        ctx.beginPath(); ctx.arc(toX(0), toY(0), 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.success;
+        ctx.beginPath(); ctx.arc(toX(h), toY(k), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = c.surface; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`(${fmt(h, 1)}; ${fmt(k, 1)})`, toX(h) + 8, toY(k) - 6);
+
+        out('eq').textContent = Math.abs(a) < 1e-9 ? `y = ${fmt(k, 1)}` : `y = ${cfg.format(a, h, k)}`;
+        out('key').textContent = `(0 ; 0) → (${fmt(h, 1)} ; ${fmt(k, 1)})`;
+        out('flip').textContent =
+          a < 0 ? 'x-eksenine göre ters (a < 0)' : Math.abs(a) < 1e-9 ? 'Düz yatay doğru (a = 0)' : 'Yok (a > 0)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-transform')) customElements.define('am-transform', AmTransform);
+</script>
+
+<style>
+  am-transform { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

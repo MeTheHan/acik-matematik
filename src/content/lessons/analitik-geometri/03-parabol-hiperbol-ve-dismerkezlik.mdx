@@ -1,0 +1,165 @@
+---
+title: "Parabol, Hiperbol ve Koniklerde Dışmerkezlik"
+description: Parabolün odak-doğrultman tanımı, hiperbolün standart denklemi ve asimptotları ile tüm konikleri tek bir dışmerkezlik (e) parametresiyle birleştiren bakış.
+unit: analitik-geometri
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Parabolün odak ve doğrultman kavramlarını ($y^2 = 4px$) analitik olarak kurmak"
+  - "Hiperbolün standart denkleminden ($x^2/a^2 - y^2/b^2 = 1$) odakları ($c^2 = a^2 + b^2$) ve asimptotları ($y = \\pm \\frac{b}{a}x$) bulmak"
+  - "Dışmerkezlik ($e = PF/PH$) değerine göre çember, elips, parabol ve hiperbolü tek çatı altında sınıflandırmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ConicSectionsSim from '../../../components/sims/ConicSectionsSim.astro';
+
+## Bir el fenerinin ışığı duvarda kaç farklı eğri çizebilir?
+
+Karanlıkta el fenerini duvara dik tutarsan **çember**, biraz eğersen **elips**, üst ışık kenarı duvarla paralel olunca sonsuza açılan **parabol**, daha da eğersen **hiperbol** kolu görürsün! Pergeli Apollonios'un bir çift koniyi düzlemle keserek bulduğu bu dört **konik kesit**, tek bir sayı olan **dışmerkezlik ($e$)** ile kontrol edilir.
+
+### Parabol: Odak ve Doğrultmana Eşit Uzaklık
+
+Bir uydu çanağının ya da araba farının kesiti neden parabol biçimindedir? Çünkü parabol, bir $F$ **odak** noktasına ve bir $d$ **doğrultman** doğrusuna **eşit uzaklıktaki** ($|PF| = |PH|$) noktaların geometrik yeridir. Bu sayede eksene paralel gelen tüm uydu sinyalleri çanaktan yansıyıp tek bir odakta (LNB alıcısında) toplanır.
+
+Tepe noktası orijinde, odağı $F(p, 0)$ ve doğrultmanı $x = -p$ olan yatay parabolün standart denklemi şöyledir:
+
+$$
+y^2 = 4px \qquad\text{(veya dikey parabol: } x^2 = 4py\text{)}
+$$
+
+Burada $|p|$ tepe noktasının hem odağa hem doğrultmana olan uzaklığıdır.
+
+### Hiperbol: Sabit Uzaklık Farkı ve Asimptotlar
+
+Elipste iki odağa uzaklıkların **toplamı** ($PF_1 + PF_2 = 2a$) sabitti; **hiperbolde** ise iki odağa uzaklıkların **farkının mutlak değeri** sabittir: $|PF_1 - PF_2| = 2a$. Aradaki tek bir işaret değişikliği ($+$ yerine $-$) eğriyi iki ayrı sonsuz kola ayırır:
+
+$$
+\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1 \qquad\text{(yatay hiperbol)}
+$$
+
+Hiperbolde odaklar eğrinin kolları içine (dışarıya doğru) yerleştiğinden $c > a$'dır ve odak bağıntısı **$c^2 = a^2 + b^2$** olur. Hiperbol kolları sonsuza giderken rastgele dağılmaz; **$y = \pm \frac{b}{a}x$** doğrularına giderek yaklaşır. Bu iki rehber doğruya hiperbolün **asimptotları** denir.
+
+### Tüm Konikleri Birleştiren Sayı: Dışmerkezlik ($e$)
+
+Sabit bir odak $F$ ve doğrultman $d$ verildiğinde, eğri üzerindeki her $P$ noktasının odağa uzaklığının doğrultmana uzaklığına oranı $e = \frac{|PF|}{|PH|}$ sabitse bu eğri bir koniktir. Kutupsal koordinatlarda $r(\theta) = \frac{l}{1 + e\cos\theta}$ tek denklemi tüm konikleri üretir:
+
+| Konik Türü | Dışmerkezlik ($e$) | Standart Denklem (Merkez Orijin) | Odak Bağıntısı | Kapalı / Açık |
+| :--- | :---: | :---: | :---: | :---: |
+| **Çember** | $e = 0$ | $x^2 + y^2 = r^2$ | $c = 0$ | Kapalı |
+| **Elips** | $0 < e < 1$ | $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$ | $c^2 = a^2 - b^2$ | Kapalı |
+| **Parabol** | $e = 1$ | $y^2 = 4px$ veya $x^2 = 4py$ | $PF = PH$ | Açık (1 kol) |
+| **Hiperbol** | $e > 1$ | $\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$ | $c^2 = a^2 + b^2$ | Açık (2 kol) |
+
+<Callout type="formul" title="Parabol, Hiperbol ve Birleşik Dışmerkezlik Formülleri">
+$$
+\text{Parabol: } y^2 = 4px \;\; (F(p, 0),\; x = -p) \qquad\qquad \text{Hiperbol: } \frac{x^2}{a^2} - \frac{y^2}{b^2} = 1
+$$
+$$
+\text{Hiperbol odak ve asimptotları: } c = \sqrt{a^2 + b^2}, \qquad y = \pm \frac{b}{a}x, \qquad e = \frac{c}{a} > 1
+$$
+</Callout>
+
+<Callout type="dikkat" title="Hiperbolde hangi eksen gerçek (asal) eksendir?">
+Elipste büyük ekseni **paydası büyük olan** terim belirlerdi; ama hiperbolde kural tamamen farklıdır! Hiperbolde kolların hangi ekseni kestiğini **önündeki işareti pozitif ($+$) olan terim** belirler. Örneğin $\frac{y^2}{9} - \frac{x^2}{16} = 1$ denkleminde $16 > 9$ olmasına rağmen pozitif terim $y^2$ olduğu için kollar $y$-eksenini $(0, \pm 3)$ noktalarında keser!
+</Callout>
+
+## Simülasyonla keşfet: Dışmerkezlik (e) Kaşifi
+
+Aşağıdaki simülasyonda $r(\theta) = \frac{2}{1 + e\cos\theta}$ denklemiyle tek bir $e$ sürgüsünün tüm konikleri nasıl ürettiğini 3 adımda keşfet:
+
+1. **Kapalı eğrileri izle:** **`e = 0 (Çember)`** ve **`e = 0,6 (Elips)`** butonlarına tıkla. $e$ büyüdükçe doğrultman $x = l/e$ çizgisinin sonsuzdan yaklaştığını ve çemberin elipse esnediğini gör.
+2. **Kritik eşiği yakala:** Sürgüyü tam **`e = 1,00`** değerine getir. Sol uç sonsuza kopar ve yeşil $PF$ ile turuncu $PH$ uzunluklarının birebir eşitlendiği **parabol** ortaya çıkar.
+3. **Hiperbole geç:** **`e = 1,45 (Hiperbol)`** butonuna bas. Artık $PF > PH$ olduğu için eğri iki ayrı kola bölünür ve ikinci kol doğrultmanın diğer yanında belirir.
+
+<ConicSectionsSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$e = 1$ değeri, kapalı yörüngeler ($e < 1$) ile açık kaçış yörüngeleri ($e \ge 1$) arasındaki keskin sınır taşıdır. Fizikte bir gök cisminin bir yıldızın çekiminden kurtulup kurtulamayacağını tam olarak yörüngesinin dışmerkezliği belirler!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: İkinci derece genel denklem ve diskriminant">
+Genel ikinci derece $Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0$ denkleminde eksen döndürmesi altında değişmez olan **$I = B^2 - 4AC$** diskriminantı koniği belirler: $I < 0$ elips/çember, $I = 0$ parabol, $I > 0$ hiperbol. Uzay mekaniğinde ise bağlı yörüngeler $e < 1$, kaçış hızındakiler $e = 1$, yıldızlararası misafirler $e > 1$ izler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Parabolün odağı ve doğrultmanı">
+$y^2 = 12x$ parabolünün odak noktasını, doğrultman denklemini ve odağından geçip $x$-eksenine dik olan odak kirişinin (latus rectum) uzunluğunu bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — $p$ parametresini bul:**
+Standart $y^2 = 4px$ denklemiyle karşılaştıralım:
+$$
+4p = 12 \implies p = 3
+$$
+
+**2. Adım — Odak ve doğrultmanı yaz:**
+- Odak noktası: **$F(p, 0) = (3, 0)$**
+- Doğrultman doğrusu: **$x = -p \implies x = -3$**
+
+**3. Adım — Odak kirişi uzunluğu:**
+$x = 3$ için $y^2 = 12(3) = 36 \implies y = \pm 6$. Uç noktalar $(3, 6)$ ve $(3, -6)$ olduğundan odak kirişi uzunluğu $6 - (-6) = \mathbf{12}$ (yani $|4p|$) birimdir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Hiperbolün odakları, dışmerkezliği ve asimptotları">
+$16x^2 - 9y^2 = 144$ hiperbolünün odaklarını, dışmerkezliğini ($e$) ve asimptot denklemlerini bulunuz.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Önce sağ tarafı $1$ yapmalı, ardından odak hesabında elipsteki gibi çıkarma değil **toplama ($c^2 = a^2 + b^2$)** yapmalısın!
+
+**1. Adım — Standart forma getir ($144$'e böl):**
+$$
+\frac{x^2}{9} - \frac{y^2}{16} = 1 \implies a^2 = 9 \;(a = 3), \qquad b^2 = 16 \;(b = 4)
+$$
+
+**2. Adım — Odakları ve dışmerkezliği hesapla:**
+Pozitif terim $x^2$ olduğundan odaklar $x$-eksenindedir:
+$$
+c = \sqrt{a^2 + b^2} = \sqrt{9 + 16} = 5 \implies F_1(-5, 0),\; F_2(5, 0)
+$$
+$$
+e = \frac{c}{a} = \frac{5}{3} > 1
+$$
+
+**3. Adım — Asimptotları yaz:**
+$$
+y = \pm \frac{b}{a}x \implies y = \frac{4}{3}x \quad\text{ve}\quad y = -\frac{4}{3}x
+$$
+
+**Kontrol:** $a = 3, b = 4, c = 5$ dik üçgeni sağlandı ve $e = 5/3 > 1$ hiperbol şartını doğruladı. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir koniğin odağına olan uzaklığının doğrultmanına olan uzaklığına oranı $e = \frac{5}{4}$ olarak ölçülüyor. Bu konik aşağıdakilerden hangisidir?"
+  options={["Çember", "Elips", "Parabol", "Hiperbol"]}
+  answer={3}
+  explanation="Dışmerkezlik $e = \frac{5}{4} = 1{,}25 > 1$ olduğu için bu eğri bir hiperboldür ($e = 0$ çember, $0 < e < 1$ elips, $e = 1$ parabol)."
+/>
+
+<NumericQuestion
+  question="$\frac{x^2}{36} - \frac{y^2}{64} = 1$ hiperbolünün odakları arasındaki uzaklık $|F_1 F_2|$ kaç birimdir?"
+  answer={20}
+  tolerance={0.02}
+  unit="br"
+  hint="Hiperbolde $c = \sqrt{a^2 + b^2}$ formülünü kullan ve $2c$'yi hesapla."
+  explanation="$a^2 = 36, b^2 = 64 \implies c = \sqrt{36 + 64} = \sqrt{100} = 10$. Odaklar arası uzaklık $2c = 20$ br."
+/>
+
+<NumericQuestion
+  question="$y^2 = 20x$ parabolünün odağının doğrultman doğrusuna olan uzaklığı kaç birimdir?"
+  answer={10}
+  tolerance={0.02}
+  unit="br"
+  hint="$y^2 = 4px$ denkleminden $p$'yi bul; odak $(p, 0)$ ile doğrultman $x = -p$ arası $2p$'dir."
+  explanation="$4p = 20 \implies p = 5$. Odak $(5, 0)$ ile doğrultman $x = -5$ arasındaki uzaklık $2p = 10$ br."
+/>
+
+## Özet
+
+- **Parabol** ($e = 1$) odak ile doğrultmana eşit uzaklıktaki noktalardan oluşur; yatay standart denklemi $y^2 = 4px$'tir.
+- **Hiperbol** ($e > 1$) odaklara uzaklık farkı sabit olan iki kollu açık koniktir; odak bağıntısı $c^2 = a^2 + b^2$, asimptotları ise $y = \pm \frac{b}{a}x$'tir.
+- Tek bir **dışmerkezlik ($e$)** parametresi tüm konikleri birleştirir: $e = 0$ çember, $0 < e < 1$ elips, $e = 1$ parabol, $e > 1$ hiperbol.

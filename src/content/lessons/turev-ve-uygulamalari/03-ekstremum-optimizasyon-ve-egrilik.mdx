@@ -1,0 +1,163 @@
+---
+title: "Ekstremumlar, Eğrilik (Büküm) ve Optimizasyon"
+description: "Birinci türevle artanlık-azalanlık ve yerel ekstremumlar, ikinci türevle konkavlık ve büküm noktası, grafik çizimi ve türevle gerçek hayat optimizasyon problemleri."
+unit: turev-ve-uygulamalari
+order: 3
+duration: 20
+level: Orta
+objectives:
+  - "Birinci türevin işaretiyle bir fonksiyonun artan-azalan aralıklarını ve yerel maksimum/minimum noktalarını bulmak"
+  - "İkinci türevin işaretiyle eğriliği (konkavlık) ve büküm (dönüm) noktalarını belirlemek"
+  - "Geometrik veya ekonomik bir optimizasyon problemini tek değişkenli fonksiyona dönüştürüp en iyi değeri hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ExtremaInflectionSim from '../../../components/sims/ExtremaInflectionSim.astro';
+
+## Bir dağın tam zirvesinde durduğunda bastığın zemin ne kadar eğimlidir?
+
+Bir dağa tırmanırken yol yukarı eğimlidir (eğim **pozitif**), inerken aşağı eğimlidir (eğim **negatif**). Tam zirvede durduğunda teğet **yataydır ($f'(x) = 0$)**! Aynı şey bir vadinin dibinde de geçerlidir.
+
+Türevin mühendislikten ekonomiye her alanda vazgeçilmez olmasının sebebi budur: **en az maliyet, en yüksek kâr, en büyük alan** gibi optimizasyon sorularının cevabı türevin sıfır olduğu (veya tanımsız kaldığı) **kritik noktalarda** saklıdır!
+
+### Birinci ve İkinci Türevin Grafik Sözlüğü
+
+Bir fonksiyonun grafiğini hiç nokta tablosu yapmadan röntgen gibi okumak için birinci türev $f'(x)$ (hız/eğim) ve ikinci türev $f''(x)$ (ivme/eğrilik) birlikte çalışır:
+
+| Türev Koşulu | Grafik Davranışı | Geometrik Anlam / Şekil |
+| :--- | :--- | :--- |
+| **$f'(x) > 0$** | Fonksiyon **artan** | Eğri soldan sağa yükselir ($\nearrow$) |
+| **$f'(x) < 0$** | Fonksiyon **azalan** | Eğri soldan sağa alçalır ($\searrow$) |
+| **$f'(c) = 0$ ve $f'$ işaret değiştirir ($+ \to -$)** | **Yerel Maksimum** | Tepe noktası; $f''(c) < 0$ ile doğrulanır |
+| **$f'(c) = 0$ ve $f'$ işaret değiştirir ($- \to +$)** | **Yerel Minimum** | Çukur noktası; $f''(c) > 0$ ile doğrulanır |
+| **$f''(x) > 0$** | **Yukarı bükey (konveks)** | Çanak / gülen yüz şekli ($\cup$), teğetler eğrinin altında |
+| **$f''(x) < 0$** | **Aşağı bükey (konkav)** | Kubbe / üzgün yüz şekli ($\cap$), teğetler eğrinin üstünde |
+| **$f''(c) = 0$ ve $f''$ işaret değiştirir** | **Büküm (Dönüm) Noktası** | Eğriliğin $\cap$'den $\cup$'ye (veya tersi) döndüğü nokta |
+
+İkinci türev testini akılda tutmak için çok pratik bir görsel ipucu vardır: **$f''(c) > 0$** ise grafik gülen bir çanak ($\cup$) gibidir, çanağın dibinde mutlaka **minimum** vardır! **$f''(c) < 0$** ise grafik kubbe ($\cap$) gibidir, kubbenin tepesinde mutlaka **maksimum** vardır!
+
+### Optimizasyon Problemlerinde 4 Adım
+
+1. **Hedef fonksiyonu yaz:** En büyük/küçük yapmak istediğin büyüklüğü formülle yaz (ör. $A = xy$).
+2. **Kısıtla tek değişkene indir:** Verilen koşuldan diğer değişkeni yok et ($2x + 2y = 40 \implies A(x) = x(20 - x)$).
+3. **Türevi sıfırla:** $A'(x) = 0$ denklemini çöz.
+4. **Doğrula:** İkinci türevle ($A'' < 0$ maksimum, $A'' > 0$ minimum) sonucu onayla!
+
+<Callout type="formul" title="Fermat Teoremi, İkinci Türev Testi ve Büküm Şartı">
+$$
+\text{Kritik nokta: } f'(c) = 0 \text{ veya } f'(c) \text{ tanımsız}
+$$
+$$
+f'(c) = 0 \text{ ve } f''(c) < 0 \implies \text{Yerel Maksimum} \qquad f'(c) = 0 \text{ ve } f''(c) > 0 \implies \text{Yerel Minimum}
+$$
+$$
+f''\text{ işareti } c\text{'de değişiyorsa } (c, f(c)) \text{ bir büküm noktasıdır.}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Her f'(c) = 0 noktası ekstremum DEĞİLDİR!">
+En klasik tuzak $f(x) = x^3$'tür: $f'(0) = 0$ ama $f'(x) = 3x^2$ sıfırın iki yanında da pozitiftir, yani işaret değiştirmez! Burası ekstremum değil, **yatay büküm noktasıdır**. Ekstremum için $f'$ mutlaka **işaret değiştirmelidir**.
+</Callout>
+
+## Simülasyonla keşfet: Senkronize $f$, $f'$ ve $f''$ Stüdyosu
+
+Üç katmanlı senkronize stüdyoda $f(x) = x^3 - 3x$ eğrisini 3 adımda incele:
+
+1. **Yerel maksimum:** **`Yerel Maks (x = −1)`** butonuna bas; üstte zirveyi ($f(-1) = 2$), ortada $f'(-1) = 0$ kesişimini, altta $f''(-1) = -6 < 0$ ($\cap$) değerini aynı hizada gör.
+2. **Büküm noktası:** **`Büküm (x = 0)`** butonunda $f''(0) = 0$ iken eğriliğin $\cap$'den $\cup$'ye döndüğünü fark et.
+3. **Yerel minimum:** **`Yerel Min (x = 1)`** butonunda $f'(1) = 0$ ve $f''(1) = +6 > 0$ ($\cup$) eşleşmesini doğrula.
+
+<ExtremaInflectionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$f(x)$'in tepeleri ve çukurları tam olarak $f'(x)$'in $x$-eksenini kestiği yerlere, büküm noktası ise $f''(x)$'in $x$-eksenini kestiği (ve $f'(x)$'in kendi tepesini/çukurunu yaptığı) yere denk gelir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Çok değişkenli optimizasyon ve gradyan inişi">
+Yapay zekâ ve makine öğrenmesinde bir sinir ağını eğitmek, milyonlarca parametreli bir kayıp fonksiyonunu $L(\theta)$ **minimize etme** problemidir. Tek boyuttaki $f'(x) = 0$ koşulu çok boyutta $\nabla L(\theta) = \mathbf{0}$ (gradyanın sıfır olması) haline gelir; ikinci türev testinin yerini ise **Hessian matrisinin** özdeğerleri (pozitif tanımlıysa yerel minimum, karma işaretliyse eyer noktası) alır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Ekstremum ve büküm noktalarını bulma">
+$f(x) = x^3 - 6x^2 + 9x + 2$ fonksiyonunun yerel maksimum, yerel minimum ve büküm noktalarının apsislerini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Birinci türevi sıfıra eşitle:**
+$$
+f'(x) = 3x^2 - 12x + 9 = 3(x^2 - 4x + 3) = 3(x - 1)(x - 3) = 0
+$$
+Kritik noktalar: $x = 1$ ve $x = 3$.
+
+**2. Adım — İkinci türevle türlerini belirle:**
+$$
+f''(x) = 6x - 12
+$$
+- $f''(1) = 6(1) - 12 = -6 < 0 \implies$ **$x = 1$ yerel maksimum** ($f(1) = 6$).
+- $f''(3) = 6(3) - 12 = +6 > 0 \implies$ **$x = 3$ yerel minimum** ($f(3) = 2$).
+
+**3. Adım — Büküm noktasını bul:**
+$f''(x) = 6x - 12 = 0 \implies x = 2$. $x = 2$'de $f''$ eksiden artıya geçtiği için **$x = 2$ büküm noktasıdır**. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Dere kenarında en büyük alanlı bahçe">
+Bir çiftçi, düz bir dere kıyısını bir kenar kabul ederek (dere tarafına çit çekmeden) toplam $80\text{ m}$ tel örgü ile dikdörtgen biçiminde bir bahçe çevirecektir. Bahçenin alanı en fazla kaç $\text{m}^2$ olabilir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Çit yalnızca **üç kenara** çekiliyor ($2x + y = 80$); dört kenarlı standart kare ($2x + 2y = 80$) varsayarsan yanlış sonuç bulursun!
+
+**1. Adım — Kısıt ve hedef alan fonksiyonunu kur:**
+Dereye dik iki kenar $x$, dereye paralel kenar $y$ olsun:
+$$
+2x + y = 80 \implies y = 80 - 2x
+$$
+$$
+A(x) = x \cdot y = x(80 - 2x) = 80x - 2x^2 \qquad (0 < x < 40)
+$$
+
+**2. Adım — Türevi sıfıra eşitle ve ikinci türevle onayla:**
+$$
+A'(x) = 80 - 4x = 0 \implies x = 20\text{ m}
+$$
+$A''(x) = -4 < 0$ olduğundan $x = 20$ kesinlikle maksimum verir! Bu durumda $y = 80 - 2(20) = 40\text{ m}$ olur.
+
+**3. Adım — Maksimum alanı hesapla:**
+$$
+A_{\text{maks}} = 20 \cdot 40 = 800\text{ m}^2
+$$
+✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir $f$ fonksiyonu için $f'(4) = 0$ ve $f''(4) = 7$ olduğu biliniyor. Buna göre $x = 4$ noktası hakkında ne söylenebilir?"
+  options={["Yerel maksimum noktasıdır", "Yerel minimum noktasıdır", "Büküm noktasıdır", "Eğri bu noktada azalandır"]}
+  answer={1}
+  explanation="$f'(4) = 0$ yatay teğet verir; $f''(4) = 7 > 0$ ise grafiğin yukarı bükey ($\\cup$, çanak şeklinde) olduğunu gösterir. Çanağın dibi mutlaka yerel minimumdur."
+/>
+
+<NumericQuestion
+  question="Toplamları $24$ olan iki pozitif sayının çarpımı en fazla kaç olabilir?"
+  answer={144}
+  tolerance={0.01}
+  unit=""
+  hint="Sayılar $x$ ve $24 - x$ olsun; $P(x) = 24x - x^2$ fonksiyonunun türevini sıfıra eşitle."
+  explanation="$P'(x) = 24 - 2x = 0 \implies x = 12$. İki sayı da $12$ iken çarpım $12 \cdot 12 = 144$ olur."
+/>
+
+<NumericQuestion
+  question="$f(x) = x^3 - 9x^2 + 15x + 4$ fonksiyonunun büküm (dönüm) noktasının apsisi kaçtır?"
+  answer={3}
+  tolerance={0.01}
+  unit=""
+  hint="İkinci türev $f''(x) = 0$ denklemini çöz."
+  explanation="$f'(x) = 3x^2 - 18x + 15$ ve $f''(x) = 6x - 18 = 0 \implies x = 3$."
+/>
+
+## Özet
+
+- **$f'(x) > 0$** fonksiyonun artan, **$f'(x) < 0$** azalan olduğunu gösterir; $f'$ işaret değiştirdiğinde **yerel maksimum** veya **yerel minimum** oluşur.
+- **$f''(x) > 0$** yukarı bükey ($\cup$), **$f''(x) < 0$** aşağı bükey ($\cap$) eğriliği verir; $f''$ işaret değiştirdiğinde **büküm noktası** elde edilir.
+- Optimizasyon problemlerinde hedef büyüklüğü tek değişkene indir, türevi sıfıra eşitle ve ikinci türevle en iyi değer olduğunu doğrula.

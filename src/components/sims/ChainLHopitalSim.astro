@@ -1,0 +1,245 @@
+---
+// L'Hôpital 0/0 Yakınlaştırma ve Zincir Kuralı Görselleştiricisi
+---
+
+<am-chain class="widget">
+  <div class="widget-header">🔬 Simülasyon: L'Hôpital 0/0 Mikroskobu ve Zincir Kuralı Eğimleri</div>
+  <div class="widget-body">
+    <canvas aria-label="x = 0 yakınında f(x) ve g(x) eğrilerinin teğet doğrularına düzleşmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="0/0 belirsizlik çifti">
+        <button type="button" class="btn-secondary active" data-pair="0">sin(2x) / x → 2</button>
+        <button type="button" class="btn-secondary" data-pair="1">(e³ˣ − 1) / x → 3</button>
+      </div>
+      <div class="control">
+        <label>Mikroskop yakınlaştırması (Zoom) <output data-for="zoom" data-unit="×"></output></label>
+        <input type="range" name="zoom" min="1" max="20" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>Ölçüm noktası x <output data-for="xv" data-unit=""></output></label>
+        <input type="range" name="xv" min="0.02" max="1.0" step="0.02" value="0.50" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Oran f(x)/g(x) = <b data-r="rat">1,683</b></span>
+      <span class="readout">Türev oranı f'(0)/g'(0) = <b data-r="lhop">2,000</b></span>
+      <span class="readout">Düzleşme farkı: <b data-r="err">0,317</b></span>
+    </div>
+    <p class="sim-note">
+      <b>Zoom</b> sürgüsünü <b>20×</b>'e getir: orijin etrafında <b>f(x)</b> eğrisi kendi teğetine (<b>f'(0)·x</b>), <b>g(x)</b> ise <b>g'(0)·x</b> doğrusuna dönüşür; oranları doğrudan eğimlerin oranı <b>f'(0)/g'(0)</b> olur!
+    </p>
+  </div>
+</am-chain>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface PairPreset {
+    title: string;
+    fLabel: string;
+    gLabel: string;
+    f: (x: number) => number;
+    g: (x: number) => number;
+    df0: number;
+    dg0: number;
+  }
+
+  const PAIRS: PairPreset[] = [
+    {
+      title: "f(x) = sin(2x)  ve  g(x) = x   |   f'(0) = 2·cos(0) = 2",
+      fLabel: 'f(x) = sin(2x)',
+      gLabel: 'g(x) = x',
+      f: (x) => Math.sin(2 * x),
+      g: (x) => x,
+      df0: 2,
+      dg0: 1,
+    },
+    {
+      title: "f(x) = e³ˣ − 1  ve  g(x) = x   |   f'(0) = 3·e⁰ = 3",
+      fLabel: 'f(x) = e³ˣ − 1',
+      gLabel: 'g(x) = x',
+      f: (x) => Math.exp(3 * x) - 1,
+      g: (x) => x,
+      df0: 3,
+      dg0: 1,
+    },
+  ];
+
+  class AmChain extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-pair]'));
+      let pairIdx = 0;
+
+      const zoomIn = bindRange(this, 'zoom', () => draw(), 1);
+      const xIn = bindRange(this, 'xv', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.54);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          pairIdx = Number(b.dataset.pair);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const p = PAIRS[pairIdx];
+        const zoom = zoomIn();
+        const xv = xIn();
+        const xSpan = 1.6 / zoom;
+        const ySpan = 2.8 / zoom;
+
+        const padL = 52, padR = 20, padT = 36, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const sx = (x: number) => padL + ((x + xSpan) / (2 * xSpan)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y + ySpan) / (2 * ySpan)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Eksenler
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, sy(0));
+        ctx.lineTo(padL + plotW, sy(0));
+        ctx.moveTo(sx(0), padT);
+        ctx.lineTo(sx(0), padT + plotH);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Teğet doğrusu: y = f'(0) * x (kesikli yeşil)
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sx(-xSpan), sy(p.df0 * -xSpan));
+        ctx.lineTo(sx(xSpan), sy(p.df0 * xSpan));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // g(x) = x (turuncu)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(sx(-xSpan), sy(p.g(-xSpan)));
+        ctx.lineTo(sx(xSpan), sy(p.g(xSpan)));
+        ctx.stroke();
+
+        // f(x) eğrisi (mavi/primary)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 260; i++) {
+          const x = -xSpan + (i / 260) * (2 * xSpan);
+          const px = sx(x), py = sy(p.f(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Ölçüm x dikey çubuğu (görünür alandaysa)
+        const xSample = Math.min(xv, xSpan * 0.85);
+        const fx = p.f(xSample), gx = p.g(xSample);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx(xSample), sy(0));
+        ctx.lineTo(sx(xSample), sy(fx));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(sx(xSample), sy(fx), 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(sx(xSample), sy(gx), 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Orijin (0, 0) noktası
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(sx(0), sy(0), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lejant
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = c.primary;
+        ctx.fillText(`— ${p.fLabel}`, padL + 10, padT + 8);
+        ctx.fillStyle = c.success;
+        ctx.fillText(`-- Teğet: ${p.df0}x`, padL + 10, padT + 24);
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`— ${p.gLabel}`, padL + 10, padT + 40);
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Eksen sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(fmt(-xSpan, 2), padL + 10, padT + plotH + 6);
+        ctx.fillText('0', sx(0), padT + plotH + 6);
+        ctx.fillText(fmt(xSpan, 2), padL + plotW - 10, padT + plotH + 6);
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmt(ySpan, 2), padL - 6, padT + 8);
+        ctx.fillText('0', padL - 6, sy(0));
+        ctx.fillText(fmt(-ySpan, 2), padL - 6, padT + plotH - 8);
+
+        // Başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.title, padL, 18);
+
+        const ratio = p.f(xv) / p.g(xv);
+        const lhop = p.df0 / p.dg0;
+        out('rat').textContent = fmt(ratio, 4);
+        out('lhop').textContent = fmt(lhop, 3);
+        out('err').textContent = fmt(Math.abs(ratio - lhop), 4);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-chain')) customElements.define('am-chain', AmChain);
+</script>
+
+<style>
+  am-chain { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

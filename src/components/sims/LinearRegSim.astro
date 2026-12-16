@@ -1,0 +1,233 @@
+---
+// En Küçük Kareler (OLS) Doğrusal Regresyon ve Artık Kareleri Simülasyonu
+---
+
+<am-linreg class="widget">
+  <div class="widget-header">📈 Simülasyon: En Küçük Kareler (OLS) Doğrusal Regresyon</div>
+  <div class="widget-body">
+    <canvas aria-label="Serpilme diyagramı, regresyon doğrusu y = mx + b ve artık kareleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Eğim m <output data-for="m" data-unit=""></output></label>
+        <input type="range" name="m" min="-0.5" max="2" step="0.05" value="0.4" />
+      </div>
+      <div class="control">
+        <label>Kesen b <output data-for="b" data-unit=""></output></label>
+        <input type="range" name="b" min="-1" max="6" step="0.1" value="3" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-ols>✨ En İyi Doğru (OLS)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Doğru: <b data-r="eq">ŷ = 0,40x + 3,00</b></span>
+      <span class="readout">Hata Kareleri (SSE): <b data-r="sse">15,12</b></span>
+      <span class="readout">Pearson r: <b data-r="r">0,95</b></span>
+      <span class="readout">R²: <b data-r="r2">%90,8</b></span>
+    </div>
+    <p class="sim-note">
+      Her kırmızı kare bir veri noktasının doğrudan sapmasının karesini (<b>eᵢ²</b>) temsil eder. <b>m</b> ve <b>b</b> sürgüleriyle bu karelerin toplam alanını (<b>SSE</b>) küçültmeye çalış, sonra <b>✨ En İyi Doğru (OLS)</b> ile minimumu doğrula!
+    </p>
+  </div>
+</am-linreg>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  const PTS = [
+    { x: 1, y: 2.3 },
+    { x: 2, y: 3.6 },
+    { x: 3, y: 3.8 },
+    { x: 4, y: 5.2 },
+    { x: 5, y: 5.5 },
+    { x: 6, y: 6.8 },
+    { x: 7, y: 7.1 },
+    { x: 8, y: 8.5 },
+  ];
+
+  // Analitik OLS çözümü ve Pearson r
+  const N = PTS.length;
+  const meanX = PTS.reduce((s, p) => s + p.x, 0) / N;
+  const meanY = PTS.reduce((s, p) => s + p.y, 0) / N;
+  const sxx = PTS.reduce((s, p) => s + (p.x - meanX) ** 2, 0);
+  const syy = PTS.reduce((s, p) => s + (p.y - meanY) ** 2, 0);
+  const sxy = PTS.reduce((s, p) => s + (p.x - meanX) * (p.y - meanY), 0);
+  const OLS_M = sxy / sxx;
+  const OLS_B = meanY - OLS_M * meanX;
+  const PEARSON_R = sxy / Math.sqrt(sxx * syy);
+  const R2 = PEARSON_R * PEARSON_R;
+  const MIN_SSE = PTS.reduce((s, p) => s + (p.y - (OLS_M * p.x + OLS_B)) ** 2, 0);
+
+  class AmLinReg extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const olsBtn = this.querySelector<HTMLButtonElement>('[data-ols]')!;
+      const mInput = this.querySelector<HTMLInputElement>('input[name="m"]')!;
+      const bInput = this.querySelector<HTMLInputElement>('input[name="b"]')!;
+
+      const mIn = bindRange(this, 'm', () => draw(), 2);
+      const bIn = bindRange(this, 'b', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.56);
+
+      olsBtn.addEventListener('click', () => {
+        mInput.value = OLS_M.toFixed(2);
+        bInput.value = OLS_B.toFixed(2);
+        mInput.dispatchEvent(new Event('input'));
+        bInput.dispatchEvent(new Event('input'));
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const m = mIn();
+        const b = bIn();
+        const sse = PTS.reduce((s, p) => s + (p.y - (m * p.x + b)) ** 2, 0);
+        const isOptimal = sse <= MIN_SSE + 0.08;
+
+        const padL = 42, padR = 24, padT = 32, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMin = 0, xMax = 10;
+        const yMin = 0, yMax = 10;
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let g = 2; g < 10; g += 2) {
+          ctx.beginPath();
+          ctx.moveTo(sx(g), padT);
+          ctx.lineTo(sx(g), padT + plotH);
+          ctx.moveTo(padL, sy(g));
+          ctx.lineTo(padL + plotW, sy(g));
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Artık kareleri (residual squares): kenar uzunluğu |y_i - y_hat| piksel cinsinden
+        PTS.forEach((p) => {
+          const yHat = m * p.x + b;
+          const px = sx(p.x);
+          const py = sy(p.y);
+          const pyHat = sy(yHat);
+          const side = Math.abs(py - pyHat);
+          const topY = Math.min(py, pyHat);
+
+          // Kareyi noktanın sağında (veya sağa taşarsa solunda) çiz
+          const sqX = px + side <= padL + plotW ? px : px - side;
+          ctx.fillStyle = isOptimal ? c.success : c.danger;
+          ctx.globalAlpha = 0.2;
+          ctx.fillRect(sqX, topY, side, side);
+          ctx.globalAlpha = 0.7;
+          ctx.strokeStyle = isOptimal ? c.success : c.danger;
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(sqX, topY, side, side);
+          ctx.globalAlpha = 1;
+
+          // Dikey artık çizgisi
+          ctx.strokeStyle = isOptimal ? c.success : c.danger;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px, pyHat);
+          ctx.stroke();
+        });
+
+        // Aday regresyon doğrusu y = mx + b
+        ctx.strokeStyle = isOptimal ? c.success : c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(sx(xMin), sy(m * xMin + b));
+        ctx.lineTo(sx(xMax), sy(m * xMax + b));
+        ctx.stroke();
+
+        // Veri noktaları
+        PTS.forEach((p) => {
+          ctx.fillStyle = c.text;
+          ctx.beginPath();
+          ctx.arc(sx(p.x), sy(p.y), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        });
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let g = 0; g <= 10; g += 2) {
+          ctx.fillText(String(g), sx(g), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let g = 0; g <= 10; g += 2) {
+          ctx.fillText(String(g), padL - 6, sy(g));
+        }
+
+        // Üst başlık + optimum rozeti
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`SSE = ∑(yᵢ − ŷᵢ)² = ${fmt(sse, 2)}   (Minimum: ${fmt(MIN_SSE, 2)})`, padL, 16);
+
+        if (isOptimal) {
+          const badge = '✓ OLS MİNİMUMU!';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 16;
+          const bx = padL + plotW - tw;
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.roundRect(bx, 5, tw, 22, 11);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badge, bx + tw / 2, 16);
+        }
+
+        // Readouts
+        const sign = b >= 0 ? '+' : '−';
+        out('eq').textContent = `ŷ = ${fmt(m, 2)}x ${sign} ${fmt(Math.abs(b), 2)}`;
+        const sseEl = out('sse');
+        sseEl.textContent = fmt(sse, 2);
+        sseEl.style.color = isOptimal ? 'var(--success)' : 'var(--danger)';
+        out('r').textContent = fmt(PEARSON_R, 3);
+        out('r2').textContent = `%${fmt(R2 * 100, 1)}`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-linreg')) customElements.define('am-linreg', AmLinReg);
+</script>
+
+<style>
+  am-linreg { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; align-items: flex-end; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

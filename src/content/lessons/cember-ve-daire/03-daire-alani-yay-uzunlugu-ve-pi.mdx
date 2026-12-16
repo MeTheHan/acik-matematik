@@ -1,0 +1,157 @@
+---
+title: "Dairenin Alanı, Yay Uzunluğu, Daire Dilimi ve π"
+description: Arşimet'in çokgenlerle pi sayısını sıkıştırma yöntemi; çemberin çevresi, yay uzunluğu, dairenin alanı, daire dilimi, daire halkası ve daire kesmesi alan formülleri.
+unit: cember-ve-daire
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - "Arşimet'in iç ve dış düzgün $n$-gen yaklaşımıyla $\\pi$ sayısının geometrik anlamını kavramak"
+  - "Çemberin çevresi ($2\\pi r$), yay uzunluğu ve dairenin alanı ($\\pi r^2$) ile dilim alanını hesaplamak"
+  - "Daire halkası ve daire kesmesi (dilim eksi üçgen) alan problemlerini çözmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ArchimedesPiSim from '../../../components/sims/ArchimedesPiSim.astro';
+
+## Arşimet eğri bir çemberi düz çizgilerle nasıl kıstırdı?
+
+Bir dikdörtgenin çevresini ve alanını cetvelle ölçmek kolaydır; kenarları düzdür. Peki sürekli kıvrılan bir **çemberin** çevresini ve **dairenin** alanını nasıl hesaplarsın? MÖ 3. yüzyılda Siraküzalı **Arşimet**, modern limit fikrinin tohumunu bu soruyla attı!
+
+Arşimet çemberin içine ve dışına düzgün altıgen çizip kenar sayısını ikiye katlayarak **$96$-gen**e kadar ilerledi ve bugün hâlâ kullandığımız ünlü sınırı buldu:
+
+$$
+3\frac{10}{71} < \pi < 3\frac{1}{7} \qquad (3{,}1408 < \pi < 3{,}1429)
+$$
+
+### Çevre, Alan, Dilim, Halka ve Kesme
+
+**$\pi$ (pi)** sayısı, evrendeki her çemberin çevresinin çapına oranı olan o değişmez sabittir ($\pi = \text{Çevre} / (2r) \approx 3{,}14159\dots$). Daireyi bir pizza gibi çok ince dilimlere kesip bir aşağı bir yukarı yan yana dizdiğinde, yüksekliği $r$ ve tabanı yarım çevre ($\pi r$) olan bir dikdörtgene yaklaşırsın — işte **$A = \pi r^2$** alan formülü tam olarak buradan doğar!
+
+Tam dairenin $\alpha^\circ$'lik bir parçasını (dilimini) aldığında ise oran son derece doğaldır: bütün $360^\circ$ ise, $\alpha^\circ$ yalnızca $\frac{\alpha}{360^\circ}$ kesridir!
+
+| Geometrik Bölge | Uzunluk / Alan Formülü | Nasıl Düşünmelisin? |
+| :--- | :---: | :--- |
+| **Çemberin Çevresi** | $C = 2\pi r$ | Çapın ($2r$) $\pi$ katı |
+| **Yay Uzunluğu ($\alpha^\circ$)** | $L = 2\pi r \cdot \dfrac{\alpha}{360^\circ}$ | Çevrenin $\alpha / 360$ kesri (radyanla $L = r\theta$) |
+| **Dairenin Alanı** | $A = \pi r^2$ | Yarıçap $2$ katına çıkınca alan $4$ katına çıkar! |
+| **Daire Diliminin Alanı** | $A_{\text{dilim}} = \pi r^2 \cdot \dfrac{\alpha}{360^\circ} = \dfrac{L \cdot r}{2}$ | Pizza dilimi: "yay çarpı yarıçap bölü $2$" (üçgen gibi!) |
+| **Daire Halkası (Simit)** | $A_{\text{halka}} = \pi (R^2 - r^2)$ | Büyük dairenin alanından küçük daireyi çıkar |
+| **Daire Kesmesi (Kiriş üstü)** | $A_{\text{kesme}} = A_{\text{dilim}} - A_{\triangle OAB}$ | Dilimin alanından $OAB$ üçgeninin alanını çıkar |
+
+Dilim alanının ikinci formülüne özellikle dikkat et: **$A_{\text{dilim}} = \frac{L \cdot r}{2}$**. Tıpkı bir üçgenin alanı $\frac{\text{taban} \cdot \text{yükseklik}}{2}$ gibi, tabanı $L$ yayı ve yüksekliği $r$ yarıçapı olan "eğri bir üçgen" gibidir!
+
+<Callout type="formul" title="Daire, Yay, Dilim ve Kesme Formül Kartı">
+Yarıçapı $r$ ve merkez açısı $\alpha^\circ$ (radyanla $\theta$) olan bir dairede:
+$$
+L = 2\pi r \cdot \frac{\alpha}{360^\circ} = r\theta \qquad\qquad A_{\text{dilim}} = \pi r^2 \cdot \frac{\alpha}{360^\circ} = \frac{1}{2}r^2\theta = \frac{L \cdot r}{2}
+$$
+$$
+A_{\text{kesme}} = \pi r^2 \cdot \frac{\alpha}{360^\circ} - \frac{1}{2}r^2\sin\alpha \qquad\qquad A_{\text{halka}} = \pi(R^2 - r^2)
+$$
+</Callout>
+
+<Callout type="dikkat" title="Daire Halkasında Muhteşem Kısayol: Teğet Kiriş Yarıçapı Vermese de Yeter!">
+İki eş merkezli çemberde, büyük çemberin küçük çembere teğet olan $AB$ kirişinin uzunluğu $2a$ olarak verilirse ve ne $R$ ne $r$ verilmezse sakın panikleme! Teğet değme noktasına dik inince Pisagor'dan **$R^2 - r^2 = a^2$** çıkar. Halka alanı doğrudan **$A_{\text{halka}} = \pi(R^2 - r^2) = \pi a^2$** olur — tek tek $R$ ve $r$'yi bilmene hiç gerek yoktur!
+</Callout>
+
+## Simülasyonla keşfet: Arşimet'in $\pi$ Kapanı ve Daire Dilimi
+
+Aşağıdaki simülasyonda çokgenin kenar sayısını artırarak $\pi$ sayısının nasıl sıkıştığını ve daire diliminin açıyla nasıl büyüdüğünü 3 adımda keşfet:
+
+1. **Altıgen başlangıcı ($n = 6$):** Simülasyon açıldığında mavi iç altıgenin alt sınırının tam **$3{,}0000$**, turuncu dış altıgenin üst sınırının ise **$3{,}4641$** ($2\sqrt{3}$) olduğunu incele.
+2. **Çemberi sıkıştır ($n = 48$):** **Çokgen kenar sayısı $n$** sürgüsünü yavaşça $48$'e çıkar; çokgenlerin çemberden ayırt edilemez hale geldiğini ve alt-üst sınırların **$3{,}1394 < \pi < 3{,}1461$** aralığına kapanışını alttaki kırmızı $\pi$ çizgisinde izle.
+3. **Daire dilimini büyüt:** **Daire dilimi merkez açısı $\alpha$** sürgüsünü $90^\circ$ (çeyrek daire), $180^\circ$ (yarım daire) ve $360^\circ$ (tam daire, alan $= \pi \approx 3{,}142$) konumlarına getirerek yay uzunluğu $L$ ve alanın doğrusal artışını gözlemle.
+
+<ArchimedesPiSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kenar sayısı $n$ sonsuza giderken iç çokgenin çevresi alttan, dış çokgenin çevresi üstten aynı tek sayıya — **$\pi$'ye** — yakınsar. Eğri şekillerin alan ve uzunluğunu düz çokgenlerin limiti olarak hesaplama fikri, modern integral hesabının ta kendisidir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sıkıştırma Teoremi ve radyanın doğallığı">
+Arşimet'in eşitsizliği $n\sin(\pi/n) < \pi < n\tan(\pi/n)$, kalkülüsteki **Sıkıştırma (Sandviç) Teoremi**'nin tarihteki ilk büyük zaferidir; $x = \pi/n \to 0$ dönüşümüyle temel trigonometrik limit $\lim_{x \to 0} \frac{\sin x}{x} = 1$'i verir. Ayrıca radyan ölçüsü kullanıldığında $\frac{\alpha}{360^\circ}$ kesri sadeleşir, yay uzunluğu $L = r\theta$ ve dilim alanı $A = \frac{1}{2}r^2\theta$ olur — bu yüzden türev ve integralde tüm trigonometrik formüller radyanla çalışır!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Yay uzunluğu ve daire dilimi alanı">
+Yarıçapı $6\text{ cm}$ olan bir dairede merkez açısı $120^\circ$ olan daire diliminin yay uzunluğu ve alanı kaçtır? ($\pi$ cinsinden bırak.)
+
+<Fragment slot="cozum">
+**1. Adım — Dilimin tüm daireye oranını bul:**
+$$
+\frac{\alpha}{360^\circ} = \frac{120^\circ}{360^\circ} = \frac{1}{3}
+$$
+
+**2. Adım — Yay uzunluğunu hesapla:**
+$$
+L = 2\pi r \cdot \frac{1}{3} = 2\pi \cdot 6 \cdot \frac{1}{3} = 4\pi\text{ cm}
+$$
+
+**3. Adım — Dilim alanını hesapla:**
+$$
+A_{\text{dilim}} = \pi r^2 \cdot \frac{1}{3} = \pi \cdot 36 \cdot \frac{1}{3} = 12\pi\text{ cm}^2
+$$
+
+**Kontrol:** Kısayol formülüyle $\frac{L \cdot r}{2} = \frac{4\pi \cdot 6}{2} = 12\pi\text{ cm}^2$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Daire kesmesi (dilim eksi üçgen)">
+Yarıçapı $6\text{ cm}$ olan bir çemberde $m(\widehat{AOB}) = 90^\circ$ olacak şekilde $A$ ve $B$ noktaları alınıyor. $[AB]$ kirişi ile $AB$ yayı arasında kalan **daire kesmesinin** (taralı bölgenin) alanı kaç santimetrekaredir? ($\pi$ cinsinden ifade et.)
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Soru tüm $90^\circ$'lik çeyrek daire dilimini değil, yalnızca $[AB]$ kirişinin dış tarafında kalan **hilal/kesme parçasını** istiyor!
+
+**1. Adım — $90^\circ$'lik daire diliminin alanını bul:**
+$$
+A_{\text{dilim}} = \pi \cdot 6^2 \cdot \frac{90^\circ}{360^\circ} = 36\pi \cdot \frac{1}{4} = 9\pi\text{ cm}^2
+$$
+
+**2. Adım — $OAB$ dik üçgeninin alanını bul:**
+$|OA| = |OB| = 6\text{ cm}$ ve aradaki açı $90^\circ$ olduğuna göre:
+$$
+A_{\triangle OAB} = \frac{6 \cdot 6}{2} = 18\text{ cm}^2
+$$
+
+**3. Adım — Dilimden üçgeni çıkar:**
+$$
+A_{\text{kesme}} = 9\pi - 18\text{ cm}^2
+$$
+
+**Kontrol:** $9\pi \approx 28{,}27$ olduğundan $28{,}27 - 18 = 10{,}27 > 0$, kesme alanı pozitif ve çeyrek daireden küçük. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="İki eş merkezli çemberde, büyük çemberin küçük çembere teğet olan bir kirişinin uzunluğu $10\text{ cm}$'dir. İki çember arasında kalan daire halkasının alanı kaç santimetrekaredir?"
+  options={["10π", "25π", "50π", "100π"]}
+  answer={1}
+  explanation="Kirişin yarısı $a = 5\text{ cm}$'dir. Pisagor'dan $R^2 - r^2 = a^2 = 25$ olur; dolayısıyla halka alanı $\pi(R^2 - r^2) = 25\pi\text{ cm}^2$."
+/>
+
+<NumericQuestion
+  question="Yay uzunluğu $14\text{ cm}$ ve yarıçapı $5\text{ cm}$ olan bir daire diliminin alanı kaç santimetrekaredir?"
+  answer={35}
+  tolerance={0.05}
+  unit="cm²"
+  hint="Açıyı bulmana gerek yok! $A_{\text{dilim}} = (L \cdot r) / 2$ kısayolunu kullan."
+  explanation="$A_{\text{dilim}} = (14 \cdot 5) / 2 = 70 / 2 = 35\text{ cm}^2$."
+/>
+
+<NumericQuestion
+  question="Yarıçapı $r = 3\text{ cm}$ ve $R = 5\text{ cm}$ olan iki eş merkezli çember arasındaki daire halkasının alanı $k\pi\text{ cm}^2$ olduğuna göre $k$ kaçtır?"
+  answer={16}
+  tolerance={0.05}
+  unit=""
+  hint="Halka alanı $\pi(R^2 - r^2)$ formülüyle hesaplanır."
+  explanation="$R^2 - r^2 = 5^2 - 3^2 = 25 - 9 = 16$, yani alan $16\pi\text{ cm}^2$ ve $k = 16$."
+/>
+
+## Özet
+
+- Arşimet'in iç ve dış düzgün $n$-gen yöntemi, kenar sayısı arttıkça $\pi$ sabitini iki yandan sıkıştırarak $C = 2\pi r$ ve $A = \pi r^2$ formüllerinin temelini oluşturur.
+- Merkez açısı $\alpha^\circ$ olan dilimde yay uzunluğu $L = 2\pi r \cdot \frac{\alpha}{360^\circ}$, alan ise $A = \pi r^2 \cdot \frac{\alpha}{360^\circ} = \frac{L\cdot r}{2}$'dir.
+- **Daire halkası** $\pi(R^2 - r^2)$, **daire kesmesi** ise dilim alanından merkez üçgenin alanı çıkarılarak bulunur.

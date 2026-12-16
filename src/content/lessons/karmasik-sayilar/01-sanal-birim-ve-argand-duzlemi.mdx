@@ -1,0 +1,168 @@
+---
+title: "Sanal Birim i, Eşlenik ve Argand Düzlemi"
+description: Sanal birim i ve kuvvetlerinin 4'lük döngüsü; karmaşık sayılarda dört işlem, eşlenik, modül ve Argand düzleminde 90° döndürme geometrisi.
+unit: karmasik-sayilar
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Sanal birim $i$'nin tanımını ve $i^n$ kuvvetlerinin $4$'lük döngüsünü kullanarak büyük üsleri hesaplamak
+  - Karmaşık sayılarda toplama, çarpma, eşlenik ($\bar{z}$) ve bölme işlemlerini paydadaki $i$'yi yok ederek yapmak
+  - Bir $z = a + bi$ sayısını Argand düzleminde vektör olarak çizmek, modülünü $|z|$ hesaplamak ve $i$ ile çarpmanın $90^\circ$ döndürme olduğunu görmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ArgandPlaneSim from '../../../components/sims/ArgandPlaneSim.astro';
+
+## Karesi $-1$ olan bir sayı gerçekten "hayali" mi?
+
+Yıllarca sayı doğrusunda tek bir kurala alıştın: hiçbir gerçel sayının karesi negatif olamaz. Bu yüzden $x^2 + 1 = 0$ denklemiyle karşılaştığında "gerçel kök yok" deyip geçtin. Peki ya sorun sayılarda değil de tek boyutlu bir çizgiye sıkışmamızdaysa?
+
+Sayı doğrusunda bir sayıyı $-1$ ile çarpmak, onu orijin etrafında **$180^\circ$** döndürmektir: $3$ sayısı $-3$'e gider. İki kez uygulandığında $180^\circ$ döndüren hareket nedir? Saat yönünün tersine **$90^\circ$** dönmek! İşte **$i$** dediğimiz **sanal birim** ($i^2 = -1$), sayı doğrusundan dikey olarak çıkıp ikinci ekseni açan bu $90^\circ$'lik dönüştür. "Sanal" adı yalnızca eski bir etikettir; bugün alternatif akım devrelerinden kuantum mekaniğine kadar modern teknoloji karmaşık sayılarla çalışır.
+
+### Sanal Birim $i$ ve Kuvvetlerinin 4'lük Döngüsü
+
+$i^2 = -1$ ($i = \sqrt{-1}$) olarak tanımlanan sanal birimin ardışık kuvvetleri her $4$ adımda başa döner:
+
+$$
+i^1 = i, \qquad i^2 = -1, \qquad i^3 = -i, \qquad i^4 = 1
+$$
+
+Büyük bir kuvveti bulmak için üssü $4$'e bölüp kalana bakarsın. Ayrıca ardışık herhangi dört kuvvetin toplamı daima sıfırdır: $i^k + i^{k+1} + i^{k+2} + i^{k+3} = 0$.
+
+| Üs ($n \bmod 4$) | Değer | Argand Düzlemindeki Yeri | Geometrik Dönüş | Örnek |
+| :---: | :---: | :--- | :---: | :---: |
+| $0$ ($4k$) | $1$ | Pozitif gerçel eksen ($+x$) | $0^\circ$ / $360^\circ$ | $i^{40} = 1$ |
+| $1$ ($4k+1$) | $i$ | Pozitif sanal eksen ($+y$) | $90^\circ$ | $i^{41} = i$ |
+| $2$ ($4k+2$) | $-1$ | Negatif gerçel eksen ($-x$) | $180^\circ$ | $i^{42} = -1$ |
+| $3$ ($4k+3$) | $-i$ | Negatif sanal eksen ($-y$) | $270^\circ$ | $i^{43} = -i$ |
+
+### Karmaşık Sayıların Anatomisi, Eşlenik ve Bölme
+
+$a, b \in \mathbb{R}$ için **$z = a + bi$** biçimindeki sayılara **karmaşık sayı** denir ($\mathbb{C}$). Burada $a = \text{Re}(z)$ **gerçel kısım**, $b = \text{Im}(z)$ **sanal kısımdır**. Toplama-çıkarma benzer terimler arasında yapılır; çarpmada dağılma özelliği uygulanıp her $i^2$ yerine $-1$ yazılır.
+
+$z = a + bi$ sayısının **eşleniği** **$\bar{z} = a - bi$** olarak tanımlanır. Bir sayıyı eşleniğiyle çarptığında tüm $i$'ler yok olur ve negatif olmayan bir gerçel sayı kalır:
+
+$$
+z \cdot \bar{z} = (a + bi)(a - bi) = a^2 + b^2
+$$
+
+Bu yüzden bölme yaparken pay ve paydayı **paydanın eşleniğiyle** çarpar, paydayı gerçel sayıya dönüştürürüz.
+
+### Argand Düzlemi, Modül ve $90^\circ$ Döndürme
+
+Her $z = a + bi$ sayısı, yatay ekseni **gerçel ($\text{Re}$)**, dikey ekseni **sanal ($\text{Im}$)** olan **Argand düzleminde** $(a, b)$ vektörüne karşılık gelir. Vektörün uzunluğuna **modül** denir:
+
+$$
+|z| = \sqrt{a^2 + b^2} = \sqrt{z \cdot \bar{z}}
+$$
+
+Eşlenik $\bar{z} = a - bi$, $z$'nin gerçel eksene göre yansımasıdır ($|z| = |\bar{z}|$). $z$'yi $i$ ile çarptığında ise $i \cdot z = -b + ai$ olur: vektör boyunu koruyarak saat yönünün tersine **$90^\circ$** döner!
+
+<Callout type="formul" title="Karmaşık Sayıların Temel Kuralları">
+$$
+z = a + bi \implies \bar{z} = a - bi, \qquad |z| = \sqrt{a^2 + b^2}, \qquad z \cdot \bar{z} = |z|^2
+$$
+$$
+\frac{z_1}{z_2} = \frac{z_1 \cdot \bar{z}_2}{|z_2|^2} \qquad\qquad i \cdot (a + bi) = -b + ai \text{ (90° döndürme)}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavların en klasik iki tuzağı: Köklü çarpma ve Im(z)!">
+$\sqrt{-4} \cdot \sqrt{-9}$ işlemini sakın $\sqrt{36} = 6$ diye yapma! Önce $i$'yi dışarı çıkar: $(2i)(3i) = 6i^2 = -6$! Ayrıca $z = 3 + 4i$ sayısının sanal kısmı $4i$ değil, yalnızca **$4$**'tür ($\text{Im}(z) \in \mathbb{R}$).
+</Callout>
+
+## Simülasyonla keşfet: Argand Düzlemi, Eşlenik ve $90^\circ$ Dönüş
+
+Aşağıdaki simülasyonda cebirsel işlemlerin geometrisini 3 adımda gözlemle:
+
+1. **Modülü ve eşleniği incele:** $z = 3 + 4i$ vektöründe $|z| = 5$ olduğunu ve turuncu $\bar{z} = 3 - 4i$ vektörünün gerçel eksene göre yansıma olduğunu gör.
+2. **$90^\circ$ dönüşü doğrula:** **`× i (90° Döndür)`** butonuna dört kez bas; $z$'nin $|z| = 5$ çemberinden ayrılmadan tam tur attığını izle.
+3. **Eşleniği dene:** **`Eşlenik z̄`** butonuna basarak açının $-\theta$'ya yansımasını ve $b = 0$ iken $z = \bar{z}$ olduğunu kontrol et.
+
+<ArgandPlaneSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Cebirde "$i$ ile çarpmak" ile geometride "saat yönünün tersine $90^\circ$ döndürmek" aynı işlemdir; dört kez $90^\circ$ dönünce $i^4 = 1$ olur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sıralanamayan cisim ve Kuaterniyonlar">
+$(\mathbb{C}, +, \cdot)$ cebirsel olarak kapalı bir **cisim (field)** oluşturur, ancak üzerinde çarpmayla uyumlu bir sıralama ($<$) tanımlanamaz: $i > 0$ da desen $i < 0$ da desen $i^2 = -1 > 0$ çelişkisi doğar. İki boyuttaki döndürmeleri $\mathbb{C}$ çözerken, üç boyutlu uzaydaki (oyun motorları ve uydu yönelimi) döndürmeler için Hamilton $i^2 = j^2 = k^2 = ijk = -1$ kuralıyla **kuaterniyonları ($\mathbb{H}$)** tanımlamıştır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Büyük kuvvetler ve karmaşık bölme">
+$z = \dfrac{3 + 4i}{1 - 2i} + i^{35}$ karmaşık sayısının gerçel ve sanal kısımlarını bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Kesirli ifadeyi paydanın eşleniği $(1 + 2i)$ ile genişlet:**
+$$
+\frac{3 + 4i}{1 - 2i} = \frac{(3 + 4i)(1 + 2i)}{(1 - 2i)(1 + 2i)} = \frac{3 + 6i + 4i + 8i^2}{1^2 + 2^2} = \frac{-5 + 10i}{5} = -1 + 2i
+$$
+
+**2. Adım — $i^{35}$ kuvvetini $4$'e göre indirge:**
+$35 = 4 \cdot 8 + 3$ olduğundan $i^{35} = i^3 = -i$ olur.
+
+**3. Adım — Terimleri topla:**
+$$
+z = (-1 + 2i) + (-i) = -1 + i
+$$
+
+Buradan $\text{Re}(z) = -1$ ve $\text{Im}(z) = 1$ bulunur. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Eşlenik içeren karmaşık denklem">
+$2z - 3\bar{z} = -5 + 15i$ eşitliğini sağlayan $z$ karmaşık sayısının modülü $|z|$ kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Denklemde hem $z$ hem $\bar{z}$ olduğu için **$z = a + bi$** ve **$\bar{z} = a - bi$** yazıp gerçel ve sanal kısımları eşitlemelisin!
+
+**1. Adım — Yerine koy:**
+$$
+2(a + bi) - 3(a - bi) = -5 + 15i \implies -a + 5bi = -5 + 15i
+$$
+
+**2. Adım — Eşitle:** $-a = -5 \implies a = 5$ ve $5b = 15 \implies b = 3$.
+
+**3. Adım — Modülü hesapla:**
+$$
+|z| = \sqrt{5^2 + 3^2} = \sqrt{34}
+$$
+
+**Kontrol:** $2(5+3i) - 3(5-3i) = -5 + 15i$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\sqrt{-4} \cdot \sqrt{-9} + i^{2026}$ işleminin sonucu aşağıdakilerden hangisidir?"
+  options={["5", "-7", "7", "-5"]}
+  answer={1}
+  explanation="Önce sanal birimi çıkaralım: $\sqrt{-4} = 2i$ ve $\sqrt{-9} = 3i$, çarpımları $6i^2 = -6$ olur. Ayrıca $2026 \equiv 2 \pmod 4$ olduğundan $i^{2026} = i^2 = -1$ çıkar. Toplam: $-6 + (-1) = -7$."
+/>
+
+<NumericQuestion
+  question="$z = 6 - 8i$ karmaşık sayısının Argand düzlemindeki modülü $|z|$ kaçtır?"
+  answer={10}
+  tolerance={0.02}
+  unit=""
+  hint="Modül formülü $|z| = \sqrt{a^2 + b^2}$ şeklindedir."
+  explanation="$|z| = \sqrt{6^2 + (-8)^2} = \sqrt{36 + 64} = \sqrt{100} = 10$."
+/>
+
+<NumericQuestion
+  question="$z = \frac{5 + 5i}{1 - 2i}$ karmaşık sayısının sanal kısmı $\text{Im}(z)$ kaçtır?"
+  answer={3}
+  tolerance={0.02}
+  unit=""
+  hint="Pay ve paydayı $(1 + 2i)$ ile çarp; payda $1^2 + 2^2 = 5$ olur."
+  explanation="$\frac{(5 + 5i)(1 + 2i)}{5} = (1 + i)(1 + 2i) = 1 + 2i + i + 2i^2 = -1 + 3i$. Sanal kısım $\text{Im}(z) = 3$."
+/>
+
+## Özet
+
+- $i^2 = -1$ olup kuvvetleri $i, -1, -i, 1$ şeklinde $4$'te bir tekrar eder; ardışık dört kuvvetin toplamı $0$'dır.
+- $z = a + bi$ için eşlenik $\bar{z} = a - bi$ ve $z \cdot \bar{z} = a^2 + b^2 = |z|^2$ özdeşliği karmaşık bölmede paydayı gerçelleştirir.
+- Argand düzleminde $\bar{z}$ gerçel eksene göre yansımayı, $i \cdot z$ ise saat yönünün tersine **$90^\circ$** döndürmeyi gösterir.

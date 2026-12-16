@@ -1,0 +1,158 @@
+---
+title: "Asal Sayılar, Bölünebilme Kuralları ve Bölen Sayısı"
+description: Sayıların atomları olan asal sayıları, Eratosthenes kalburunu, Aritmetiğin Temel Teoremini, pratik bölünebilme kurallarını, pozitif bölen sayısını ve Öklid'in sonsuz asal ispatını öğren.
+unit: sayilar-ve-bolunebilme
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - Asal sayıları tanımlamak ve Eratosthenes kalburuyla $\sqrt{N}$ sınırına kadar taramanın neden yeterli olduğunu açıklamak
+  - $2, 3, 4, 5, 8, 9, 11$ ile bölünebilme kurallarını ve bunların aralarında asal birleşimlerini ($6, 12, 36, 45$) uygulamak
+  - Asal çarpanlara ayırma yoluyla bir sayının pozitif tam sayı bölenlerinin sayısını ve toplamını hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SievePrimeSim from '../../../components/sims/SievePrimeSim.astro';
+
+## İnternet bankacılığı şifreni hangi sayılar koruyor?
+
+Her gün telefonundan bir ödeme yaptığında veya şifreli bir mesaj gönderdiğinde, arka planda **RSA şifreleme** adı verilen bir kilit çalışır. Bu kilidin güvenliği şaşırtıcı derecede sade bir matematiksel asimetriye dayanır: İki tane $300$ basamaklı **asal sayıyı** bilgisayarda birbiriyle çarpmak saniyenin binde biri sürer; ama elde edilen $600$ basamaklı çarpımı tekrar o iki asal çarpanına ayırmak, dünyanın en hızlı süper bilgisayarlarıyla bile evrenin yaşından daha uzun sürer!
+
+Kimyada tüm maddeler element atomlarından oluşuyorsa, matematikte de $1$'den büyük tüm tam sayılar **asal sayılardan** inşa edilir. Yalnızca $1$'e ve kendisine bölünebilen, $1$'den büyük doğal sayılara **asal sayı** denir: $2, 3, 5, 7, 11, 13, 17, 19, 23, \dots$ Dikkat: **$1$ asal değildir** ve **$2$ tek çift asal sayıdır!**
+
+### Aritmetiğin Temel Teoremi ve Bölünebilme Kuralları
+
+Matematik tarihinin en güçlü sonuçlarından biri olan **Aritmetiğin Temel Teoremi** der ki: *$1$'den büyük her tam sayı, asal sayıların çarpımı olarak — sıralama farkı dışında — **tek bir biçimde** yazılabilir.* (Eğer $1$ asal sayı sayılsaydı $6 = 2 \cdot 3 = 1 \cdot 2 \cdot 3 = 1^2 \cdot 2 \cdot 3$ diye sonsuz farklı yazılış çıkıp bu teklik bozulurdu; işte $1$'in asal olmamasının gerçek nedeni budur!)
+
+Büyük bir sayıyı asal çarpanlarına ayırmadan önce hangi sayılara tam bölündüğünü hızla anlamak için onluk taban yapısından doğan **bölünebilme kurallarını** kullanırız:
+
+| Bölen | Bölünebilme Kuralı | Örnek Kontrol |
+| :---: | :--- | :--- |
+| **$2$** | Son basamağı çift ($0, 2, 4, 6, 8$) olmalıdır | $1348 \to 8$ çift ✓ |
+| **$3$** | Rakamları toplamı $3$'ün katı olmalıdır | $471 \to 4+7+1=12$ ✓ |
+| **$4$** | Son **iki** basamağı $4$'ün katı olmalıdır ($100 = 4 \cdot 25$) | $5316 \to 16$ ✓ |
+| **$5$** | Son basamağı $0$ veya $5$ olmalıdır | $925 \to 5$ ✓ |
+| **$8$** | Son **üç** basamağı $8$'in katı olmalıdır ($1000 = 8 \cdot 125$) | $7104 \to 104 = 8 \cdot 13$ ✓ |
+| **$9$** | Rakamları toplamı $9$'un katı olmalıdır | $657 \to 6+5+7=18$ ✓ |
+| **$11$** | Sağdan sola $+,-,+,-,\dots$ işaretli toplamı $11$'in katı ($0, \pm 11, \dots$) olmalıdır | $9185 \to 5-8+1-9 = -11$ ✓ |
+
+Peki $6, 12, 36, 45$ gibi bileşik sayılara bölünebilme? Bunun altın kuralı şudur: Sayıyı **aralarında asal** (ortak böleni yalnızca $1$ olan) iki çarpana ayır! Örneğin $36 = 4 \cdot 9$ (hem $4$'e hem $9$'a bölünmeli), $45 = 5 \cdot 9$ (hem $5$'e hem $9$'a bölünmeli).
+
+### Pozitif Bölen Sayısı Nasıl Bulunur?
+
+Bir $N$ sayısını asal çarpanlarına $N = p_1^{a_1} \cdot p_2^{a_2} \cdots p_k^{a_k}$ biçiminde ayırdığımızı düşünelim. $N$'nin herhangi bir pozitif böleni oluşturulurken, $p_1$ asalından $0, 1, 2, \dots, a_1$ adet — yani tam **$a_1 + 1$ farklı seçim** — yapabiliriz. Aynı mantıkla $p_2$ için $a_2 + 1$ seçim vardır. Çarpma yoluyla sayma kuralı bize pozitif bölen sayısını anında verir!
+
+<Callout type="formul" title="Asal Çarpanlar ve Pozitif Bölen Sayısı (PBS)">
+$N = p_1^{a_1} \cdot p_2^{a_2} \cdots p_k^{a_k}$ ($p_i$ farklı asal sayılar) olmak üzere:
+$$
+\text{Pozitif Bölen Sayısı (PBS)} = (a_1 + 1)(a_2 + 1)\cdots(a_k + 1)
+$$
+$$
+\text{Tam Sayı Bölen Sayısı} = 2 \cdot \text{PBS}
+$$
+**Asallık testi kısayolu:** Bir $n > 1$ sayısının asal olup olmadığını anlamak için yalnızca **$\sqrt{n}$'ye kadar olan asal sayılara** bölünüp bölünmediğini kontrol etmek yeterlidir!
+</Callout>
+
+<Callout type="dikkat" title="Bölünebilmede en sık yapılan hata: Aralarında asal olmayan çarpanlar!">
+Bir sayının $12$'ye bölünmesini kontrol etmek için "$2$'ye ve $6$'ya bölünmeli" dersen **tuzağa düşersin!** Çünkü $6$ sayısı hem $2$'ye hem $6$'ya bölünür ama $12$'ye bölünmez! Nedeni $\text{EBOB}(2, 6) = 2 \neq 1$ olmasıdır. $12$ için mutlaka aralarında asal olan **$3$ ve $4$** seçilmelidir! Aynı şekilde $36$ için $6 \cdot 6$ değil **$4 \cdot 9$**, $24$ için $4 \cdot 6$ değil **$3 \cdot 8$** kullanılır.
+</Callout>
+
+## Simülasyonla keşfet: Eratosthenes kalburu ($1$–$100$)
+
+Antik İskenderiye kütüphanecisi Eratosthenes'in $2200$ yıl önce bulduğu bu zarif eleği aşağıdaki $10 \times 10$ ızgarada 3 adımda çalıştır:
+
+1. **Çiftleri ve $3$'ün katlarını ele:** Önce **2'nin Katlarını Ele**, ardından **3'ün Katlarını Ele** butonuna tıkla. $100$ sayının yarısından fazlasının ilk iki hamlede elendiğini gör.
+2. **Eleği tamamla:** Sırasıyla **5'in Katlarını Ele** ve **7'nin Katlarını Ele** butonlarına bas (veya **Tümünü Ele**). Yeşille parlayan tam **$25$ asal sayının** ($2, 3, 5, 7, 11, \dots, 97$) eksiksiz ortaya çıktığını doğrula.
+3. **Neden $11$'i elemedik?** $11$'in $100$'den küçük katlarına bak ($22, 33, 44, 55, 66, 77, 88, 99$): Hepsinin zaten $2, 3, 5$ veya $7$ tarafından çoktan elendiğini fark et! Çünkü $11^2 = 121 > 100$.
+
+<SievePrimeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$1$'den $100$'e kadar yalnızca $4$ asal sayının ($2, 3, 5, 7$) katlarını elemek tüm bileşik sayıları temizlemeye yetti! Çünkü $N = a \cdot b$ bileşik sayısında çarpanlardan en az biri mutlaka $\le \sqrt{N}$ olmak zorundadır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Öklid'in sonsuz asal ispatı (MÖ 300)">
+Asal sayılar bir yerde biter mi? Öklid, çelişkiyle ispatın gelmiş geçmiş en şık örneğiyle **hayır** dedi: Diyelim ki sonlu sayıda asal var ve bunların tamamı $p_1, p_2, \dots, p_k$ olsun. Şimdi hepsini çarpıp $1$ ekle: $M = p_1 p_2 \cdots p_k + 1$. Bu $M$ sayısını listedeki herhangi bir $p_i$'ye böldüğünde hep **$1$ kalanını** verir! Yani $M$ ya kendisi yeni bir asaldır ya da listede olmayan yeni bir asal böleni vardır — her iki durumda da "tüm asallar bu listedeydi" varsayımı çöker. Demek ki **sonsuz tane asal sayı vardır!**
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Pozitif bölen sayısı ve asal olmayan bölenler">
+$360$ sayısının kaç tane pozitif tam sayı böleni vardır? Bunlardan kaç tanesi **asal değildir**?
+
+<Fragment slot="cozum">
+**1. Adım — $360$'ı asal çarpanlarına ayır:**
+$$
+360 = 36 \cdot 10 = (2^2 \cdot 3^2) \cdot (2 \cdot 5) = 2^3 \cdot 3^2 \cdot 5^1
+$$
+
+**2. Adım — Pozitif bölen sayısını (PBS) hesapla:**
+Üsleri $1$'er artırıp çarpalım:
+$$
+\text{PBS} = (3 + 1)(2 + 1)(1 + 1) = 4 \cdot 3 \cdot 2 = 24
+$$
+
+**3. Adım — Asal olmayan pozitif bölenleri bul:**
+$360$'ın asal bölenleri yalnızca tabanlardaki $2, 3$ ve $5$'tir (yani $3$ tane). Geri kalanlar asal değildir:
+$$
+24 - 3 = 21
+$$
+
+**Kontrol:** $360$'ın toplam $24$ pozitif böleni (ve $2 \cdot 24 = 48$ tam sayı böleni) vardır; bunların $21$ tanesi asal olmayan pozitif bölenlerdir ($1$ dâhil!). ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): 45 ile bölünebilme ve kalan">
+Dört basamaklı $4a7b$ sayısı $45$ ile bölündüğünde $17$ kalanını veriyor. Buna göre $a$'nın alabileceği değerlerin toplamı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Sayı $45$'e tam bölünmüyor, $17$ kalanını veriyor! $45 = 5 \cdot 9$ olduğundan, $17$'yi ayrıca $5$'e ve $9$'a bölerek gerçek kalanları bulmalısın!
+
+**1. Adım — $5$ ve $9$ ile bölümünden kalanları belirle:**
+- $17 = 3 \cdot 5 + 2 \implies 4a7b$ sayısının **$5$ ile bölümünden kalan $2$** olmalıdır. O hâlde son basamak $b \in \{2, 7\}$.
+- $17 = 1 \cdot 9 + 8 \implies 4a7b$ sayısının **$9$ ile bölümünden kalan $8$** olmalıdır.
+
+**2. Adım — İki $b$ değerini ayrı ayrı incele:**
+- **$b = 2$ için:** Rakamlar toplamı $4 + a + 7 + 2 = 13 + a$. Bunun $9$'a bölümünden kalan $8$ olmalı:
+  $13 + a \equiv 8 \pmod 9 \implies 4 + a \equiv 8 \pmod 9 \implies a = 4$.
+- **$b = 7$ için:** Rakamlar toplamı $4 + a + 7 + 7 = 18 + a$. Bunun $9$'a bölümünden kalan $8$ olmalı:
+  $18 + a \equiv 8 \pmod 9 \implies a = 8$.
+
+**3. Adım — Değerleri topla:**
+$a \in \{4, 8\}$ olduğundan toplam $4 + 8 = 12$.
+
+**Kontrol:** $4472 = 99 \cdot 45 + 17$ ✓ ve $4877 = 108 \cdot 45 + 17$ ✓. Her ikisi de $17$ kalanını verir!
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir sayının $36$ ile tam bölünebilmesi için aşağıdaki hangi iki sayıya birden tam bölünmesi **gerek ve yeter** koşuldur?"
+  options={["$3$ ve $12$", "$6$ ve $6$", "$4$ ve $9$", "$2$ ve $18$"]}
+  answer={2}
+  explanation="Çarpımı $36$ eden ve **aralarında asal** olan tek çift $4$ ile $9$'dur ($\\text{EBOB}(4, 9) = 1$). Örneğin $18$ sayısı hem $2$'ye hem $18$'e bölünür ama $36$'ya bölünmez."
+/>
+
+<NumericQuestion
+  question="$180$ sayısının pozitif tam sayı bölenlerinin sayısı kaçtır?"
+  answer={18}
+  tolerance={0.01}
+  unit="bölen"
+  hint="$180 = 2^2 \cdot 3^2 \cdot 5^1$ olarak asal çarpanlarına ayır ve üsleri $1$ artırıp çarp."
+  explanation="$180 = 2^2 \cdot 3^2 \cdot 5^1 \implies \text{PBS} = (2+1)(2+1)(1+1) = 3 \cdot 3 \cdot 2 = 18$."
+/>
+
+<NumericQuestion
+  question="Dört basamaklı $5a32$ sayısı $11$ ile tam bölündüğüne göre $a$ rakamı kaçtır?"
+  answer={6}
+  tolerance={0.01}
+  unit=""
+  hint="Sağdan sola $+, -, +, -$ işaretleri ver: $2 - 3 + a - 5 = a - 6$ ifadesi $11$'in katı ($0$) olmalıdır."
+  explanation="$2 - 3 + a - 5 = a - 6 \equiv 0 \pmod{11} \implies a = 6$. Kontrol: $5632 = 11 \cdot 512$."
+/>
+
+## Özet
+
+- **Asal sayılar** $1$'den büyük olup yalnızca $1$'e ve kendisine bölünen sayılardır; **$1$ asal değildir** ve **$2$ tek çift asaldır**.
+- Bileşik bir sayıya bölünebilme kuralı, o sayının **aralarında asal** çarpanlarının kuralları birleştirilerek kurulur ($36 \to 4 \text{ ve } 9$).
+- $N = p_1^{a_1} p_2^{a_2} \cdots p_k^{a_k}$ sayısının pozitif bölen sayısı **$(a_1+1)(a_2+1)\cdots(a_k+1)$** formülüyle bulunur.

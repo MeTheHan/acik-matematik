@@ -1,0 +1,174 @@
+---
+title: "Yön Alanları, Ayrılabilir Denklemler ve İntegral Çarpanı"
+description: "Adi diferansiyel denklemlerin geometrik anlamı, yön (eğim) alanları, denge çözümleri, değişkenlerine ayrılabilir denklemler ve birinci derece doğrusal denklemlerde integral çarpanı yöntemi."
+unit: diferansiyel-denklemler
+order: 1
+duration: 20
+level: Orta
+objectives:
+  - "Birinci derece diferansiyel denklemi bir yön alanı (akış haritası) olarak yorumlamak ve denge çözümlerini ayırt etmek"
+  - "Değişkenlerine ayrılabilir denklemleri ve lojistik büyüme modelini başlangıç koşullarıyla çözmek"
+  - "Birinci derece doğrusal denklemleri integral çarpanı yardımıyla genel ve özel çözüme ulaştırmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SlopeFieldSim from '../../../components/sims/SlopeFieldSim.astro';
+
+## Doğa bize konumları değil, değişim hızlarını fısıldar
+
+Bir fincan sıcak kahvenin masada nasıl soğuduğunu, bir bakteri kolonisinin petri kabında nasıl çoğaldığını ya da bir paraşütçünün yere doğru hızlanırken hava direnciyle nasıl dengelendiğini düşün. Doğa bu olayların hiçbirinde sana doğrudan $y(t)$ formülünü vermez; bunun yerine "şu an ne kadar sıcaksan o kadar hızlı soğursun" veya "nüfus ne kadar kalabalıksa kaynaklar o kadar sıkışır" gibi **değişim kuralları** verir. İşte bir fonksiyonu kendi türevleriyle ilişkilendiren bu değişim yasalarına **adi diferansiyel denklem (ODE)** diyoruz.
+
+Cebirsel bir denklemin çözümü bir sayıdır; örneğin $x^2 - 4 = 0$ denkleminin çözümü $x = \pm 2$'dir. Oysa bir diferansiyel denklemin çözümü tek bir sayı değil, bir **fonksiyon ailesidir**. Bu aile içinden tek ve belirli bir eğriyi seçmek için de $y(x_0) = y_0$ biçiminde bir **başlangıç koşulu** gerekir. İkisinin birleşimine **Başlangıç Değer Problemi (IVP)** denir.
+
+### Yön Alanı: Çözümü Görmeden Akışı Okumak
+
+Birinci derece bir denklem olan $y' = f(x, y)$ ifadesi sana son derece somut bir geometrik bilgi verir: düzlemdeki herhangi bir $(x, y)$ noktasından geçen çözüm eğrisinin o noktadaki **teğet eğimi** tam olarak $f(x, y)$ olmalıdır. Eğer düzlemin her noktasına eğimi $f(x, y)$ olan minik birer ok çizersen ortaya bir **yön alanı (eğim alanı)** çıkar. Bunu bir nehrin akıntı haritası gibi hayal edebilirsin: suya $(0, y_0)$ noktasından bir yaprak bıraktığında yaprak tam olarak bu oklara teğet kalarak sürüklenir ve izlediği yol çözüm eğrisi $y(x)$ olur.
+
+Eğer denklem yalnızca $y$'ye bağlıysa ($y' = g(y)$, yani **otonom denklem**), $g(y^*) = 0$ yapan sabit $y(x) \equiv y^*$ çözümlerine **denge çözümleri** denir. Yakınındaki çözüm eğrileri bu doğruya doğru çekiliyorsa denge **kararlı**, ondan uzaklaşıyorsa **kararsız** olur. Örneğin nüfus dinamiğindeki lojistik denklem $y' = y(1 - y)$ için $y = 0$ kararsız, $y = 1$ (taşıma kapasitesi) ise kararlı dengedir.
+
+### Birinci Derece ODE Çözüm Yöntemleri
+
+Her birinci derece diferansiyel denklemi tek bir kalıpla çözemezsin; önce denklemin yapısını tanımak gerekir. En sık karşılaşılan üç temel tür ve çözüm stratejisi şöyledir:
+
+| Denklem Türü | Standart Biçim | Temel Strateji | Tipik Uygulama |
+| :--- | :--- | :--- | :--- |
+| **Ayrılabilir (Separable)** | $\dfrac{dy}{dx} = g(x)h(y)$ | $\dfrac{dy}{h(y)} = g(x)\,dx$ ayırıp iki yanın integralini al | Radyoaktif bozunma, lojistik büyüme, soğuma yasası |
+| **Doğrusal (Lineer)** | $y' + P(x)y = Q(x)$ | İntegral çarpanı $\mu(x) = e^{\int P(x)\,dx}$ ile çarp | RC elektrik devreleri, karışım tankları, hava direnci |
+| **Otonom** | $y' = g(y)$ | Denge noktalarını ($g(y) = 0$) ve işaret tablosunu incele | Ekoloji, salgın modelleri, kimyasal tepkime hızı |
+
+### Değişkenlerine Ayrılabilir Denklemler
+
+Denklemi $y$'li terimler solda, $x$'li terimler sağda olacak biçimde $\frac{1}{h(y)}\,dy = g(x)\,dx$ olarak ayırabiliyorsan her iki tarafın belirsiz integralini alırsın. Burada integral sabiti $C$'yi yalnızca bir tarafa eklemek yeterlidir; ancak $C$'yi integral aldıktan **hemen sonra** yazmak çok önemlidir. Eğer $\ln|y| = x + C$ ifadesinin üstelini alırsan $y = \pm e^C e^x = A e^x$ olur; sabit artık toplama değil, çarpma katsayısı olarak devreye girer!
+
+### Birinci Derece Doğrusal Denklemler ve İntegral Çarpanı
+
+Denklem $y' + P(x)y = Q(x)$ biçimindeyse genellikle değişkenlerine ayrılamaz. Ama sol tarafı zekice bir hamleyle çarpımın türevine dönüştürebiliriz! Denklemin iki yanını $\mu(x) = e^{\int P(x)\,dx}$ **integral çarpanı** ile çarptığında sol taraf mucizevi biçimde tek bir türev olarak toplanır:
+
+$$
+\mu(x)y' + \mu(x)P(x)y = \frac{d}{dx}\bigl[\mu(x)\,y\bigr] = \mu(x)Q(x)
+$$
+
+Bundan sonrası yalnızca her iki tarafın $x$'e göre integralini alıp $\mu(x)$'e bölmektir.
+
+<Callout type="formul" title="Birinci Derece ODE Altın Formülleri">
+$$
+\text{Ayrılabilir: } \int \frac{dy}{h(y)} = \int g(x)\,dx + C
+$$
+$$
+\text{Doğrusal: } y' + P(x)y = Q(x) \implies \mu(x) = e^{\int P(x)\,dx}, \qquad y(x) = \frac{1}{\mu(x)}\left(\int \mu(x)Q(x)\,dx + C\right)
+$$
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan iki hata: Başkatsayıyı unutmamak ve sabit C'yi geç eklemek">
+İntegral çarpanı formülünü uygulamadan önce $y'$ teriminin katsayısını **mutlaka $1$ yapmalısın**! Örneğin $x y' + 2y = x^3$ denkleminde $P(x) = 2$ değildir; önce her terimi $x$'e bölüp $y' + \frac{2}{x}y = x^2$ yazarak $P(x) = \frac{2}{x}$ almalısın. İkinci tuzak ise $C$ sabitini sona bırakmaktır: doğrusal denklemde $C$ sabiti de $\frac{1}{\mu(x)}$ ile bölünür!
+</Callout>
+
+## Simülasyonla keşfet: Yön Alanı ve RK4 Çözüm Eğrisi
+
+Aşağıdaki etkileşimli yön alanı simülasyonunda başlangıç koşulu $y_0$'ın çözüm eğrisini nasıl şekillendirdiğini 3 adımda keşfet:
+
+1. **Üstel akışı incele:** **$y' = y$** seçiliyken $y_0$ sürgüsünü pozitif, sıfır ve negatif değerlere getir; $y_0 = 0$ denge çizgisinin üstündeki eğrilerin hızla $+\infty$'a, altındakilerin $-\infty$'a saptığını gör.
+2. **Tekilliği fark et:** **$y' = -x/y$** butonuna bas; çözüm eğrilerinin orijin merkezli çember yayları olduğunu, ancak $y = 0$ ekseninde eğimin dikleşip tanımsızlaştığını gözlemle.
+3. **Lojistik taşıma kapasitesini test et:** **$y' = y(1 - y)$** modeline geç ve $y_0$'ı $0{,}2$, $1{,}0$ ve $1{,}8$ yap; $y_0 > 0$ olduğu sürece tüm eğrilerin $y = 1$ kararlı dengesine kilitlendiğini doğrula.
+
+<SlopeFieldSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı diferansiyel denklem sonsuz sayıda çözüm eğrisi üretir, ama başlangıç noktası $(0, y_0)$ belirlendiği anda eğrinin tüm geleceği ve geçmişi yön okları boyunca tek bir rota hâlinde kilitlenir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Picard–Lindelöf Teoremi ve RK4">
+Bir başlangıç değer probleminin yerel olarak **var ve tek** çözüme sahip olması için $f(x, y)$ ve $\frac{\partial f}{\partial y}$ fonksiyonlarının $(x_0, y_0)$ komşuluğunda sürekli olması yeterlidir (Picard–Lindelöf Teoremi). Kapalı formül bulunamadığında simülasyonda gördüğün **4. mertebe Runge–Kutta (RK4)** yöntemi, her adımda dört farklı eğim örneğinin ağırlıklı ortalamasını alarak $O(h^4)$ gibi olağanüstü yüksek bir doğrulukla çözüm eğrisini izler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Ayrılabilir başlangıç değer problemi">
+$y' = 2xy^2$ diferansiyel denklemini $y(0) = \frac{1}{3}$ başlangıç koşulu altında çöz ve $y(1)$ değerini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Değişkenleri ayır:**
+$y \neq 0$ varsayımıyla her iki tarafı $y^2$'ye bölüp $dx$ ile çarp:
+$$
+\frac{dy}{y^2} = 2x\,dx \implies y^{-2}\,dy = 2x\,dx
+$$
+
+**2. Adım — İki yanın integralini al:**
+$$
+-\frac{1}{y} = x^2 + C \implies y(x) = \frac{-1}{x^2 + C}
+$$
+
+**3. Adım — Başlangıç koşuluyla $C$'yi bul:**
+$y(0) = \frac{1}{3} \implies \frac{-1}{0 + C} = \frac{1}{3} \implies C = -3$. Buradan özel çözüm:
+$$
+y(x) = \frac{1}{3 - x^2}
+$$
+$x = 1$ için $y(1) = \frac{1}{3 - 1} = \mathbf{0{,}5}$ bulunur. (Dikkat: çözüm $x = \sqrt{3}$ noktasında sonsuza patlar!) ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İntegral çarpanı ile doğrusal ODE">
+$x > 0$ için $x y' + 2y = 4x^2$ diferansiyel denkleminin $y(1) = 3$ koşulunu sağlayan özel çözümünü bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $y'$ önünde $x$ çarpanı var; doğrudan $P(x) = 2$ alırsan sonuç tamamen yanlış çıkar!
+
+**1. Adım — Standart doğrusal biçime getir:**
+Her terimi $x$'e böl:
+$$
+y' + \frac{2}{x}y = 4x
+$$
+Artık $P(x) = \frac{2}{x}$ ve $Q(x) = 4x$'tir.
+
+**2. Adım — İntegral çarpanını hesapla:**
+$$
+\mu(x) = e^{\int \frac{2}{x}\,dx} = e^{2\ln x} = x^2 \qquad (x > 0)
+$$
+
+**3. Adım — Çarpım türevine topla ve integralle:**
+$$
+\frac{d}{dx}\bigl(x^2 y\bigr) = x^2 \cdot 4x = 4x^3 \implies x^2 y = \int 4x^3\,dx = x^4 + C
+$$
+Her iki yanı $x^2$'ye bölünce $y(x) = x^2 + \frac{C}{x^2}$ elde edilir.
+
+**4. Adım — Başlangıç koşulunu uygula:**
+$y(1) = 1 + C = 3 \implies C = 2$. Böylece özel çözüm **$y(x) = x^2 + \dfrac{2}{x^2}$** olur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Otonom diferansiyel denklem $y' = y(2 - y)$ için aşağıdaki ifadelerden hangisi doğrudur?"
+  options={[
+    "y = 0 kararlı, y = 2 kararsız dengedir.",
+    "y = 0 kararsız, y = 2 kararlı dengedir.",
+    "Her iki denge çözümü de kararlıdır.",
+    "Denklemin yalnızca tek bir denge çözümü vardır."
+  ]}
+  answer={1}
+  explanation="$0 < y < 2$ aralığında $y' = y(2-y) > 0$ olduğundan çözümler yukarı çıkarak $y = 2$'ye yaklaşır; $y > 2$ için $y' < 0$ olduğundan aşağı inerek yine $y = 2$'ye yaklaşır. Yani $y = 2$ kararlı, $y = 0$ kararsız dengedir."
+/>
+
+<NumericQuestion
+  question="$y' = 3y$ diferansiyel denkleminin $y(0) = 2$ koşulunu sağlayan çözümü için $y(\ln 2)$ değeri kaçtır?"
+  answer={16}
+  tolerance={0.05}
+  unit=""
+  hint="Genel çözüm $y(x) = y_0 e^{3x}$ biçimindedir; $e^{3\ln 2} = 2^3$ eşitliğini kullan."
+  explanation="$y(x) = 2e^{3x}$ olduğundan $y(\ln 2) = 2e^{3\ln 2} = 2 \cdot 2^3 = 16$."
+/>
+
+<NumericQuestion
+  question="$y' + \dfrac{1}{x}y = 3x$ ($x > 0$) doğrusal denkleminin $y(1) = 4$ koşulunu sağlayan çözümü için $y(2)$ değeri kaçtır?"
+  answer={5.5}
+  tolerance={0.05}
+  unit=""
+  hint="İntegral çarpanı $\mu(x) = e^{\int (1/x)\,dx} = x$ olur. $(xy)' = 3x^2$ denklemini integralle."
+  explanation="$(xy)' = 3x^2 \implies xy = x^3 + C \implies y = x^2 + C/x$. $y(1) = 1 + C = 4 \implies C = 3$. O hâlde $y(2) = 4 + 3/2 = 5{,}5$."
+/>
+
+## Özet
+
+- Birinci derece $y' = f(x, y)$ denklemi, her $(x, y)$ noktasında teğet eğimi tanımlayan bir **yön alanı** üretir; başlangıç koşulu $y(x_0) = y_0$ bu akış içinden tek bir eğri seçer.
+- **Ayrılabilir** denklemlerde $y$ ve $x$ terimleri iki yana ayrılıp integrallenir; **doğrusal** denklemlerde ise $y'$ katsayısı $1$ yapıldıktan sonra $\mu(x) = e^{\int P(x)\,dx}$ integral çarpanı kullanılır.
+- Otonom denklemlerde $g(y^*) = 0$ kökleri denge çözümleridir ve $y'$ işaretine göre kararlı veya kararsız olarak sınıflandırılır.

@@ -1,0 +1,272 @@
+---
+// Permütasyon P(n, r) ve Kombinasyon C(n, r) Karşılaştırma Simülasyonu
+---
+
+<am-permcomb class="widget">
+  <div class="widget-header">🎯 Simülasyon: Permütasyon P(n, r) vs Kombinasyon C(n, r) — Neden r! ile Bölüyoruz?</div>
+  <div class="widget-body">
+    <canvas aria-label="Permütasyon kutuları ve r faktöriyel sıra tekrarlarının kombinasyona indirgenmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Toplam nesne sayısı n <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="3" max="8" step="1" value="5" />
+      </div>
+      <div class="control">
+        <label>Seçilen nesne sayısı r <output data-for="r" data-unit=""></output></label>
+        <input type="range" name="r" min="1" max="5" step="1" value="3" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Permütasyon P(n, r) = <b data-r="perm">60</b></span>
+      <span class="readout">Sıra Tekrarı r! = <b data-r="rfact">6</b></span>
+      <span class="readout">Kombinasyon C(n, r) = <b data-r="comb">10</b></span>
+    </div>
+    <p class="sim-note">
+      Sol blokta <b>sıra önemli</b> olduğu için her kutuya kalan seçenek sayısı çarpılır: <b>P(n, r)</b>. Sağ blokta aynı <b>r</b> harfin kendi içinde <b>r!</b> farklı diziliş ürettiğini ve sırayı umursamadığımızda bu <b>r!</b> kopyanın <b>tek bir komiteye</b> (kombinasyona) indirgendiğini gör!
+    </p>
+  </div>
+</am-permcomb>
+
+<script>
+  import { fitCanvas, bindRange, themeColors } from '../../scripts/canvas';
+
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  const COLORS = ['#3b82f6', '#f97316', '#10b981', '#8b5cf6', '#ec4899', '#14b8a6', '#eab308', '#ef4444'];
+
+  function fact(k: number): number {
+    let f = 1;
+    for (let i = 2; i <= k; i++) f *= i;
+    return f;
+  }
+
+  function permCount(n: number, r: number): number {
+    let p = 1;
+    for (let i = 0; i < r; i++) p *= n - i;
+    return p;
+  }
+
+  function samplePerms(items: string[], limit: number): string[][] {
+    const res: string[][] = [];
+    const dfs = (cur: string[], used: boolean[]) => {
+      if (res.length >= limit) return;
+      if (cur.length === items.length) {
+        res.push([...cur]);
+        return;
+      }
+      for (let i = 0; i < items.length; i++) {
+        if (used[i]) continue;
+        used[i] = true;
+        cur.push(items[i]);
+        dfs(cur, used);
+        cur.pop();
+        used[i] = false;
+      }
+    };
+    dfs([], new Array(items.length).fill(false));
+    return res;
+  }
+
+  class AmPermComb extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      const rIn = bindRange(this, 'r', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const n = Math.round(nIn());
+        const r = Math.min(Math.round(rIn()), n);
+        const P = permCount(n, r);
+        const rF = fact(r);
+        const C = Math.round(P / rF);
+
+        const pad = 16;
+
+        // 1. Üst Havuz: n adet nesne
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Havuz (n = ${n} nesne, r = ${r} seçiliyor):`, pad, 16);
+
+        const chipR = 13;
+        const chipGap = Math.min(38, (W - pad * 2 - 20) / n);
+        const startX = pad + 14;
+        const poolY = 42;
+        for (let i = 0; i < n; i++) {
+          const cx = startX + i * chipGap;
+          ctx.fillStyle = COLORS[i % COLORS.length];
+          ctx.globalAlpha = i < r ? 1 : 0.35;
+          ctx.beginPath();
+          ctx.arc(cx, poolY, chipR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(LETTERS[i], cx, poolY + 0.5);
+        }
+
+        // İki panelin koordinatları
+        const topY = 70;
+        const panelH = H - topY - 46;
+        const midX = Math.round(W * 0.5);
+
+        // SOL PANEL: Permütasyon Kutuları (Sıra Önemli)
+        const lX = pad;
+        const lW = midX - pad - 8;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(lX, topY, lW, panelH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`1) Permütasyon P(${n}, ${r}) — Sıra Önemli`, lX + 12, topY + 10);
+
+        const slotW = Math.min(48, (lW - 24 - (r - 1) * 14) / r);
+        const slotH = 44;
+        const totalSlotsW = r * slotW + (r - 1) * 14;
+        const slotStartX = lX + (lW - totalSlotsW) / 2;
+        const slotY = topY + Math.max(44, panelH * 0.34);
+
+        for (let i = 0; i < r; i++) {
+          const bx = slotStartX + i * (slotW + 14);
+          ctx.fillStyle = c.bg;
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(bx, slotY, slotW, slotH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 16px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(n - i), bx + slotW / 2, slotY + slotH / 2);
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.fillText(`${i + 1}. sıra`, bx + slotW / 2, slotY - 10);
+
+          if (i < r - 1) {
+            ctx.fillStyle = c.primary;
+            ctx.font = 'bold 14px system-ui, sans-serif';
+            ctx.fillText('×', bx + slotW + 7, slotY + slotH / 2);
+          }
+        }
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Toplam = ${P.toLocaleString('tr-TR')} diziliş`, lX + lW / 2, slotY + slotH + 26);
+
+        // SAĞ PANEL: r! Tekrarı Nasıl Tek Kombinasyona İner?
+        const rX = midX + 8;
+        const rW = W - rX - pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(rX, topY, rW, panelH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`2) Aynı grubun r! = ${rF} sırası → 1 Kombinasyon`, rX + 12, topY + 10);
+
+        const chosen = LETTERS.slice(0, r);
+        const shownPerms = samplePerms(chosen, 6);
+        const cols = shownPerms.length <= 2 ? shownPerms.length : shownPerms.length <= 4 ? 2 : 3;
+        const rows = Math.ceil(shownPerms.length / cols);
+        const pillW = Math.min(72, (rW - 32 - (cols - 1) * 8) / cols);
+        const pillH = 24;
+        const gridW = cols * pillW + (cols - 1) * 8;
+        const gx0 = rX + (rW - gridW) / 2;
+        const gy0 = topY + 36;
+
+        shownPerms.forEach((perm, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const px = gx0 + col * (pillW + 8);
+          const py = gy0 + row * (pillH + 7);
+          ctx.fillStyle = c.bg;
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(px, py, pillW, pillH, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(perm.join(' '), px + pillW / 2, py + pillH / 2 + 0.5);
+        });
+
+        const afterGridY = gy0 + rows * (pillH + 7) + 4;
+        if (rF > 6) {
+          ctx.fillStyle = c.muted;
+          ctx.font = 'italic 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`... toplam ${rF} farklı sıralama`, rX + rW / 2, afterGridY - 2);
+        }
+
+        // Aşağı ok ve tek küme rozeti
+        const badgeY = Math.min(topY + panelH - 32, afterGridY + (rF > 6 ? 18 : 6));
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`↓ Hepsi aynı küme: { ${chosen.join(', ')} } ↓`, rX + rW / 2, badgeY);
+
+        // Alt özet şeridi
+        const footY = H - 22;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          `C(${n}, ${r}) = P(${n}, ${r}) / ${r}! = ${P.toLocaleString('tr-TR')} / ${rF} = ${C.toLocaleString('tr-TR')}`,
+          W / 2,
+          footY,
+        );
+
+        // Readouts
+        out('perm').textContent = P.toLocaleString('tr-TR');
+        out('rfact').textContent = rF.toLocaleString('tr-TR');
+        out('comb').textContent = C.toLocaleString('tr-TR');
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-permcomb')) customElements.define('am-permcomb', AmPermComb);
+</script>
+
+<style>
+  am-permcomb { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

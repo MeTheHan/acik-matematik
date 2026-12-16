@@ -1,0 +1,259 @@
+---
+// Çemberde Merkez Açı (β), Çevre Açı (α = β/2) ve Thales 90° Yarım Çember Teoremi Simülasyonu
+---
+
+<am-circang class="widget">
+  <div class="widget-header">📐 Simülasyon: Çevre Açı, Merkez Açı ve Thales 90° Teoremi</div>
+  <div class="widget-body">
+    <canvas aria-label="Çemberde merkez açı, çevre açı ve çapı gören 90 derecelik Thales açısı simülasyonu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>AB yayı / Merkez açı β <output data-for="beta" data-unit="°"></output></label>
+        <input type="range" name="beta" min="40" max="220" step="5" value="100" />
+      </div>
+      <div class="control">
+        <label>Çevre köşesi P'nin konumu <output data-for="ppos" data-unit="°"></output></label>
+        <input type="range" name="ppos" min="-55" max="55" step="5" value="-20" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Merkez açı β = <b data-r="beta">100°</b></span>
+      <span class="readout">Çevre açı α = β/2 = <b data-r="alpha">50,0°</b></span>
+      <span class="readout">Durum: <b data-r="st">Aynı yayı gören her P için α sabit!</b></span>
+    </div>
+    <p class="sim-note">
+      <b>P</b> noktasını yay boyunca sağa sola kaydır: köşe hareket etse de çevre açı <b>α = β/2</b> hiç değişmez! <b>β = 180°</b> yaptığında <b>AB</b> çap olur ve <b>α = 90°</b> (Thales Teoremi) ortaya çıkar.
+    </p>
+  </div>
+</am-circang>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmCircAng extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const betaIn = bindRange(this, 'beta', () => draw(), 0);
+      const pposIn = bindRange(this, 'ppos', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const betaDeg = betaIn();
+        const alphaDeg = betaDeg / 2;
+        const pOffDeg = pposIn();
+        const isThales = Math.abs(betaDeg - 180) < 1e-6;
+
+        const cx = W / 2;
+        const cy = H / 2 + 8;
+        const R = Math.min(W, H) * 0.37;
+
+        const deg2rad = (d: number) => (d * Math.PI) / 180;
+
+        // Alt merkez (+90° ekran koordinatında) etrafında simetrik A ve B noktaları
+        const halfBeta = deg2rad(betaDeg / 2);
+        const angB = Math.PI / 2 - halfBeta;
+        const angA = Math.PI / 2 + halfBeta;
+        const angP = -Math.PI / 2 + deg2rad(pOffDeg);
+
+        const Ax = cx + R * Math.cos(angA);
+        const Ay = cy + R * Math.sin(angA);
+        const Bx = cx + R * Math.cos(angB);
+        const By = cy + R * Math.sin(angB);
+        const Px = cx + R * Math.cos(angP);
+        const Py = cy + R * Math.sin(angP);
+
+        // Ana çember
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Görülen AB yayı (vurgulu)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, angB, angA);
+        ctx.stroke();
+
+        // Merkez açı dilimi (O'da β)
+        ctx.save();
+        ctx.fillStyle = c.accent;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, 32, angB, angA);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 32, angB, angA);
+        ctx.stroke();
+
+        // Yarıçaplar OA ve OB
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(Ax, Ay);
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(Bx, By);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Çevre açı kirişleri PA ve PB
+        const pCol = isThales ? c.success : c.primary;
+        ctx.strokeStyle = pCol;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(Ax, Ay);
+        ctx.lineTo(Px, Py);
+        ctx.lineTo(Bx, By);
+        ctx.stroke();
+
+        // Çap çizgisi AB (eğer Thales ise vurgulu)
+        if (isThales) {
+          ctx.strokeStyle = c.text;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(Ax, Ay);
+          ctx.lineTo(Bx, By);
+          ctx.stroke();
+        }
+
+        // P'de çevre açı yayı (veya 90° dik açı karesi)
+        const aPA = Math.atan2(Ay - Py, Ax - Px);
+        const aPB = Math.atan2(By - Py, Bx - Px);
+
+        if (isThales) {
+          const sq = 14;
+          const u1x = Math.cos(aPA) * sq, u1y = Math.sin(aPA) * sq;
+          const u2x = Math.cos(aPB) * sq, u2y = Math.sin(aPB) * sq;
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(Px + u1x, Py + u1y);
+          ctx.lineTo(Px + u1x + u2x, Py + u1y + u2y);
+          ctx.lineTo(Px + u2x, Py + u2y);
+          ctx.stroke();
+        } else {
+          // Küçük açıyı doğru yönde çiz
+          let start = aPB;
+          let end = aPA;
+          let diff = end - start;
+          while (diff < 0) diff += Math.PI * 2;
+          if (diff > Math.PI) {
+            start = aPA;
+            end = aPB;
+          }
+          ctx.save();
+          ctx.fillStyle = pCol;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.moveTo(Px, Py);
+          ctx.arc(Px, Py, 28, start, end);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = pCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(Px, Py, 28, start, end);
+          ctx.stroke();
+        }
+
+        // Noktalar
+        const dot = (x: number, y: number, col: string, r = 5.5) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        };
+        dot(cx, cy, c.text, 4.5);
+        dot(Ax, Ay, c.accent);
+        dot(Bx, By, c.accent);
+        dot(Px, Py, pCol, 6.5);
+
+        // Etiketler
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = c.text;
+        ctx.fillText('O', cx - 12, cy - 10);
+
+        const pushOut = (ang: number, dist: number) => [cx + (R + dist) * Math.cos(ang), cy + (R + dist) * Math.sin(ang)];
+        const [aLx, aLy] = pushOut(angA, 16);
+        const [bLx, bLy] = pushOut(angB, 16);
+        const [pLx, pLy] = pushOut(angP, 18);
+
+        ctx.fillStyle = c.accent;
+        ctx.fillText('A', aLx, aLy);
+        ctx.fillText('B', bLx, bLy);
+        ctx.fillStyle = pCol;
+        ctx.fillText('P', pLx, pLy);
+
+        // Açı değerleri
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillText(`β = ${betaDeg}°`, cx, cy + 46);
+
+        ctx.fillStyle = pCol;
+        const midPAng = Math.atan2(Ay + By - 2 * Py, Ax + Bx - 2 * Px);
+        ctx.fillText(`α = ${fmt(alphaDeg, 1)}°`, Px + Math.cos(midPAng) * 44, Py + Math.sin(midPAng) * 44);
+
+        // Thales 90° rozeti
+        if (isThales) {
+          const badge = '✓ THALES 90° — Çapı Gören Çevre Açı Dik!';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 20;
+          const bx = (W - tw) / 2;
+          const by = 6;
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(badge, bx + tw / 2, by + 12);
+        }
+
+        // Readout güncelleme
+        out('beta').textContent = `${betaDeg}°`;
+        out('alpha').textContent = `${fmt(alphaDeg, 1)}°`;
+        const stEl = out('st');
+        if (isThales) {
+          stEl.textContent = 'THALES 90° — AB Çap, ∠APB Dik! ✅';
+          stEl.style.color = 'var(--success)';
+        } else {
+          stEl.textContent = `Aynı ${betaDeg}° yayı için α = ${fmt(alphaDeg, 1)}° sabit`;
+          stEl.style.color = 'var(--primary)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-circang')) customElements.define('am-circang', AmCircAng);
+</script>
+
+<style>
+  am-circang { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

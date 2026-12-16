@@ -1,0 +1,176 @@
+---
+title: "Birinci Derece Denklemler ve Denklem Sistemleri"
+description: Terazi modeliyle birinci derece denklemler, iki bilinmeyenli doğrusal sistemlerde yok etme ve yerine koyma yöntemleri, geometrik kesişim analizi ve 2×2 determinant bağlantısı.
+unit: denklemler-ve-esitsizlikler
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Birinci derece denklemleri terazi dengesi sezgisini kullanarak hatasız çözmek
+  - İki bilinmeyenli doğrusal sistemleri yok etme ve yerine koyma yöntemleriyle çözmek
+  - Kesişen, paralel ve çakışık doğruların cebirsel katsayı şartlarını ve $2\times 2$ determinant anlamını yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LinearBalanceSim from '../../../components/sims/LinearBalanceSim.astro';
+
+## İki telefon tarifesi hangi dakikada eşitlenir?
+
+Yeni bir telefon hattı alacağını düşün. Birinci operatör ayda sabit $100\ \text{TL}$ istiyor ve konuştuğun her dakika için $1\ \text{TL}$ ekliyor. İkinci operatör ise sabit ücreti $160\ \text{TL}$ tutuyor ama dakika başına yalnızca $0{,}5\ \text{TL}$ alıyor. Ayda çok az konuşuyorsan birinci tarife ucuz; saatlerce konuşuyorsan ikinci tarife kârlı. Peki tam olarak **kaçıncı dakikada** iki fatura birbirine eşit olur?
+
+Bu soruyu çözdüğün anda aslında iki bilinmeyenli bir doğrusal denklem sistemini çözmüş olursun. Birinci derece denklemlerin kalbinde çok basit ve görsel bir fikir yatar: **eski bir çift kefeli terazi**. Eşittir ($=$) işareti terazinin tam ortasındaki denge noktasıdır. Sol kefeye ne ekler, ne çıkarır, hangi sayıyla çarpar ya da bölersen, sağ kefeye de **birebir aynısını** yapmak zorundasın; aksi hâlde terazi bir tarafa devrilir ve eşitlik bozulur.
+
+### Tek Bilinmeyenli Denklemden İki Bilinmeyenli Sisteme
+
+Tek bilinmeyenli bir birinci derece denklem $ax + b = 0$ ($a \ne 0$) biçimindedir. Amacın $x$'i kefede yalnız bırakmaktır: önce iki taraftan $b$ çıkarılır ($ax = -b$), sonra iki taraf $a$'ya bölünür ($x = -b/a$). Buraya kadar her şey tek bir sayıyı aramakla ilgilidir.
+
+Ancak günlük hayatta çoğu problemde aynı anda **iki bilinmeyen** bulunur — örneğin $x$ (konuşma süresi) ve $y$ (toplam fatura). Tek bir $2x + y = 10$ denkleminin sonsuz tane $(x, y)$ çözümü vardır; çünkü bu denklem koordinat düzleminde sonsuz noktadan oluşan bir **doğru** çizer. Çözümü tek bir noktaya kilitlemek için ikinci bir bağımsız bilgiye, yani ikinci bir doğruya ihtiyacın vardır. İşte iki doğrunun birlikte oluşturduğu bu yapıya **doğrusal denklem sistemi** denir.
+
+İki doğruyu aynı düzleme çizdiğinde geometrik olarak yalnızca **üç farklı senaryo** yaşanabilir:
+
+| Geometrik Durum | Katsayı Şartı ($a_1x + b_1y = c_1$ ve $a_2x + b_2y = c_2$) | Eğim–Kesim Yorumu ($y = mx + b$) | Çözüm Kümesi |
+| :--- | :---: | :---: | :---: |
+| **Kesişen doğrular** | $\dfrac{a_1}{a_2} \ne \dfrac{b_1}{b_2}$ | $m_1 \ne m_2$ | Tek bir $(x^*, y^*)$ ikilisi |
+| **Paralel doğrular** | $\dfrac{a_1}{a_2} = \dfrac{b_1}{b_2} \ne \dfrac{c_1}{c_2}$ | $m_1 = m_2$ ve $b_1 \ne b_2$ | Boş küme ($\varnothing$, çözüm yok) |
+| **Çakışık doğrular** | $\dfrac{a_1}{a_2} = \dfrac{b_1}{b_2} = \dfrac{c_1}{c_2}$ | $m_1 = m_2$ ve $b_1 = b_2$ | Sonsuz çözüm (doğrunun tüm noktaları) |
+
+### İki Klasik Cebirsel Yöntem: Yerine Koyma ve Yok Etme
+
+Sistemi grafik çizmeden kesin olarak çözmek için elinde iki güçlü araç vardır:
+
+1. **Yerine koyma (ikame) yöntemi:** Denklemlerden birinde katsayısı $1$ veya $-1$ olan bir değişken varsa (örneğin $y = 2x - 1$), onu yalnız bırakıp diğer denklemde doğrudan yerine yazarsın. Böylece iki bilinmeyenli sistem bir anda tek bilinmeyenli basit bir denkleme dönüşür.
+2. **Yok etme (taraf tarafa toplama) yöntemi:** İki denklemi uygun sayılarla genişleterek aynı değişkenin katsayılarını birbirinin ters işaretlisi yaparsın (örneğin $+3y$ ve $-3y$). Denklemleri alt alta topladığında o değişken tamamen yok olur. Sınav sorularında çoğu zaman en hızlı ve en az işlem hatası üreten yöntem budur.
+
+<Callout type="formul" title="Doğrusal Sistemler ve Çözüm Şartı">
+Genel $2\times 2$ doğrusal sistem:
+$$
+\begin{cases}
+a_1 x + b_1 y = c_1 \\
+a_2 x + b_2 y = c_2
+\end{cases}
+$$
+Katsayılar matrisinin **determinantı** $D = a_1 b_2 - a_2 b_1$ olarak tanımlanır:
+- $D \ne 0$ ise sistemin **tek çözümü** vardır (doğrular tek noktada kesişir).
+- $D = 0$ ise doğruların eğimleri eşittir; sabit terimler de orantılıysa **sonsuz çözüm** (çakışık), değilse **çözüm yok** (paralel) sonucu çıkar.
+</Callout>
+
+<Callout type="dikkat" title="Sınav tuzağı: 0 = 0 ile 0 = 5 arasındaki dev fark!">
+Yok etme yöntemini uygularken bazen hem $x$ hem de $y$ aynı anda yok olur ve elinde sadece sayılar kalır. Panik yapma! Eğer ulaştığın ifade **$0 = 0$** (veya $4 = 4$) gibi daima doğru bir eşitlikse, iki denklem aslında aynı doğrunun farklı yazılışlarıdır ve çözüm kümesi **sonsuz elemanlıdır**. Buna karşılık **$0 = 5$** gibi çelişkili bir ifade çıkarsa, doğrular paraleldir ve çözüm kümesi **boş kümedir ($\varnothing$)**. Ayrıca tek bilinmeyenli $ax + b = 0$ denkleminde $a = 0$ olma durumunu kontrol etmeden her iki tarafı $a$'ya bölmek çok yaygın bir sınav hatasıdır!
+</Callout>
+
+## Simülasyonla keşfet: İki doğru ne zaman kesişir?
+
+Aşağıdaki simülasyonda $d_1: y = m_1 x + b_1$ ve $d_2: y = m_2 x + b_2$ doğrularının eğim ve kesimlerini değiştirerek 3 adımlı deneyi yap:
+
+1. **Tek kesişimi incele:** Başlangıçtaki **🎯 Tek Kesişim** durumunda $d_1: y = x + 1$ ve $d_2: y = -x + 3$ doğrularının $(1; 2)$ noktasında kesiştiğini ve $m_1 - m_2 = 2{,}0 \ne 0$ olduğunu gör.
+2. **Paralellik oluştur:** **⏸️ Paralel / Çözüm Yok** butonuna tıkla. İki doğrunun eğiminin de $1{,}5$ olduğunu, yani $m_1 - m_2 = 0$ çıktığını ve doğruların sonsuza dek hiç buluşmadığını gözlemle.
+3. **Çakışma anını yakala:** Şimdi $b_2$ sürgüsünü yavaşça $b_1$'e doğru sürükle ya da **♾️ Çakışık / Sonsuz Çözüm** butonuna bas. İki doğrunun üst üste bindiğini ve doğrunun her bir noktasının artık ortak çözüm olduğunu fark et.
+
+<LinearBalanceSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$y = m_1 x + b_1$ ve $y = m_2 x + b_2$ sistemini $m_1 x - y = -b_1$ ve $m_2 x - y = -b_2$ şeklinde yazarsan, katsayılar determinantının tam olarak $D = -m_1 + m_2 = -(m_1 - m_2)$ olduğunu görürsün. Yani $m_1 - m_2$ değeri sıfıra yaklaştıkça doğrular neredeyse paralel hâle gelir ve kesişim noktası koordinat düzleminde hızla uzağa kaçar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Cramer Kuralı ve Gauss Eliminasyonu">
+Lineer cebirde $2\times 2$ sistem $A\mathbf{x} = \mathbf{b}$ matris denklemiyle yazılır. $\det(A) = a_1 b_2 - a_2 b_1 \ne 0$ olduğunda $A$ matrisi tersinirdir ve **Cramer Kuralı** çözümü tek adımda verir: $x = D_x / D$, $y = D_y / D$. Ancak boyut büyüdüğünde ($100\times 100$ gibi) determinant hesabı çok maliyetlidir; bu yüzden mühendislik yazılımları senin lisede öğrendiğin "yok etme yöntemi"nin sistematik hâli olan **Gauss–Jordan eliminasyonunu** ($O(n^3)$) kullanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Yok etme yöntemiyle doğrusal sistem çözümü">
+Aşağıdaki iki bilinmeyenli doğrusal denklem sisteminin çözüm kümesini bulunuz:
+$$
+\begin{cases}
+2x + 3y = 13 \\
+4x - y = 5
+\end{cases}
+$$
+
+<Fragment slot="cozum">
+**1. Adım — Hangi değişkeni yok edeceğine karar ver:**
+İkinci denklemde $y$'nin katsayısı $-1$. Bu denklemi $3$ ile çarparsak $-3y$ elde eder ve birinci denklemdeki $+3y$ ile tam olarak sıfırlayabiliriz.
+
+**2. Adım — Genişlet ve taraf tarafa topla:**
+$$
+\begin{aligned}
+2x + 3y &= 13 \\
++\quad 12x - 3y &= 15 \\
+\hline
+14x &= 28 \implies x = 2
+\end{aligned}
+$$
+
+**3. Adım — Bulduğun değeri denklemde yerine yaz:**
+İkinci denklemde $x = 2$ koyalım:
+$$
+4(2) - y = 5 \implies 8 - y = 5 \implies y = 3
+$$
+
+**Kontrol:** İlk denklemde yerine koyarak sağlamasını yap: $2(2) + 3(3) = 4 + 9 = 13$. Çözüm kümesi $\{(2, 3)\}$ olarak doğrulanır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Çözüm kümesi boş olan parametreli sistem">
+$$
+\begin{cases}
+(k - 1)x + 4y = 10 \\
+3x + (k + 3)y = 15
+\end{cases}
+$$
+denklem sisteminin **çözüm kümesi boş küme** olduğuna göre $k$ gerçek sayısı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Katsayı oranlarını eşitlediğinde ikinci dereceden bir denklem çıkacak ve **iki farklı $k$ değeri** bulacaksın! Ancak bunlardan biri doğruları **çakışık** (sonsuz çözüm), diğeri ise **paralel** (çözüm yok) yapar. Sabit terim oranını kontrol etmeden işaretleme!
+
+**1. Adım — Eğimlerin eşitliği (paralellik/çakışma) şartını yaz:**
+$$
+\frac{k - 1}{3} = \frac{4}{k + 3} \ne \frac{10}{15} = \frac{2}{3}
+$$
+
+**2. Adım — İlk eşitlikten olası $k$ değerlerini bul:**
+İçler–dışlar çarpımı yapalım:
+$$
+(k - 1)(k + 3) = 12 \implies k^2 + 2k - 3 = 12 \implies k^2 + 2k - 15 = 0
+$$
+Çarpanlara ayıralım: $(k + 5)(k - 3) = 0 \implies k = -5$ veya $k = 3$.
+
+**3. Adım — Sabit terim oranıyla eleme yap:**
+- $k = 3$ için oranlar: $\dfrac{3 - 1}{3} = \dfrac{2}{3}$, $\dfrac{4}{3 + 3} = \dfrac{2}{3}$ ve sabit oran da $\dfrac{2}{3}$! Yani $k = 3$ doğruları **çakışık** yapar (sonsuz çözüm).
+- $k = -5$ için oranlar: $\dfrac{-6}{3} = -2$, $\dfrac{4}{-2} = -2$, fakat sabit oran $\dfrac{2}{3} \ne -2$.
+
+**Sonuç:** Sistemin çözüm kümesini boş küme yapan tek değer $k = -5$'tir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir $2\times 2$ doğrusal denklem sisteminde yok etme yöntemini uyguladığında tüm bilinmeyenler sadeleşip elinde $0 = 7$ eşitliği kalıyorsa, bu iki doğrunun geometrik konumu nedir?"
+  options={["Tek bir noktada dik kesişirler", "Paraleldirler ve ortak noktaları yoktur", "Çakışıktırlar ve sonsuz ortak noktaları vardır", "Orijinden geçerler"]}
+  answer={1}
+  explanation="$0 = 7$ çelişkili bir ifadedir; hiçbir $(x, y)$ ikilisi bu eşitliği sağlayamaz. Dolayısıyla doğruların eğimleri eşit ama y-kesimleri farklıdır, yani paraleldirler."
+/>
+
+<NumericQuestion
+  question="$3x - 2y = 12$ ve $x + 2y = 8$ denklem sisteminin çözümünde $x$ değeri kaçtır?"
+  answer={5}
+  tolerance={0.02}
+  unit=""
+  hint="İki denklemi doğrudan taraf tarafa topla; $-2y$ ve $+2y$ birbirini götürecektir."
+  explanation="Taraf tarafa toplama: $(3x + x) + (-2y + 2y) = 12 + 8 \implies 4x = 20 \implies x = 5$."
+/>
+
+<NumericQuestion
+  question="$kx + 6y = 9$ ve $2x + 3y = 5$ sisteminin çözüm kümesi boş küme olduğuna göre $k$ kaçtır?"
+  answer={4}
+  tolerance={0.02}
+  unit=""
+  hint="Paralellik şartı $\frac{k}{2} = \frac{6}{3} \ne \frac{9}{5}$ eşitliğini kullan."
+  explanation="$\frac{k}{2} = \frac{6}{3} = 2 \implies k = 4$. Sabit terim oranı $\frac{9}{5} \ne 2$ olduğundan doğrular gerçekten paraleldir."
+/>
+
+## Özet
+
+- **Terazi ilkesi:** Bir denklemde her iki tarafa aynı işlem uygulandıkça eşitlik korunur; sıfıra bölme tuzağına dikkat et.
+- **Cebirsel yöntemler:** Katsayısı $\pm 1$ olan değişkenlerde yerine koyma, genel sistemlerde yok etme yöntemi en pratik yoldur.
+- **Geometrik anlam:** İki doğru ya tek noktada kesişir ($D \ne 0$), ya paraleldir (çözüm yok), ya da çakışıktır (sonsuz çözüm).

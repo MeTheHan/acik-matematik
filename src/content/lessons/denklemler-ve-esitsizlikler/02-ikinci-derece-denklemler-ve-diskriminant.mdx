@@ -1,0 +1,173 @@
+---
+title: "İkinci Derece Denklemler, Diskriminant ve Vieta Bağıntıları"
+description: Tam kareye tamamlama yöntemiyle kök formülünün ispatı, diskriminant analizi, parabol-kök ilişkisi ve Vieta kökler toplamı-çarpımı formülleri.
+unit: denklemler-ve-esitsizlikler
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - Tam kareye tamamlama yöntemini kullanarak ikinci derece kök formülünü sıfırdan türetmek
+  - Diskriminant ($\Delta = b^2 - 4ac$) işaretine göre reel kök sayısını ve parabolün x-ekseniyle durumunu belirlemek
+  - Kökleri tek tek bulmadan Vieta bağıntılarıyla simetrik kök ifadelerini hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import QuadraticDiscSim from '../../../components/sims/QuadraticDiscSim.astro';
+
+## Havaya fırlattığın top ne zaman yere düşer?
+
+Elindeki bir basketbol topunu yukarı doğru fırlattığını düşün. Top önce yavaşlayarak yükselir, bir anlığına havada durur ve yerçekiminin etkisiyle hızlanarak yere düşer. Topun $t$ saniye sonraki yerden yüksekliği doğrusal bir denklemle değil, $h(t) = -5t^2 + 15t + 2$ gibi **ikinci dereceden** bir denklemle modellenir. "Top tam olarak kaçıncı saniyede yere değer?" sorusunu sorduğunda aslında $h(t) = 0$ denklemini, yani bir **ikinci derece denklemi** çözersin.
+
+Çoğu öğrenci lisede $x_{1,2} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ formülünü büyü sözü gibi ezberler. Oysa bu formül gökten zembille inmemiştir! Arkasında son derece temiz bir geometrik fikir vardır: **tam kareye tamamlama**. Bir dikdörtgeni eksik köşesini tamamlayarak kusursuz bir kareye dönüştürdüğünde, bu ünlü formül gözlerinin önünde kendiliğinden ortaya çıkar.
+
+### Kök Formülünün İspatı: Tam Kareye Tamamlama
+
+$ax^2 + bx + c = 0$ ($a \ne 0$) denklemini ele alalım. Amacımız $x$'i tek bir karenin içine hapsetmek:
+
+1. Her iki tarafı $a$'ya bölelim ve sabiti sağa atalım: $x^2 + \dfrac{b}{a}x = -\dfrac{c}{a}$.
+2. Sol tarafı $(x + \text{bir şey})^2$ yapmak için $x$'in katsayısının yarısının karesini, yani $\left(\dfrac{b}{2a}\right)^2 = \dfrac{b^2}{4a^2}$ terimini her iki tarafa ekleyelim:
+$$
+\left(x + \frac{b}{2a}\right)^2 = \frac{b^2}{4a^2} - \frac{c}{a} = \frac{b^2 - 4ac}{4a^2}
+$$
+3. Şimdi iki tarafın karekökünü alıp $\dfrac{b}{2a}$'yı sağa attığımızda meşhur formüle ulaşırız:
+$$
+x_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+$$
+
+Karekökün içindeki $b^2 - 4ac$ ifadesine **diskriminant** denir ve $\Delta$ (Delta) harfiyle gösterilir. Bir gerçek sayının karesi negatif olamayacağı için, $\Delta$'nın işareti denklemin kaderini tek başına belirler!
+
+| Diskriminant ($\Delta = b^2 - 4ac$) | Reel Kök Sayısı | Köklerin Yapısı | $y = ax^2 + bx + c$ Parabolünün Konumu |
+| :--- | :---: | :---: | :--- |
+| **$\Delta > 0$** | $2$ farklı reel kök | $x_1 \ne x_2 \in \mathbb{R}$ | Parabol $x$-eksenini iki farklı noktada keser |
+| **$\Delta = 0$** | $1$ çakışık (çift katlı) kök | $x_1 = x_2 = -\dfrac{b}{2a}$ | Parabolün tepe noktası $x$-eksenine teğettir |
+| **$\Delta < 0$** | $0$ reel kök | Eşlenik iki karmaşık kök ($\mathbb{C}$) | Parabol $x$-eksenine hiç değmez (hep üstte ya da hep altta) |
+
+### Vieta Bağıntıları: Kökleri Bulmadan Konuşmak
+
+Bazen sınavda kökleri $x_1 = \dfrac{3 + \sqrt{17}}{2}$ gibi çirkin köklü sayılar olan bir denklem verilir ve senden $x_1^2 + x_2^2$ ya da $\dfrac{1}{x_1} + \dfrac{1}{x_2}$ gibi ifadeler istenir. Kökleri tek tek hesaplayıp karelerini almaya kalkarsan dakikalar kaybedersin. Fransız matematikçi François Viète bize çok zarif bir kestirme yol bırakmıştır: kökleri hiç bulmadan doğrudan $a, b, c$ katsayılarından **kökler toplamını** ve **kökler çarpımını** okuyabilirsin!
+
+<Callout type="formul" title="Diskriminant, Kökler ve Vieta Bağıntıları">
+$ax^2 + bx + c = 0$ ($a \ne 0$) denklemi için:
+$$
+\Delta = b^2 - 4ac \qquad\qquad x_{1,2} = \frac{-b \pm \sqrt{\Delta}}{2a}
+$$
+**Vieta Bağıntıları:**
+$$
+x_1 + x_2 = -\frac{b}{a} \qquad\qquad x_1 \cdot x_2 = \frac{c}{a} \qquad\qquad |x_1 - x_2| = \frac{\sqrt{\Delta}}{|a|}
+$$
+**Sık kullanılan simetrik özdeşlikler:**
+- $x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2$
+- $\dfrac{1}{x_1} + \dfrac{1}{x_2} = \dfrac{x_1 + x_2}{x_1 x_2}$
+- $x_1^3 + x_2^3 = (x_1 + x_2)^3 - 3x_1 x_2 (x_1 + x_2)$
+</Callout>
+
+<Callout type="dikkat" title="Üç klasik sınav tuzağı: a = 0, negatif işaret ve Δ < 0!">
+Birincisi, soruda "$(m-2)x^2 + 4x + 1 = 0$ denklemi **ikinci dereceden** ise" diyorsa $m \ne 2$ şartını mutlaka yaz; $m = 2$ olunca denklem birinci dereceye düşer! İkincisi, Vieta toplamında **eksi işaretini** unutma: $x^2 - 5x + 6 = 0$ için $x_1 + x_2 = -(-5)/1 = +5$'tir, $-5$ değil! Üçüncüsü, "kökler toplamı" sorulduğunda reel kök şartı aranıyorsa $\Delta \ge 0$ olup olmadığını kontrol et; çünkü $\Delta < 0$ iken reel kök yoktur ama Vieta formülü karmaşık eşlenik köklerin toplamını hâlâ $-b/a$ olarak verir.
+</Callout>
+
+## Simülasyonla keşfet: Parabolü kaydır, diskriminantı izle
+
+Aşağıdaki etkileşimli parabol simülasyonunda $a, b, c$ katsayılarını değiştirerek 3 adımlı deneyi gerçekleştir:
+
+1. **İki kökü gör:** **Δ > 0 İki Kök** butonuna tıkla ($y = x^2 - 2x - 3$). $\Delta = 16 > 0$ iken parabolün $x$-eksenini $x_1 = -1$ ve $x_2 = 3$ noktalarında kestiğini, tepe noktasının tam ortada ($r = 1$) yer aldığını gözlemle.
+2. **Teğet anını yakala:** Şimdi $c$ sürgüsünü yavaşça yukarı çekerek parabolü yukarı kaldır ya da **Δ = 0 Teğet** butonuna bas ($y = x^2 - 4x + 4$). İki yeşil kök noktasının birbirine yaklaşıp tepe noktasında tek bir çakışık köke ($x_1 = x_2 = 2$) dönüştüğünü izle.
+3. **Köklerin kayboluşu:** **Δ < 0 Reel Kök Yok** butonuna tıkla ($y = x^2 - 2x + 3$). $\Delta = -8 < 0$ olduğunda parabolün tamamen $x$-ekseninin üzerinde yüzdüğünü ve hiçbir reel kesişim kalmadığını doğrula.
+
+<QuadraticDiscSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$c$ katsayısını artırmak parabolün şeklini hiç bozmaz, yalnızca tüm grafiği **dikey olarak yukarı** öteler. Tepe noktası $x$-ekseninin altındayken iki kök vardır; tepe noktası eksene değdiği anda $\Delta = 0$ olur; eksenin üstüne çıktığı anda reel kökler biter. Ayrıca iki kökün aritmetik ortalaması $\dfrac{x_1 + x_2}{2} = -\dfrac{b}{2a}$ her zaman simetri eksenini verir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Cebirin Temel Teoremi ve Sayısal Kararlılık">
+Karmaşık sayılar kümesinde ($\mathbb{C}$) **Cebirin Temel Teoremi**, $n$. dereceden her polinomun katlılıklarıyla birlikte tam $n$ kökü olduğunu garanti eder; yani $\Delta < 0$ iken kökler "yok olmaz", yalnızca reel eksenden ayrılıp karmaşık düzleme geçerler. Bilgisayar mühendisliğinde ise $b^2 \gg 4ac$ olduğunda $-b + \sqrt{b^2 - 4ac}$ çıkarma işlemi ciddi yuvarlama hatasına (felaket sönümlemesi) yol açar; bu yüzden sayısal kütüphaneler büyük kökü $x_1 = \frac{-b - \operatorname{sgn}(b)\sqrt{\Delta}}{2a}$ ile, küçük kökü ise doğrudan Vieta'dan $x_2 = \frac{c}{a x_1}$ ile hesaplar!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Çarpanlara ayırma ve diskriminant doğrulaması">
+$2x^2 - 7x + 3 = 0$ denkleminin reel köklerini bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Katsayıları belirle ve diskriminantı hesapla:**
+$a = 2$, $b = -7$, $c = 3$.
+$$
+\Delta = b^2 - 4ac = (-7)^2 - 4(2)(3) = 49 - 24 = 25
+$$
+$\Delta = 25 > 0$ ve tam kare olduğundan iki farklı rasyonel kökümüz var!
+
+**2. Adım — Kök formülünü uygula:**
+$$
+x_{1,2} = \frac{-(-7) \pm \sqrt{25}}{2 \cdot 2} = \frac{7 \pm 5}{4}
+$$
+Buradan:
+$$
+x_1 = \frac{7 - 5}{4} = \frac{2}{4} = \frac{1}{2}, \qquad x_2 = \frac{7 + 5}{4} = \frac{12}{4} = 3
+$$
+
+**3. Adım — Vieta ile hızlı kontrol:**
+Kökler toplamı $\dfrac{1}{2} + 3 = \dfrac{7}{2} = -\dfrac{-7}{2}$ ve kökler çarpımı $\dfrac{1}{2} \cdot 3 = \dfrac{3}{2} = \dfrac{c}{a}$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Kökleri bulmadan simetrik ifade hesabı">
+$x^2 - 6x + 4 = 0$ denkleminin kökleri $x_1$ ve $x_2$ olduğuna göre $\dfrac{x_1}{x_2} + \dfrac{x_2}{x_1}$ ifadesinin değeri kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Bu denklemin diskriminantı $\Delta = 36 - 16 = 20$ olup tam kare değildir; yani kökler $3 \pm \sqrt{5}$ gibi irrasyonel sayılardır. Bunları kesir içine yazıp payda eşitlemek hem uzun hem de işlem hatasına açıktır!
+
+**1. Adım — Vieta bağıntılarını çıkar:**
+$a = 1$, $b = -6$, $c = 4$ olduğundan:
+$$
+x_1 + x_2 = -\frac{-6}{1} = 6, \qquad x_1 \cdot x_2 = \frac{4}{1} = 4
+$$
+
+**2. Adım — İstenen ifadeyi payda eşitleyerek simetrik biçime getir:**
+$$
+\frac{x_1}{x_2} + \frac{x_2}{x_1} = \frac{x_1^2 + x_2^2}{x_1 x_2}
+$$
+
+**3. Adım — $x_1^2 + x_2^2$ özdeşliğini kullan ve yerine yaz:**
+$$
+x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2 = 6^2 - 2(4) = 36 - 8 = 28
+$$
+Sonuç:
+$$
+\frac{x_1^2 + x_2^2}{x_1 x_2} = \frac{28}{4} = 7
+$$
+
+**Kontrol:** Kökleri hiç hesaplamadan tertemiz bir tam sayı elde ettik! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$x^2 - 8x + k = 0$ denkleminin birbirine eşit (çakışık) iki reel kökü olduğuna göre $k$ değeri kaçtır?"
+  options={["$k = 8$", "$k = 12$", "$k = 16$", "$k = 64$"]}
+  answer={2}
+  explanation="Çakışık kök şartı $\Delta = 0$'dır. $(-8)^2 - 4(1)(k) = 0 \implies 64 - 4k = 0 \implies k = 16$."
+/>
+
+<NumericQuestion
+  question="$3x^2 - 12x + 5 = 0$ denkleminin köklerinin toplamı kaçtır?"
+  answer={4}
+  tolerance={0.02}
+  unit=""
+  hint="Vieta kökler toplamı formülünü ($x_1 + x_2 = -b/a$) kullan ve işaretlere dikkat et."
+  explanation="$a = 3, b = -12$ olduğundan $x_1 + x_2 = -\frac{-12}{3} = 4$."
+/>
+
+<NumericQuestion
+  question="$x^2 - 5x + 3 = 0$ denkleminin kökleri $x_1$ ve $x_2$ ise $x_1^2 + x_2^2$ değeri kaçtır?"
+  answer={19}
+  tolerance={0.02}
+  unit=""
+  hint="$x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2x_1 x_2$ özdeşliğini kullan."
+  explanation="$x_1 + x_2 = 5$ ve $x_1 x_2 = 3$. Buradan $x_1^2 + x_2^2 = 5^2 - 2(3) = 25 - 6 = 19$."
+/>
+
+## Özet
+
+- **Tam kareye tamamlama**, ikinci derece kök formülünün ($x_{1,2} = \frac{-b \pm \sqrt{\Delta}}{2a}$) arkasındaki temel cebirsel mekanizmadır.
+- **Diskriminant ($\Delta = b^2 - 4ac$)** parabolün $x$-ekseniyle kesişim sayısını verir: $\Delta > 0$ iki kök, $\Delta = 0$ teğet (çakışık kök), $\Delta < 0$ reel kök yok.
+- **Vieta bağıntıları** ($x_1 + x_2 = -b/a$, $x_1 x_2 = c/a$) kökleri tek tek hesaplamadan simetrik ifadeleri saniyeler içinde bulmanı sağlar.

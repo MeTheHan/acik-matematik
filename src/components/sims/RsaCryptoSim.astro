@@ -1,0 +1,326 @@
+---
+// RSA Açık Anahtar Kriptografisi Simülasyonu: N = pq, φ(N), C = M^e mod N, M = C^d mod N
+---
+
+<am-rsa class="widget">
+  <div class="widget-header">🔐 Simülasyon: RSA Açık Anahtar Kriptografi Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="RSA anahtar üretimi, şifreleme ve şifre çözme akış görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Asal sayı çiftleri">
+        <button type="button" class="btn-secondary active" data-rsa="0">p = 3, q = 11</button>
+        <button type="button" class="btn-secondary" data-rsa="1">p = 5, q = 11</button>
+        <button type="button" class="btn-secondary" data-rsa="2">p = 7, q = 11</button>
+      </div>
+      <div class="control">
+        <label>Gizli Mesaj M (tam sayı) <output data-for="m" data-unit=""></output></label>
+        <input type="range" name="m" min="2" max="32" step="1" value="7" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Modül N = <b data-r="n">33</b></span>
+      <span class="readout">φ(N) = <b data-r="phi">20</b></span>
+      <span class="readout">Açık (e, N) = <b data-r="pub">(3, 33)</b></span>
+      <span class="readout">Gizli d = <b data-r="priv">7</b></span>
+      <span class="readout">Şifreli C = <b data-r="cipher">13</b></span>
+      <span class="readout">Çözülen M' = <b data-r="dec">7 ✓</b></span>
+    </div>
+    <p class="sim-note">
+      Herkes açık anahtar <b>(e, N)</b> ile <b>C = M<sup>e</sup> mod N</b> şifresini üretebilir; ancak şifreyi geri açmak için <b>e · d ≡ 1 (mod φ(N))</b> koşulunu sağlayan gizli <b>d</b> anahtarı gerekir.
+    </p>
+  </div>
+</am-rsa>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface RsaPreset {
+    p: number;
+    q: number;
+    e: number;
+    d: number;
+    defaultM: number;
+  }
+
+  const PRESETS: RsaPreset[] = [
+    { p: 3, q: 11, e: 3, d: 7, defaultM: 7 },    // N=33, phi=20, 3*7=21 ≡ 1 (mod 20)
+    { p: 5, q: 11, e: 3, d: 27, defaultM: 9 },   // N=55, phi=40, 3*27=81 ≡ 1 (mod 40)
+    { p: 7, q: 11, e: 7, d: 43, defaultM: 10 },  // N=77, phi=60, 7*43=301 ≡ 1 (mod 60)
+  ];
+
+  function modPow(base: number, exp: number, mod: number): number {
+    let result = 1;
+    let b = ((base % mod) + mod) % mod;
+    let e = exp;
+    while (e > 0) {
+      if (e & 1) result = (result * b) % mod;
+      b = (b * b) % mod;
+      e >>= 1;
+    }
+    return result;
+  }
+
+  class AmRsa extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-rsa]'));
+      const mSlider = this.querySelector<HTMLInputElement>('input[name="m"]')!;
+      const mOut = this.querySelector<HTMLOutputElement>('output[data-for="m"]');
+      let presetIdx = 0;
+
+      const mIn = bindRange(this, 'm', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          presetIdx = Number(b.dataset.rsa);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          const pr = PRESETS[presetIdx];
+          const N = pr.p * pr.q;
+          mSlider.max = String(N - 1);
+          if (Number(mSlider.value) >= N) {
+            mSlider.value = String(pr.defaultM);
+          }
+          if (mOut) mOut.textContent = Number(mSlider.value).toFixed(0);
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pr = PRESETS[presetIdx];
+        const N = pr.p * pr.q;
+        const phi = (pr.p - 1) * (pr.q - 1);
+        const M = Math.min(N - 1, Math.max(2, Math.round(mIn())));
+        const C = modPow(M, pr.e, N);
+        const dec = modPow(C, pr.d, N);
+        const ok = dec === M;
+
+        // Üst şerit: Anahtar üretimi özeti
+        const pad = 12;
+        const topH = 54;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, W - pad * 2, topH, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          `Asallar: p = ${pr.p}, q = ${pr.q}   →   N = ${N},   φ(N) = (${pr.p}−1)(${pr.q}−1) = ${phi}`,
+          pad + 14,
+          pad + 19,
+        );
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.fillText(
+          `Açık Anahtar: (e=${pr.e}, N=${N})   |   Gizli Anahtar: d=${pr.d}   |   Kontrol: ${pr.e}·${pr.d} = ${pr.e * pr.d} ≡ 1 (mod ${phi})`,
+          pad + 14,
+          pad + 39,
+        );
+
+        // Orta bölüm: 3 aşamalı şifreleme akış diyagramı
+        const pipeY = pad + topH + 14;
+        const pipeH = Math.max(92, Math.round(H * 0.36));
+        const arrowW = 34;
+        const boxW = (W - pad * 2 - arrowW * 2) / 3;
+
+        const drawStage = (
+          x: number,
+          title: string,
+          bigVal: string,
+          formula: string,
+          accentColor: string,
+        ) => {
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x, pipeY, boxW, pipeH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          // Üst renk şeridi
+          ctx.fillStyle = accentColor;
+          ctx.beginPath();
+          ctx.roundRect(x, pipeY, boxW, 24, [9, 9, 0, 0]);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(title, x + boxW / 2, pipeY + 12);
+
+          ctx.fillStyle = accentColor;
+          ctx.font = 'bold 26px system-ui, sans-serif';
+          ctx.fillText(bigVal, x + boxW / 2, pipeY + pipeH * 0.56);
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.fillText(formula, x + boxW / 2, pipeY + pipeH - 14);
+        };
+
+        const x1 = pad;
+        const x2 = x1 + boxW + arrowW;
+        const x3 = x2 + boxW + arrowW;
+
+        drawStage(x1, '1. Açık Mesaj (M)', String(M), `0 < M < ${N}`, c.primary);
+        drawStage(x2, '2. Şifreli Metin (C)', String(C), `${M}^${pr.e} mod ${N}`, c.accent);
+        drawStage(
+          x3,
+          ok ? '3. Çözülen Mesaj ✓' : '3. Çözülen Mesaj',
+          String(dec),
+          `${C}^${pr.d} mod ${N}`,
+          ok ? c.success : c.danger,
+        );
+
+        // Aşamalar arası oklar
+        const drawConn = (fromX: number, toX: number, label: string, color: string) => {
+          const my = pipeY + pipeH * 0.55;
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(fromX + 4, my);
+          ctx.lineTo(toX - 8, my);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(toX - 4, my);
+          ctx.lineTo(toX - 12, my - 5);
+          ctx.lineTo(toX - 12, my + 5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(label, (fromX + toX) / 2, my - 7);
+        };
+
+        drawConn(x1 + boxW, x2, `e=${pr.e}`, c.accent);
+        drawConn(x2 + boxW, x3, `d=${pr.d}`, c.success);
+
+        // Alt bölüm: Mod N sayı doğrusu üzerinde M ↔ C sıçraması
+        const barTop = pipeY + pipeH + 16;
+        const barH = H - barTop - pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pad, barTop, W - pad * 2, barH, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        const lineL = pad + 26;
+        const lineR = W - pad - 26;
+        const lineY = barTop + barH * 0.58;
+        const mapX = (v: number) => lineL + (v / (N - 1)) * (lineR - lineL);
+
+        // Sayı doğrusu
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lineL, lineY);
+        ctx.lineTo(lineR, lineY);
+        ctx.stroke();
+
+        // Uç etiketler
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('0', lineL, lineY + 8);
+        ctx.fillText(String(N - 1), lineR, lineY + 8);
+        ctx.fillText(`Mod ${N} Uzayı (ℤ_${N})`, (lineL + lineR) / 2, barTop + 7);
+
+        const mx = mapX(M);
+        const cxPos = mapX(C);
+
+        // Şifreleme yayı (üstten) ve çözme yayı (alttan)
+        if (Math.abs(mx - cxPos) > 4) {
+          const midX = (mx + cxPos) / 2;
+          const arcH = Math.min(28, Math.max(14, Math.abs(cxPos - mx) * 0.16));
+
+          // Üst yay: M -> C
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(mx, lineY - 4);
+          ctx.quadraticCurveTo(midX, lineY - arcH - 12, cxPos, lineY - 4);
+          ctx.stroke();
+
+          // Alt yay: C -> M
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cxPos, lineY + 4);
+          ctx.quadraticCurveTo(midX, lineY + arcH + 10, mx, lineY + 4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // M ve C noktaları
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(mx, lineY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`M=${M}`, mx, lineY - 9);
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(cxPos, lineY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = c.accent;
+        ctx.textBaseline = 'top';
+        ctx.fillText(`C=${C}`, cxPos, lineY + 9);
+
+        // Readout güncelleme
+        out('n').textContent = fmt(N, 0);
+        out('phi').textContent = fmt(phi, 0);
+        out('pub').textContent = `(${pr.e}, ${N})`;
+        out('priv').textContent = fmt(pr.d, 0);
+        out('cipher').textContent = fmt(C, 0);
+        const decEl = out('dec');
+        decEl.textContent = ok ? `${dec} ✓` : `${dec}`;
+        decEl.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.54);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-rsa')) customElements.define('am-rsa', AmRsa);
+</script>
+
+<style>
+  am-rsa { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

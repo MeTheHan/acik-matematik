@@ -1,0 +1,172 @@
+---
+title: "Kümeler, Venn Diyagramları ve İçerme–Dışlama İlkesi"
+description: Kümelerin gösterim biçimlerini, alt küme sayısını (2^n), birleşim-kesişim-fark-tümleyen işlemlerini, Venn diyagramlarıyla içerme–dışlama ilkesini ve sonsuz kümeleri keşfet.
+unit: mantik-ve-kumeler
+order: 3
+duration: 16
+level: Temel
+objectives:
+  - Kümeleri liste, ortak özellik ve Venn şeması yöntemleriyle göstermek ve $n$ elemanlı kümenin alt küme sayısını ($2^n$) gerekçelendirmek
+  - Birleşim, kesişim, fark, simetrik fark ve tümleyen işlemlerini Venn diyagramları üzerinde doğru yorumlamak
+  - İçerme–dışlama ilkesini ($s(A \cup B) = s(A) + s(B) - s(A \cap B)$) gerçek hayat ve sınav problemlerine uygulamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import VennSetSim from '../../../components/sims/VennSetSim.astro';
+
+## 20 kişilik sınıfta 14 kişi futbol, 12 kişi basketbol oynuyorsa sorun nerede?
+
+Bir okul kulübü anketinde $20$ öğrencilik bir sınıfa hangi sporları yaptıkları soruluyor. Sonuçlar şöyle geliyor: $14$ öğrenci futbol oynuyor, $12$ öğrenci basketbol oynuyor. Hemen $14 + 12 = 26$ diye toplarsan bir gariplik fark edersin: sınıfta yalnızca $20$ kişi var, fazladan $6$ kişi nereden çıktı?
+
+Cevap çok sade: Bazı öğrenciler **her iki sporu birden** oynuyor ve biz $14 + 12$ toplarken o ortak öğrencileri **iki kez** saymış olduk! İşte **kümeler kuramı**, nesneleri net sınırlarla gruplamamıza, ortak elemanları ayırt etmemize ve sayma hatalarını önlememize yarayan evrensel matematik dilidir.
+
+### Küme Nedir, Nasıl Gösterilir ve Alt Kümeler Neden $2^n$ Tane?
+
+Matematikte **iyi tanımlanmış** (yani herkesin üzerinde uzlaştığı) nesneler topluluğuna **küme**, bu topluluğu oluşturan her bir nesneye **eleman** denir. "Haftanın P harfiyle başlayan günleri" bir kümedir: $A = \{\text{Pazartesi, Perşembe, Pazar}\}$ ve eleman sayısı $s(A) = 3$'tür. Oysa "Sınıfın en sempatik öğrencileri" öznel olduğundan küme oluşturmaz. Bir küme içinde aynı eleman yalnızca bir kez yazılır ve elemanların sırası önemli değildir.
+
+Bir $A$ kümesinin her elemanı aynı zamanda $B$ kümesinin de elemanıysa $A$, $B$'nin **alt kümesidir** ($A \subseteq B$). Peki $n$ elemanlı bir kümenin neden tam $2^n$ tane alt kümesi vardır? Bunu bir **evet/hayır anahtarı** gibi düşün! Kümedeki her bir eleman için önümüzde tam $2$ seçenek vardır: bu elemanı oluşturacağımız alt kümeye **alabiliriz** veya **almayabiliriz**. $n$ elemanın her biri için $2$ bağımsız seçim olduğundan, toplam alt küme sayısı
+$$
+\underbrace{2 \cdot 2 \cdot 2 \cdots 2}_{n\text{ kez}} = 2^n
+$$
+olur! Hiçbir elemanı seçmediğimiz durum **boş küme ($\emptyset$)**, tüm elemanları seçtiğimiz durum ise kümenin **kendisidir**. Kendisi dışındaki alt kümelere **öz alt küme** denir ve sayıları $2^n - 1$'dir.
+
+### Temel Küme İşlemleri ve Mantıkla Akrabalığı
+
+Kümeler üzerinde yaptığımız işlemler, bir önceki derste gördüğümüz mantık bağlaçlarının neredeyse ikiz kardeşidir:
+
+| İşlem | Sembol | Tanımı (Ortak Özellik) | Mantıksal Karşılığı |
+| :--- | :---: | :--- | :---: |
+| **Birleşim** | $A \cup B$ | $\{x \mid x \in A \text{ veya } x \in B\}$ | $\vee$ (Veya) |
+| **Kesişim** | $A \cap B$ | $\{x \mid x \in A \text{ ve } x \in B\}$ | $\wedge$ (Ve) |
+| **Fark** | $A \setminus B$ | $\{x \mid x \in A \text{ ve } x \notin B\}$ | $p \wedge q'$ |
+| **Simetrik Fark** | $A \triangle B$ | $(A \setminus B) \cup (B \setminus A)$ | $\veebar$ (Ya da) |
+| **Tümleyen** | $A'$ | $\{x \in E \mid x \notin A\}$ | $p'$ (Değil) |
+
+Bu birebir benzerlik sayesinde mantıktaki **De Morgan yasaları** kümelerde de aynen geçerlidir: $(A \cup B)' = A' \cap B'$ ve $(A \cap B)' = A' \cup B'$.
+
+<Callout type="formul" title="İçerme–Dışlama İlkesi ve Temel Küme Özdeşlikleri">
+$$
+s(A \cup B) = s(A) + s(B) - s(A \cap B)
+$$
+$$
+s(A \cup B) = s(A \setminus B) + s(A \cap B) + s(B \setminus A)
+$$
+$$
+s(A) + s(A') = s(E) \qquad\qquad (A \cup B)' = A' \cap B'
+$$
+**Venn diyagramı çözüm taktiği:**
+1. Problemlerde mutlaka iki çemberli bir Venn şeması ve etrafına evrensel küme $E$ çiz.
+2. Sayıları doldurmaya her zaman **en içteki kesişim bölgesinden ($A \cap B$)** başla; bilinmiyorsa buraya $x$ yaz!
+3. Sadece $A$ bölgesine $s(A) - x$, sadece $B$ bölgesine $s(B) - x$ yerleştir; hiçbirine girmeyenleri dışarıya yaz.
+</Callout>
+
+<Callout type="dikkat" title="Eleman olmak ($\in$) ile alt küme olmak ($\subseteq$) arasındaki ince çizgi!">
+Sınavlarda en çok şaşırtan konu küme parantezleridir! Örneğin $A = \{1, \{2\}, 3\}$ kümesinin eleman sayısı $3$'tür ve elemanları $1$, $\{2\}$ ve $3$'tür. Burada $\{2\} \in A$ ifadesi **doğrudur** (çünkü $\{2\}$ süslü paranteziyle birlikte kümenin tek bir elemanıdır), ancak $\{2\} \subseteq A$ ifadesi **yanlıştır** (çünkü $2 \notin A$!). Bu elemanı alt küme olarak yazmak istersen dışına bir parantez daha koymalısın: $\{\{2\}\} \subseteq A$. Ayrıca boş küme her kümenin alt kümesidir ($\emptyset \subseteq A$), ama her kümenin elemanı olmak zorunda değildir!
+</Callout>
+
+## Simülasyonla keşfet: Venn diyagramları ve içerme–dışlama
+
+Aşağıdaki etkileşimli Venn laboratuvarında 3 adımlı deneyi gerçekleştir:
+
+1. **Kesişimin etkisini gör:** **A $\cup$ B (Birleşim)** seçiliyken $s(A) = 12$ ve $s(B) = 10$ bırak; **$s(A \cap B)$** sürgüsünü $0$'dan $10$'a kadar kaydır. Kesişim $0$ iken (ayrık kümeler) birleşimin $22$, kesişim $10$ iken ($B \subseteq A$ durumu!) birleşimin yalnızca $12$ olduğunu gör.
+2. **Fark ve simetrik farkı karşılaştır:** $s(A \cap B) = 4$ yap ve sırasıyla **A $\setminus$ B** ile **A $\triangle$ B** butonlarına tıkla. Simetrik farkın, birleşimden kesişimi çıkararak ($18 - 4 = 14$) yalnızca bir kümeye ait elemanları taradığını fark et.
+3. **Tümleyeni incele:** **(A $\cup$ B)'** butonuna bas. Evrensel küme $s(E) = 30$ içinde her iki çemberin de dışında kalan bölgenin $30 - s(A \cup B)$ eleman içerdiğini doğrula.
+
+<VennSetSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Venn diyagramındaki üç ayrık bölge ($s(A \setminus B)$, $s(A \cap B)$, $s(B \setminus A)$) asla üst üste binmez. $s(A) + s(B)$ yazdığımızda ortadaki $A \cap B$ bölgesini iki kez toplamış oluruz; bu yüzden $s(A \cap B)$'yi bir kez çıkarmak tam olarak birleşimi verir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Cantor ve sonsuzlukların büyüklüğü">
+Sonlu kümelerde eleman sayısını sayarak karşılaştırmak kolaydır; peki ya sonsuz kümelerde? 19. yüzyılın sonunda Georg Cantor, iki kümenin elemanlarını birebir eşleyebiliyorsak aynı büyüklükte (eş güçlü) olduklarını tanımladı. Buna göre doğal sayılar $\mathbb{N}$, tam sayılar $\mathbb{Z}$ ve hatta tüm rasyonel sayılar $\mathbb{Q}$ aynı sonsuzluk derecesine sahiptir (**sayılabilir sonsuz**, $\aleph_0$). Ancak Cantor'un ünlü **köşegen kanıtı** (*diagonal argument*), $[0, 1]$ aralığındaki reel sayıların $\mathbb{N}$ ile asla birebir eşlenemeyeceğini gösterdi: yani $|\mathbb{N}| < |\mathbb{R}|$! Bazı sonsuzluklar diğerlerinden gerçekten daha büyüktür!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Dil bilenler sınıf problemi">
+$32$ kişilik bir sınıfta İngilizce bilenlerin sayısı $18$, Almanca bilenlerin sayısı $15$ ve bu iki dilden hiçbirini bilmeyenlerin sayısı $5$'tir. Bu sınıfta **her iki dili de bilen** kaç öğrenci vardır?
+
+<Fragment slot="cozum">
+**1. Adım — En az bir dil bilenleri ($s(I \cup A)$) bul:**
+Evrensel küme $s(E) = 32$ ve dışarıdaki bölge $s((I \cup A)') = 5$ olduğuna göre:
+$$
+s(I \cup A) = 32 - 5 = 27
+$$
+
+**2. Adım — İçerme–dışlama ilkesini uygula:**
+$$
+s(I \cup A) = s(I) + s(A) - s(I \cap A)
+$$
+$$
+27 = 18 + 15 - s(I \cap A) \implies 27 = 33 - s(I \cap A)
+$$
+
+**3. Adım — Kesişimi çöz:**
+$$
+s(I \cap A) = 33 - 27 = 6
+$$
+
+**Kontrol:** Sadece İngilizce bilen $18 - 6 = 12$, her ikisini bilen $6$, sadece Almanca bilen $15 - 6 = 9$, hiçbirini bilmeyen $5$. Toplam: $12 + 6 + 9 + 5 = 32$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Koşullu alt küme sayısı">
+$A = \{1, 2, 3, 4, 5, 6\}$ kümesinin alt kümelerinden kaç tanesinde **$1$ elemanı bulunur**, ancak **$2$ elemanı bulunmaz**?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Tüm alt küme sayısı $2^6 = 64$'tür; ama $1$'in kesinlikle bulunması ve $2$'nin kesinlikle bulunmaması, bu iki eleman için karar özgürlüğümüzü ortadan kaldırır!
+
+**1. Adım — Kısıtlanan elemanları kümeden ayır:**
+- $1$ mutlaka seçilecek ($1$ seçenek).
+- $2$ kesinlikle seçilmeyecek ($1$ seçenek).
+
+**2. Adım — Serbest kalan elemanları say:**
+Geriye $\{3, 4, 5, 6\}$ olmak üzere tam $4$ serbest eleman kalır. Her biri için "bulunsun / bulunmasın" olmak üzere $2$ seçenek vardır.
+
+**3. Adım — Alt küme sayısını hesapla:**
+$$
+2^4 = 16
+$$
+Bu $16$ alt kümenin her birinin içine $1$'i ekleyip $2$'yi dışarıda bıraktığımızda aranan tüm alt kümeleri eksiksiz elde ederiz.
+
+**Kontrol:** Toplam $64$ alt kümenin yarısında ($32$) $1$ bulunur; bu $32$ alt kümenin de yarısında ($16$) $2$ bulunmaz. Sonuç **$16$**. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$A = \{a, \{b, c\}, d\}$ kümesi için aşağıdakilerden hangisi **yanlıştır**?"
+  options={[
+    "$s(A) = 3$",
+    "$\\{b, c\\} \\in A$",
+    "$\\{b, c\\} \\subseteq A$",
+    "$\\emptyset \\subseteq A$"
+  ]}
+  answer={2}
+  explanation="$A$ kümesinin elemanları $a$, $\\{b, c\\}$ ve $d$'dir. $b$ ve $c$ tek başına $A$'nın elemanı olmadığından $\\{b, c\\} \\subseteq A$ yanlıştır; doğrusu $\\{\\{b, c\\}\\} \\subseteq A$ olur."
+/>
+
+<NumericQuestion
+  question="Bir kümenin öz alt küme sayısı $63$ olduğuna göre, bu kümenin eleman sayısı kaçtır?"
+  answer={6}
+  tolerance={0.01}
+  unit="eleman"
+  hint="Öz alt küme sayısı $2^n - 1 = 63$ denkleminden $2^n$'yi bul."
+  explanation="$2^n - 1 = 63 \implies 2^n = 64 = 2^6 \implies n = 6$."
+/>
+
+<NumericQuestion
+  question="$s(A \setminus B) = 7$, $s(B \setminus A) = 9$ ve $s(A \cup B) = 21$ olduğuna göre $s(A \cap B)$ kaçtır?"
+  answer={5}
+  tolerance={0.01}
+  unit=""
+  hint="Birleşim üç ayrık bölgenin toplamıdır: $s(A \cup B) = s(A \setminus B) + s(A \cap B) + s(B \setminus A)$."
+  explanation="$21 = 7 + s(A \cap B) + 9 \implies s(A \cap B) = 21 - 16 = 5$."
+/>
+
+## Özet
+
+- $n$ elemanlı bir kümenin **$2^n$** alt kümesi ve **$2^n - 1$** öz alt kümesi vardır; $\emptyset$ her kümenin alt kümesidir.
+- **İçerme–dışlama ilkesi** ($s(A \cup B) = s(A) + s(B) - s(A \cap B)$), kesişimdeki elemanların iki kez sayılmasını engeller.
+- Küme işlemlerinde **Venn diyagramını en içten (kesişimden) dışa doğru doldurmak** neredeyse her problemi birkaç saniyede çözülebilir hâle getirir.

@@ -1,0 +1,163 @@
+---
+title: "Polinomlar, Derece ve Kalan Teoremi"
+description: Polinom tanımı, derece, başkatsayı, sabit terim ve katsayılar toplamı; polinom bölmesi, Kalan Teoremi ve Horner yöntemi.
+unit: polinomlar-ve-parabol
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Polinom olma şartını (doğal sayı üsler) ayırt etmek; derece, başkatsayı ve sabit terimi okumak
+  - Uzun bölme yapmadan $P(0)$, $P(1)$ ve Kalan Teoremi ($P(a)$) ile kalan hesaplamak
+  - Horner (Ruffini) şemasıyla bir polinomu $(x - a)$ çarpanına hızla bölmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PolyRemainderSim from '../../../components/sims/PolyRemainderSim.astro';
+
+## Bir Lego kutusu ile polinomun ortak noktası nedir?
+
+Eline bir Lego kutusu aldığını düşün: parçalar sonlu sayıdadır ve hepsi birbirine temiz, standart tırnaklarla bağlanır; ne yarım kesilmiş bir parça vardır ne de kırık bir kenar. Matematikte **polinomlar** da fonksiyonlar dünyasının Lego bloklarıdır! Sadece toplama, çıkarma ve $x$'in **doğal sayı** ($0, 1, 2, \dots$) kuvvetleriyle çarpma kullanarak inşa edilirler. Ne paydada $x$ barındırırlar ne de kök içinde $x$ saklarlar.
+
+Bu sadelik sayesinde polinomlar, bilgisayar grafiklerindeki pürüzsüz eğrilerden roket yörüngelerine kadar her yerde kullanılır; hesap makinen $\sin x$ veya $e^x$ hesaplarken bile arka planda onları yüksek dereceli bir polinoma benzetir.
+
+### Polinom Olma Şartı ve Anatomisi
+
+Gerçel katsayılı bir polinom şu genel biçimde yazılır:
+
+$$
+P(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_1 x + a_0
+$$
+
+Burada $a_i \in \mathbb{R}$ **katsayılar**, üsler ise mutlaka **doğal sayı** ($n \in \mathbb{N}$) olmalıdır. $a_n \neq 0$ iken:
+- **$n$** polinomun **derecesidir** ($\text{der}[P(x)] = n$), **$a_n$** ise **başkatsayıdır**.
+- **$a_0$** **sabit terimdir** ve $P(0)$ ile bulunur; **katsayılar toplamı** ise $P(1)$'dir.
+
+| İfade | Polinom mu? | Gerekçe | Derece / Başkatsayı |
+| :--- | :---: | :--- | :---: |
+| $3x^4 - \sqrt{2}\,x^2 + 5$ | **Evet** | Üsler doğal sayı ($4, 2, 0$); katsayı $\sqrt{2}$ olabilir | $\text{der} = 4$, başkatsayı $= 3$ |
+| $7$ (sabit polinom) | **Evet** | $7x^0$ olarak yazılır ($0 \in \mathbb{N}$) | $\text{der} = 0$, başkatsayı $= 7$ |
+| $x^{-1} + 2x$ | **Hayır** | Paydada $x$ var; üs $-1 \notin \mathbb{N}$ | Tanımsız |
+| $\sqrt{x} + 3$ | **Hayır** | Kök içinde $x$ var; üs $1/2 \notin \mathbb{N}$ | Tanımsız |
+| $0$ (sıfır polinomu) | **Evet** | Tüm katsayıları sıfırdır | Derecesi **tanımsızdır** |
+
+### Polinom Bölmesi, Kalan Teoremi ve Horner Yöntemi
+
+Tam sayılardaki gibi herhangi bir $P(x)$ polinomu sıfırdan farklı $B(x)$'e bölündüğünde tek bir bölüm $Q(x)$ ve kalan $K(x)$ verir:
+
+$$
+P(x) = B(x) \cdot Q(x) + K(x) \qquad (\text{der}[K] < \text{der}[B])
+$$
+
+Bölenimiz $B(x) = x - a$ ise kalan mutlaka bir sabit sayı $K$ olur: $P(x) = (x - a)Q(x) + K$. Burada $x = a$ yazarsan $(a - a)Q(a) = 0$ olur ve uzun bölme yapmadan doğrudan **$K = P(a)$** bulunur (**Kalan Teoremi**). Eğer $P(a) = 0$ ise $(x - a)$ tam bölendir ve $x = a$ polinomun bir **köküdür** (**Çarpan Teoremi**).
+
+Bölüm $Q(x)$ de gerektiğinde **Horner (Ruffini) şeması** kullanılır: katsayıları azalan üs sırasıyla yaz (eksik terime $0$ koy), ilk katsayıyı indir, her adımda $a$ ile çarpıp sonrakiyle topla. Son sayı kalan $P(a)$, öncekiler $Q(x)$'in katsayılarıdır.
+
+<Callout type="formul" title="Polinomların Altın Kısayolları ve Kalan Teoremi">
+$$
+\text{Sabit terim} = P(0) \qquad\qquad \text{Katsayılar toplamı} = P(1)
+$$
+$$
+P(x)\text{'in } (x - a)\text{ ile bölümünden kalan} = P(a)
+$$
+$$
+\text{Çift dereceli katsayılar} = \frac{P(1) + P(-1)}{2} \qquad \text{Tek dereceliler} = \frac{P(1) - P(-1)}{2}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavların en sinsi tuzağı: P(x+2) polinomunun sabit terimi!">
+"$P(x+2)$ polinomunun sabit terimi" sorulduğunda ezbere $P(0)$ hesaplama! Sabit terim daima **polinomda $x = 0$ yazılarak** bulunur: yani $P(0 + 2) = P(2)$! Katsayılar toplamı ise $x = 1$ için $P(3)$ olur. Aynı şekilde $P(x-1)$'in $(x-3)$ ile bölümünden kalan için $x = 3$ yazılır ve kalan $P(3 - 1) = P(2)$ bulunur.
+</Callout>
+
+## Simülasyonla keşfet: Kalan Teoremi ve Çarpan Avcısı
+
+Aşağıdaki simülasyonda kalan $P(a)$'nın aslında grafiğin $x = a$'daki yüksekliği olduğunu 3 adımda keşfet:
+
+1. **Kalanı yüksekliğe bağla:** $P(x) = x^3 - 4x$ seçiliyken sürgüyü $a = 1$'de incele; kırmızı çubuğun $P(1) = -3$ değerini (kalanı) verdiğini gör.
+2. **Tam bölenleri yakala:** Sürgüyü $a = -2$, $a = 0$ ve $a = 2$ noktalarına getir; her üçünde de kalanın $0$ olduğunu ve yeşil **`TAM BÖLER!`** rozetinin yandığını gözlemle.
+3. **Polinomu değiştir:** **$P(x) = x^2 - 5x + 6$** butonuna bas; $a = 2$ ve $a = 3$'te tam bölünmeyi, $a = 0$'da ise sabit terim $P(0) = 6$'yı doğrula.
+
+<PolyRemainderSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Cebirdeki "kalan" ile geometrideki "grafik yüksekliği" aynı şeydir: $P(a) = 0$ olduğunda grafik tam $x$-eksenine oturur ve $(x - a)$ tam bölen olur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Polinom halkası ve Horner karmaşıklığı">
+Soyut cebirde $\mathbb{R}[x]$ polinom halkası, tam sayılar ($\mathbb{Z}$) gibi bir **Öklid bölgesi (Euclidean domain)** oluşturur; derece fonksiyonu tam sayılardaki mutlak değerin rolünü üstlenir. Sayısal analizde ise Horner yöntemi $n$. derece bir polinomun değerlendirme maliyetini $O(n^2)$'den yalnızca **$n$ çarpmaya** indirerek en hızlı ve yuvarlama hatasına en dayanıklı algoritmayı sunar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Polinom olma şartı">
+$P(x) = 2x^{n-3} + 5x^{6-n} - 4x + 7$ bir polinom belirttiğine göre $n$'in alabileceği tam sayı değerlerinin toplamı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Üsleri doğal sayı yap:**
+$$
+n - 3 \ge 0 \implies n \ge 3 \qquad\text{ve}\qquad 6 - n \ge 0 \implies n \le 6
+$$
+
+**2. Adım — Aralıktaki tam sayıları topla:**
+$n \in \{3, 4, 5, 6\}$ olduğundan:
+$$
+3 + 4 + 5 + 6 = 18
+$$
+
+**Kontrol:** $n = 3$ ve $n = 6$ uç değerlerinde üsler $0$ ve $3$ (doğal sayı) çıkar. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İkinci derece bölenden kalan">
+$P(x)$ polinomunun $(x - 1)$ ile bölümünden kalan $5$, $(x + 2)$ ile bölümünden kalan $-4$'tür. $P(x)$'in $x^2 + x - 2$ ile bölümünden kalan polinom nedir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Bölen ikinci dereceden olduğu için kalan bir sabit değil, en fazla birinci dereceden **$K(x) = ax + b$** biçimindedir!
+
+**1. Adım — Kalan Teoremini yaz:**
+$P(1) = 5$ ve $P(-2) = -4$.
+
+**2. Adım — Bölme özdeşliğini kur:**
+$x^2 + x - 2 = (x - 1)(x + 2)$ olduğundan:
+$$
+P(x) = (x - 1)(x + 2)Q(x) + ax + b
+$$
+
+**3. Adım — $x = 1$ ve $x = -2$ koy:**
+- $P(1) = a + b = 5$
+- $P(-2) = -2a + b = -4$
+
+Üstten altı çıkarınca $3a = 9 \implies a = 3$, buradan $b = 2$ bulunur. Kalan polinom **$K(x) = 3x + 2$** olur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$P(x - 2) = x^3 - 3x + 4$ olduğuna göre $P(x)$'in $(x - 1)$ ile bölümünden kalan kaçtır?"
+  options={["2", "18", "22", "28"]}
+  answer={2}
+  explanation="Aranan değer $P(1)$'dir. $x - 2 = 1 \implies x = 3$ yazınca $P(1) = 3^3 - 3(3) + 4 = 22$."
+/>
+
+<NumericQuestion
+  question="$P(x) = 2x^3 - 5x^2 + 4x - 7$ polinomunun $(x - 2)$ ile bölümünden kalan kaçtır?"
+  answer={-3}
+  tolerance={0.02}
+  unit=""
+  hint="Kalan doğrudan $P(2)$ değeridir."
+  explanation="$P(2) = 2(8) - 5(4) + 4(2) - 7 = 16 - 20 + 8 - 7 = -3$."
+/>
+
+<NumericQuestion
+  question="$P(x) = (2x - 1)^4 + (x + 1)^3$ polinomunun katsayılar toplamı kaçtır?"
+  answer={9}
+  tolerance={0.02}
+  unit=""
+  hint="Katsayılar toplamı için $x = 1$ yaz: $P(1)$."
+  explanation="$P(1) = (2 - 1)^4 + (1 + 1)^3 = 1 + 8 = 9$."
+/>
+
+## Özet
+
+- Bir ifadenin **polinom** olması için tüm $x$ üsleri doğal sayı olmalıdır ($x^{-1}$ ve $\sqrt{x}$ polinom değildir).
+- Sabit terim $x = 0$, katsayılar toplamı $x = 1$, $(x - a)$ ile bölümden kalan ise **$P(a)$** ile bulunur.
+- $P(a) = 0$ ise $(x - a)$ tam bölendir ve grafik $x = a$ noktasında $x$-ekseniyle buluşur.

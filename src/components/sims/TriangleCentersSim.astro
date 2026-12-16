@@ -1,0 +1,218 @@
+---
+// Üçgenin Merkezleri (G Ağırlık, O Çevrel, H Diklik) ve Euler Doğrusu Simülasyonu
+---
+
+<am-tricent class="widget">
+  <div class="widget-header">📐 Simülasyon: Üçgenin Merkezleri (G, O, H) ve Euler Doğrusu</div>
+  <div class="widget-body">
+    <canvas aria-label="Üçgende ağırlık merkezi G, çevrel çember merkezi O ve diklik merkezi H noktalarının Euler doğrusu üzerinde doğrusal kalması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Tepe köşesi A'nın yatay konumu xₐ <output data-for="xa" data-unit=""></output></label>
+        <input type="range" name="xa" min="-3.4" max="3.4" step="0.2" value="1.6" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Yardımcı çizgiler">
+        <button type="button" class="btn-secondary active" data-layer="circle">Çevrel Çember</button>
+        <button type="button" class="btn-secondary active" data-layer="guides">Kenarortay / Yükseklik</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Ağırlık G = <b data-r="g">(0,53; 1,73)</b></span>
+      <span class="readout">Çevrel O = <b data-r="o">(0,00; 1,31)</b></span>
+      <span class="readout">Diklik H = <b data-r="h">(1,60; 2,58)</b></span>
+      <span class="readout">Euler oranı |HG| / |GO| = <b data-r="rat">2,00</b></span>
+    </div>
+    <p class="sim-note">
+      Tepe köşesi <b>A</b>'yı sola veya sağa kaydır: <b>H</b> (diklik), <b>G</b> (ağırlık) ve <b>O</b> (çevrel çember merkezi) daima aynı doğru (<b>Euler Doğrusu</b>) üzerinde kalır ve <b>|HG| = 2·|GO|</b> oranı hiç bozulmaz!
+    </p>
+  </div>
+</am-tricent>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmTriCent extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let showCircle = true;
+      let showGuides = true;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const layer = btn.dataset.layer;
+          if (layer === 'circle') showCircle = !showCircle;
+          if (layer === 'guides') showGuides = !showGuides;
+          btn.classList.toggle('active');
+          draw();
+        });
+      });
+
+      const xaIn = bindRange(this, 'xa', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sabit taban B=(-4, 0), C=(4, 0); hareketli tepe A=(xA, yA)
+        const xA = xaIn();
+        const yA = 5.2;
+        const Bx = -4, By = 0;
+        const Cx = 4, Cy = 0;
+
+        // Merkezler
+        const Gx = xA / 3;
+        const Gy = yA / 3;
+        const Hx = xA;
+        const Hy = (16 - xA * xA) / yA;
+        const Ox = 0;
+        const Oy = (xA * xA + yA * yA - 16) / (2 * yA);
+        const R = Math.hypot(Bx - Ox, By - Oy);
+
+        // Dünya koordinatları -> Ekran koordinatları
+        const worldMinX = -6.2, worldMaxX = 6.2;
+        const worldMinY = -2.0, worldMaxY = 6.4;
+        const scale = Math.min((W - 24) / (worldMaxX - worldMinX), (H - 24) / (worldMaxY - worldMinY));
+        const ox = W / 2;
+        const oy = H - 18 + worldMinY * scale;
+
+        const sx = (x: number) => ox + x * scale;
+        const sy = (y: number) => oy - y * scale;
+
+        // Çevrel çember
+        if (showCircle) {
+          ctx.save();
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(sx(Ox), sy(Oy), R * scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Yardımcı çizgiler (kenarortaylar ve yükseklik)
+        if (showGuides) {
+          ctx.save();
+          ctx.globalAlpha = 0.45;
+          // A'dan tabana kenarortay (G'den geçer)
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(sx(xA), sy(yA));
+          ctx.lineTo(sx(0), sy(0));
+          ctx.moveTo(sx(Bx), sy(By));
+          ctx.lineTo(sx((xA + Cx) / 2), sy(yA / 2));
+          ctx.stroke();
+
+          // A'dan tabana yükseklik (H'den geçer)
+          ctx.strokeStyle = c.danger;
+          ctx.beginPath();
+          ctx.moveTo(sx(xA), sy(yA));
+          ctx.lineTo(sx(xA), sy(0));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Üçgen ABC
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(sx(xA), sy(yA));
+        ctx.lineTo(sx(Bx), sy(By));
+        ctx.lineTo(sx(Cx), sy(Cy));
+        ctx.closePath();
+        ctx.fillStyle = c.primary;
+        ctx.globalAlpha = 0.08;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // Euler Doğrusu (O -> G -> H boyunca uzatılmış)
+        const dx = Hx - Ox;
+        const dy = Hy - Oy;
+        const distHO = Math.hypot(dx, dy);
+        if (distHO > 0.05) {
+          const ux = dx / distHO;
+          const uy = dy / distHO;
+          ctx.save();
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(sx(Ox - ux * 1.4), sy(Oy - uy * 1.4));
+          ctx.lineTo(sx(Hx + ux * 1.4), sy(Hy + uy * 1.4));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Merkez noktaları
+        const drawCenter = (x: number, y: number, label: string, col: string, dxLbl: number, dyLbl: number) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(sx(x), sy(y), 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = col;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, sx(x) + dxLbl, sy(y) + dyLbl);
+        };
+
+        drawCenter(Ox, Oy, 'O (Çevrel)', c.success, -68, 12);
+        drawCenter(Gx, Gy, 'G (Ağırlık)', c.primary, 9, 10);
+        drawCenter(Hx, Hy, 'H (Diklik)', c.danger, 9, -10);
+
+        // Köşe etiketleri
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`A (${fmt(xA, 1)}; 5,2)`, sx(xA), sy(yA) - 8);
+        ctx.textBaseline = 'top';
+        ctx.fillText('B (−4; 0)', sx(Bx) - 6, sy(By) + 6);
+        ctx.fillText('C (4; 0)', sx(Cx) + 6, sy(Cy) + 6);
+
+        // Lejant / Euler etiketi
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('— Euler Doğrusu (H–G–O doğrusal)', 14, 10);
+
+        // Readout güncelleme
+        const dHG = Math.hypot(Hx - Gx, Hy - Gy);
+        const dGO = Math.hypot(Gx - Ox, Gy - Oy);
+        out('g').textContent = `(${fmt(Gx, 2)}; ${fmt(Gy, 2)})`;
+        out('o').textContent = `(${fmt(Ox, 2)}; ${fmt(Oy, 2)})`;
+        out('h').textContent = `(${fmt(Hx, 2)}; ${fmt(Hy, 2)})`;
+        out('rat').textContent = dGO > 1e-4 ? fmt(dHG / dGO, 2) : 'Çakışık (Eşkenar)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-tricent')) customElements.define('am-tricent', AmTriCent);
+</script>
+
+<style>
+  am-tricent { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

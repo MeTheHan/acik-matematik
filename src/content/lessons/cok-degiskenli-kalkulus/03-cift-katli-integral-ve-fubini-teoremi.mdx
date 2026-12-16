@@ -1,0 +1,145 @@
+---
+title: "Çift Katlı İntegral, Riemann Sütunları ve Fubini Teoremi"
+description: "Çift katlı integralin 3B hacim yorumu, Riemann sütun toplamları, dikdörtgen ve genel bölgelerde Fubini Teoremi ile sıra değiştirme."
+unit: cok-degiskenli-kalkulus
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - "Çift katlı integrali z = f(x, y) yüzeyi altındaki 3B hacim ve Riemann sütunlarının limiti olarak yorumlamak"
+  - "Dikdörtgen bölgelerde Fubini Teoremini kullanarak ardışık integral hesaplamak"
+  - "Genel (Tip I ve Tip II) bölgelerde sınırları kurmak ve gerektiğinde integral sırasını değiştirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DoubleIntegralSim from '../../../components/sims/DoubleIntegralSim.astro';
+
+## Bir çadırın altındaki hacmi küp küp nasıl ölçersin?
+
+Tek değişkenli integralde bir eğrinin altındaki alanı ince dikdörtgen şeritlere bölüp toplamıştın. Şimdi bir boyut yukarı çıkıyoruz: $xy$-düzlemindeki bir $R$ bölgesi üzerine gerilmiş $z = f(x, y) \ge 0$ yüzeyinin — tıpkı bir çadır çatısı gibi — altında kalan **hacmi** nasıl hesaplarsın?
+
+Tabandaki $R$ bölgesini $\Delta A = \Delta x \cdot \Delta y$ alanlı küçük kareciklere böl ve her kareciğin üzerine tavana değen ince birer **Riemann sütunu** dik! Her sütunun hacmi $f(x_{ij}^*, y_{ij}^*)\,\Delta A$ olur. Sütun sayısını sonsuza götürdüğünde bu basamaklı maket pürüzsüz hacme yakınsar ve **çift katlı integral** doğar:
+
+$$
+V = \iint_R f(x, y)\,dA = \lim_{m, n \to \infty} \sum_{i=1}^{m} \sum_{j=1}^{n} f(x_{ij}^*,\; y_{ij}^*)\,\Delta A
+$$
+
+### Fubini Teoremi: Tek Değişkenli İntegrale Dönüş
+
+**Fubini Teoremi**, $f(x, y)$ fonksiyonu $R = [a, b] \times [c, d]$ dikdörtgeninde sürekli ise çift katlı integrali iki tek değişkenli **ardışık integral** olarak istediğin sırada hesaplayabileceğini söyler:
+
+$$
+\iint_R f(x, y)\,dA = \int_a^b \left(\int_c^d f(x, y)\,dy\right)dx = \int_c^d \left(\int_a^b f(x, y)\,dx\right)dy
+$$
+
+İçteki integrali $y$'ye göre alırken $x$'i sabit tutarsın; sonra elde ettiğin $x$ fonksiyonunu $a$'dan $b$'ye integre edersin. Geometrik olarak hacmi önce ince dilimlere kesip her dilimin alanını bulur, sonra tüm dilimleri toplarsın.
+
+### Genel Bölgeler: Tip I ve Tip II
+
+Taban bölgesi üçgen veya parabol parçası olduğunda iç integral sınırları fonksiyonlara dönüşür:
+
+| Bölge Türü | Sınır Tanımı | İntegral Yazılışı | Okunuşu |
+| :--- | :--- | :--- | :--- |
+| **Dikdörtgen** | $a \le x \le b,\; c \le y \le d$ | $\int_a^b \int_c^d f(x, y)\,dy\,dx$ | Her iki sıra aynıdır |
+| **Tip I (Dikey)** | $a \le x \le b,\; g_1(x) \le y \le g_2(x)$ | $\int_a^b \int_{g_1(x)}^{g_2(x)} f(x, y)\,dy\,dx$ | Alttan üste ($dy$), soldan sağa ($dx$) |
+| **Tip II (Yatay)** | $c \le y \le d,\; h_1(y) \le x \le h_2(y)$ | $\int_c^d \int_{h_1(y)}^{h_2(y)} f(x, y)\,dx\,dy$ | Soldan sağa ($dx$), alttan üste ($dy$) |
+
+<Callout type="formul" title="Çarpım Kısayolu ve Alan Formülü">
+$$
+\iint_{[a,b]\times[c,d]} g(x)\,h(y)\,dA = \left(\int_a^b g(x)\,dx\right)\left(\int_c^d h(y)\,dy\right)
+$$
+$$
+\text{Alan}(R) = \iint_R 1\,dA \qquad\qquad f_{\text{ort}} = \frac{1}{\text{Alan}(R)}\iint_R f(x, y)\,dA
+$$
+</Callout>
+
+<Callout type="dikkat" title="Dış integralin sınırları ASLA değişken içeremez!">
+Çift katlı integralin sonucu tek bir **gerçel sayı** olmalıdır; bu yüzden dış integral sınırları daima **sabit sayılardır**. İntegral sırasını ($dy\,dx \leftrightarrow dx\,dy$) değiştirirken sınırları ezbere yer değiştirme — mutlaka bölgenin 2B taslağını çiz!
+</Callout>
+
+## Simülasyonla keşfet: 3B Riemann Sütunlarıyla Hacim Yakınsaması
+
+Aşağıdaki simülasyonda $f(x, y) = x^2 + y^2$ yüzeyinin $[0, 2] \times [0, 2]$ karesi üzerindeki kesin hacmine ($32/3 \approx 10{,}67$) yakınsamayı 3 adımda incele:
+
+1. **Alt ve Üst toplamları kıyasla:** $n = 4$ ($16$ sütun) iken **Alt Toplam** ($7{,}50$) ile **Üst Toplam** ($14{,}50$) arasındaki farkı gör.
+2. **Orta noktanın gücünü keşfet:** **Orta Nokta** butonuna tıkla; yalnızca $n = 4$ iken bile sonucun $10{,}50$ olduğunu ve hatanın %$1{,}56$'ya düştüğünü gözlemle!
+3. **Izgarayı incelt:** $n$ sürgüsünü $2$'den $10$'a ($100$ sütun) kaydır; sütunların kırmızı kesikli gerçek yüzeye yapıştığını ve bağıl hatanın %$0{,}25$'in altına indiğini doğrula.
+
+<DoubleIntegralSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Alt köşe fazla düşük, üst köşe fazla yüksek tahmin üretirken **orta nokta kuralı** iki taraftaki hataları büyük ölçüde birbirine götürür ve $O(1/n^2)$ hızıyla çok daha çabuk yakınsar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kutupsal koordinatlar ve Jacobian çarpanı">
+Bölge bir disk veya halka içerdiğinde ya da integrandda $x^2 + y^2$ geçtiğinde $x = r\cos\theta$, $y = r\sin\theta$ dönüşümüyle **kutupsal koordinatlara** geçilir. Alan elemanı Jacobian determinantı $r$ çarpanını kazanır: $dA = r\,dr\,d\theta$. Birim disk üzerinde $\iint (x^2+y^2)\,dA = \int_0^{2\pi}\int_0^1 r^3\,dr\,d\theta = \frac{\pi}{2}$ tek satırda çözülür.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Dikdörtgen bölgede Fubini Teoremi">
+$f(x, y) = x^2 + y^2$ yüzeyinin $R = [0, 2] \times [0, 2]$ üzerindeki kesin hacmini hesapla.
+
+<Fragment slot="cozum">
+**1. Adım — İç integrali $y$'ye göre al ($x$ sabit):**
+$$
+\int_0^2 (x^2 + y^2)\,dy = \left[ x^2 y + \frac{y^3}{3} \right]_0^2 = 2x^2 + \frac{8}{3}
+$$
+
+**2. Adım — Dış integrali $x$'e göre al:**
+$$
+V = \int_0^2 \left(2x^2 + \frac{8}{3}\right)dx = \left[ \frac{2x^3}{3} + \frac{8}{3}x \right]_0^2 = \frac{16}{3} + \frac{16}{3} = \frac{32}{3}
+$$
+
+**Kontrol:** $\frac{32}{3} \approx 10{,}667$ değeri simülasyondaki kesin hacimle birebir eşleşir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İntegrasyon sırasını değiştirme">
+$\int_0^1 \int_x^1 e^{y^2}\,dy\,dx$ integralini hesapla.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $e^{y^2}$'nin temel fonksiyonlarla belirsiz integrali **yoktur**! Çözüm, Fubini Teoremi ile **sırayı $dx\,dy$ yapmaktır**.
+
+**1. Adım — Bölgeyi Tip II'ye çevir:**
+$0 \le x \le 1$ ve $x \le y \le 1$ bölgesi, köşeleri $(0,0)$, $(0,1)$, $(1,1)$ olan üçgendir. Yatay dilimlerde $0 \le y \le 1$ ve $0 \le x \le y$ olur.
+
+**2. Adım — Yeni sırada hesapla:**
+$$
+\int_0^1 \int_0^y e^{y^2}\,dx\,dy = \int_0^1 y\,e^{y^2}\,dy = \frac{1}{2}\left[ e^{y^2} \right]_0^1 = \frac{e - 1}{2}
+$$
+**Kontrol:** $\frac{e-1}{2} \approx 0{,}859$, üçgen alanı ($0{,}5$) ile $0{,}5\,e \approx 1{,}36$ arasındadır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\int_0^2 \int_0^3 4xy\,dy\,dx$ çift katlı integralinin değeri kaçtır?"
+  options={["18", "24", "36", "72"]}
+  answer={2}
+  explanation="Çarpım kısayolu ile $4 \left(\int_0^2 x\,dx\right)\left(\int_0^3 y\,dy\right) = 4 \cdot 2 \cdot \frac{9}{2} = 36$ bulunur."
+/>
+
+<NumericQuestion
+  question="$f(x, y) = 6x^2 y$ fonksiyonunun $R = [0, 1] \times [0, 2]$ dikdörtgeni üzerindeki $\iint_R 6x^2 y\,dA$ integrali kaçtır?"
+  answer={4}
+  tolerance={0.02}
+  unit=""
+  hint="Çarpım kısayolunu kullan: $6 \left(\int_0^1 x^2\,dx\right)\left(\int_0^2 y\,dy\right)$."
+  explanation="$\int_0^1 x^2\,dx = \frac{1}{3}$ ve $\int_0^2 y\,dy = 2$ olduğundan sonuç $6 \cdot \frac{1}{3} \cdot 2 = 4$."
+/>
+
+<NumericQuestion
+  question="Üçgensel bölgede verilen $\int_0^2 \int_0^x 3y\,dy\,dx$ integralinin değeri kaçtır?"
+  answer={4}
+  tolerance={0.02}
+  unit=""
+  hint="Önce iç integrali $y$'ye göre $0$'dan $x$'e al ($\frac{3}{2}x^2$), sonra $x$'e göre $0$'dan $2$'ye integre et."
+  explanation="İç integral $\frac{3}{2}x^2$, dış integral $\left[\frac{x^3}{2}\right]_0^2 = 4$ verir."
+/>
+
+## Özet
+
+- **Çift katlı integral** $\iint_R f(x, y)\,dA$, $R$ bölgesi üzerindeki 3B hacmi Riemann sütun toplamlarının limiti olarak tanımlar.
+- **Fubini Teoremi**, sürekli fonksiyonlarda çift katlı integrali iki tek değişkenli ardışık integrale indirger.
+- **Genel bölgelerde** dış sınırlar daima sabittir; zorlu integrandlarda 2B bölgeyi çizip integrasyon sırasını değiştirmek integrali anında çözülür kılar.

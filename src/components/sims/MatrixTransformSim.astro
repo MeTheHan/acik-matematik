@@ -1,0 +1,229 @@
+---
+// 2×2 Doğrusal Dönüşüm ve Determinant Alan Çarpanı Simülasyonu
+---
+
+<am-mat2d class="widget">
+  <div class="widget-header">📐 Simülasyon: 2×2 Matris Dönüşümü ve |det(A)| Alan Çarpanı</div>
+  <div class="widget-body">
+    <canvas aria-label="2x2 doğrusal dönüşümün birim kareyi ve koordinat ızgarasını bükmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Hazır dönüşümler">
+        <button type="button" class="btn-secondary" data-preset="rot">Döndürme (45°)</button>
+        <button type="button" class="btn-secondary active" data-preset="shear">Kesme (Shear)</button>
+        <button type="button" class="btn-secondary" data-preset="refl">Yansıtma</button>
+        <button type="button" class="btn-secondary" data-preset="sing">Tekil (det = 0)</button>
+      </div>
+      <div class="mat-grid">
+        <div class="control">
+          <label>a (î₁ x) <output data-for="a" data-unit=""></output></label>
+          <input type="range" name="a" min="-2.5" max="2.5" step="0.1" value="1" />
+        </div>
+        <div class="control">
+          <label>b (ĵ₁ x) <output data-for="b" data-unit=""></output></label>
+          <input type="range" name="b" min="-2.5" max="2.5" step="0.1" value="1" />
+        </div>
+        <div class="control">
+          <label>c (î₁ y) <output data-for="c" data-unit=""></output></label>
+          <input type="range" name="c" min="-2.5" max="2.5" step="0.1" value="0" />
+        </div>
+        <div class="control">
+          <label>d (ĵ₁ y) <output data-for="d" data-unit=""></output></label>
+          <input type="range" name="d" min="-2.5" max="2.5" step="0.1" value="1" />
+        </div>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">det(A) = <b data-r="det">1,00</b></span>
+      <span class="readout">Alan Çarpanı |det A| = <b data-r="area">1,00</b></span>
+      <span class="readout">Yönelim: <b data-r="orient">Korunur (+)</b></span>
+    </div>
+    <p class="sim-note">
+      Matrisin sütunları <b>(a, c)</b> ve <b>(b, d)</b>, birim vektörler <b>î</b> ve <b>ĵ</b>'nin yeni konumlarıdır. Taralı paralelkenarın alanı daima <b>|det(A)|</b> değerine eşittir!
+    </p>
+  </div>
+</am-mat2d>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  const PRESETS: Record<string, [number, number, number, number]> = {
+    rot: [0.7, -0.7, 0.7, 0.7],
+    shear: [1.0, 1.0, 0.0, 1.0],
+    refl: [1.0, 0.0, 0.0, -1.0],
+    sing: [1.2, 2.4, 0.6, 1.2],
+  };
+
+  class AmMat2d extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-preset]'));
+
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      const bIn = bindRange(this, 'b', () => draw(), 1);
+      const cIn = bindRange(this, 'c', () => draw(), 1);
+      const dIn = bindRange(this, 'd', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const setSlider = (name: string, val: number) => {
+        const inp = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+        const o = this.querySelector<HTMLOutputElement>(`output[data-for="${name}"]`);
+        inp.value = String(val);
+        if (o) o.textContent = val.toFixed(1);
+      };
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const vals = PRESETS[btn.dataset.preset!];
+          if (!vals) return;
+          setSlider('a', vals[0]);
+          setSlider('b', vals[1]);
+          setSlider('c', vals[2]);
+          setSlider('d', vals[3]);
+          btns.forEach((x) => x.classList.toggle('active', x === btn));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn(), b = bIn(), cc = cIn(), d = dIn();
+        const det = a * d - b * cc;
+        const isSing = Math.abs(det) < 0.03;
+
+        const pad = 20;
+        const cx = W / 2;
+        const cy = H / 2;
+        const scale = Math.min(W, H) / 8.5;
+
+        const sx = (x: number) => cx + x * scale;
+        const sy = (y: number) => cy - y * scale;
+        const tx = (x: number, y: number) => a * x + b * y;
+        const ty = (x: number, y: number) => cc * x + d * y;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soluk orijinal ızgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let k = -5; k <= 5; k++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(k), 0);
+          ctx.lineTo(sx(k), H);
+          ctx.moveTo(0, sy(k));
+          ctx.lineTo(W, sy(k));
+          ctx.stroke();
+        }
+
+        // Dönüştürülmüş ızgara
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.24)';
+        ctx.lineWidth = 1.2;
+        for (let k = -4; k <= 4; k++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(tx(k, -5)), sy(ty(k, -5)));
+          ctx.lineTo(sx(tx(k, 5)), sy(ty(k, 5)));
+          ctx.moveTo(sx(tx(-5, k)), sy(ty(-5, k)));
+          ctx.lineTo(sx(tx(5, k)), sy(ty(5, k)));
+          ctx.stroke();
+        }
+
+        // Orijinal eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(W, cy);
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, H);
+        ctx.stroke();
+
+        // Orijinal birim kare (kesikli)
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(sx(0), sy(1), scale, scale);
+        ctx.setLineDash([]);
+
+        // Dönüştürülmüş birim kare (paralelkenar)
+        ctx.fillStyle = isSing
+          ? 'rgba(245, 158, 11, 0.35)'
+          : det > 0
+            ? 'rgba(16, 185, 129, 0.26)'
+            : 'rgba(239, 68, 68, 0.26)';
+        ctx.strokeStyle = isSing ? c.accent : det > 0 ? c.success : c.danger;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx(0), sy(0));
+        ctx.lineTo(sx(a), sy(cc));
+        ctx.lineTo(sx(a + b), sy(cc + d));
+        ctx.lineTo(sx(b), sy(d));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Taban vektörleri T(î) ve T(ĵ)
+        arrow(ctx, sx(0), sy(0), sx(a), sy(cc), c.primary, 'T(î)', 2.8);
+        arrow(ctx, sx(0), sy(0), sx(b), sy(d), c.accent, 'T(ĵ)', 2.8);
+
+        // Sol üst köşede matris gösterimi
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pad - 6, 10, 146, 54, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`A = [ ${fmt(a, 1).padStart(4)}  ${fmt(b, 1).padStart(4)} ]`, pad + 2, 27);
+        ctx.fillText(`    [ ${fmt(cc, 1).padStart(4)}  ${fmt(d, 1).padStart(4)} ]`, pad + 2, 47);
+
+        // Readouts
+        out('det').textContent = fmt(det, 2);
+        out('area').textContent = fmt(Math.abs(det), 2);
+        const oEl = out('orient');
+        if (isSing) {
+          oEl.textContent = 'Boyut Çöker (Tekil!)';
+          oEl.style.color = 'var(--accent)';
+        } else if (det > 0) {
+          oEl.textContent = 'Korunur (+)';
+          oEl.style.color = 'var(--success)';
+        } else {
+          oEl.textContent = 'Ters Çevrilir (−)';
+          oEl.style.color = 'var(--danger)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-mat2d')) customElements.define('am-mat2d', AmMat2d);
+</script>
+
+<style>
+  am-mat2d { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .mat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    width: 100%;
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

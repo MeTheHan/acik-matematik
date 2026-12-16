@@ -1,0 +1,207 @@
+---
+// İspat Yöntemleri Gezgini: Tümevarım Dominoları, Karşıt Ters ve Çelişkiyle İspat
+---
+
+<am-proof class="widget">
+  <div class="widget-header">🧱 Simülasyon: İspat Yöntemleri ve Tümevarım Dominoları</div>
+  <div class="widget-body">
+    <canvas aria-label="Tümevarım domino devrilmesi, karşıt ters ve çelişkiyle ispat adımları"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-mode="ind">🁣 Tümevarım (1+2+...+n)</button>
+        <button type="button" class="btn-secondary" data-mode="contra">🔁 Karşıt Ters (p ⇒ q ≡ q' ⇒ p')</button>
+        <button type="button" class="btn-secondary" data-mode="red">💥 Çelişkiyle İspat (√2)</button>
+      </div>
+      <div class="control">
+        <label>Adım / Domino Sayısı (n) <output data-for="step" data-unit=""></output></label>
+        <input type="range" name="step" min="1" max="8" step="1" value="5" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Yöntem: <b data-r="method">Matematiksel Tümevarım</b></span>
+      <span class="readout">Doğrulama: <b data-r="check">1+...+5 = 15 = 5·6/2</b></span>
+    </div>
+    <p class="sim-note" data-r="note">
+      İlk domino devrilir (<b>n = 1 taban adımı</b>) ve her domino bir sonrakini deviriyorsa (<b>k ⇒ k+1</b>), tüm dominolar sonsuza dek devrilir!
+    </p>
+  </div>
+</am-proof>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type Mode = 'ind' | 'contra' | 'red';
+
+  const CONTRA_STEPS = [
+    { tag: 'Hedef (p ⇒ q)', text: 'n² çift ise n çifttir' },
+    { tag: 'Karşıt Ters (q\' ⇒ p\')', text: 'n tek ise n² tektir' },
+    { tag: 'Tanım', text: 'n = 2k + 1 (k ∈ ℤ)' },
+    { tag: 'Kare Al', text: 'n² = (2k+1)² = 4k² + 4k + 1' },
+    { tag: 'Düzenle', text: 'n² = 2(2k² + 2k) + 1' },
+    { tag: 'Sonuç ✓', text: 'n² tektir ⇒ p ⇒ q kanıtlandı!' },
+  ];
+
+  const RED_STEPS = [
+    { tag: 'Varsayım (Aksi)', text: '√2 = a/b olsun (EBOB(a,b)=1)' },
+    { tag: 'Kare Al', text: '2 = a²/b² ⇒ a² = 2b²' },
+    { tag: 'Çıkarım 1', text: 'a² çift ⇒ a çift (a = 2k)' },
+    { tag: 'Yerine Yaz', text: '(2k)² = 2b² ⇒ 4k² = 2b² ⇒ b² = 2k²' },
+    { tag: 'Çıkarım 2', text: 'b² çift ⇒ b de çift!' },
+    { tag: 'ÇELİŞKİ 💥', text: 'Hem a hem b çift! EBOB(a,b) ≥ 2 ≠ 1 ⇒ √2 irrasyonel!' },
+  ];
+
+  class AmProof extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let mode: Mode = 'ind';
+      const stepIn = bindRange(this, 'step', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.44);
+
+      const modeBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as Mode;
+          modeBtns.forEach((x) => x.classList.toggle('active', x.dataset.mode === mode));
+          draw();
+        });
+      });
+
+      const drawChain = (steps: { tag: string; text: string }[], activeCount: number, isRed: boolean) => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const shown = Math.min(steps.length, activeCount);
+        const cols = 2;
+        const rows = 3;
+        const pad = 16;
+        const gapX = 18;
+        const gapY = 12;
+        const bw = (W - 2 * pad - gapX) / cols;
+        const bh = (H - 2 * pad - (rows - 1) * gapY) / rows;
+
+        steps.forEach((st, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const x = pad + col * (bw + gapX);
+          const y = pad + row * (bh + gapY);
+          const unlocked = i < shown;
+          const isFinal = i === steps.length - 1 && unlocked;
+
+          ctx.save();
+          ctx.fillStyle = isFinal
+            ? (isRed ? 'rgba(239, 68, 68, 0.16)' : 'rgba(34, 197, 94, 0.16)')
+            : unlocked ? c.surface : c.bg;
+          ctx.strokeStyle = isFinal ? (isRed ? c.danger : c.success) : unlocked ? c.primary : c.border;
+          ctx.lineWidth = unlocked ? 2 : 1;
+          ctx.globalAlpha = unlocked ? 1 : 0.45;
+          ctx.beginPath();
+          ctx.roundRect(x, y, bw, bh, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isFinal ? (isRed ? c.danger : c.success) : c.primary;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`${i + 1}. ${st.tag}`, x + 10, y + 8);
+
+          ctx.fillStyle = c.text;
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText(st.text, x + 10, y + 28, bw - 20);
+          ctx.restore();
+        });
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const n = Math.round(stepIn());
+
+        if (mode === 'ind') {
+          const total = 8;
+          const baseY = H * 0.78;
+          const pad = 34;
+          const spacing = (W - 2 * pad) / total;
+          const dw = Math.min(28, spacing * 0.48);
+          const dh = Math.min(82, H * 0.44);
+
+          // Zemin çizgisi
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(18, baseY);
+          ctx.lineTo(W - 18, baseY);
+          ctx.stroke();
+
+          for (let i = 1; i <= total; i++) {
+            const cx = pad + (i - 0.5) * spacing;
+            const fallen = i <= n;
+            const angle = fallen ? (i === n ? 0.48 : 0.72) : 0;
+
+            ctx.save();
+            ctx.translate(cx, baseY);
+            ctx.rotate(angle);
+            ctx.fillStyle = fallen ? c.primary : c.surface;
+            ctx.strokeStyle = fallen ? c.primary : c.muted;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-dw / 2, -dh, dw, dh, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Domino üst noktası / numarası
+            ctx.fillStyle = fallen ? '#fff' : c.text;
+            ctx.font = 'bold 12px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(i), 0, -dh * 0.65);
+
+            ctx.fillStyle = fallen ? 'rgba(255,255,255,0.85)' : c.muted;
+            ctx.font = '10px system-ui, sans-serif';
+            ctx.fillText(String((i * (i + 1)) / 2), 0, -dh * 0.28);
+            ctx.restore();
+          }
+
+          // Üst bilgi çubuğu
+          const sum = (n * (n + 1)) / 2;
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Taban P(1) ✓  ⇒  Devrilen Domino: n = ${n}  ⇒  Toplam = ${n}·(${n}+1)/2 = ${sum}`, W / 2, 26);
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.fillText('Üstteki sayı k, alttaki sayı 1 + 2 + ... + k toplamını gösterir.', W / 2, H - 14);
+
+          out('method').textContent = 'Matematiksel Tümevarım';
+          out('check').textContent = `1+...+${n} = ${fmt(sum, 0)} = ${n}·${n + 1}/2 ✓`;
+          out('note').innerHTML = 'İlk domino devrilir (<b>n = 1 taban adımı</b>) ve her domino bir sonrakini deviriyorsa (<b>P(k) ⇒ P(k+1)</b>), formül tüm doğal sayılar için doğrudur!';
+        } else if (mode === 'contra') {
+          drawChain(CONTRA_STEPS, n, false);
+          out('method').textContent = 'Karşıt Ters (q\' ⇒ p\')';
+          out('check').textContent = `Adım ${Math.min(n, 6)} / 6 (${n >= 6 ? 'İspat Tamamlandı ✓' : 'Devam et...'})`;
+          out('note').innerHTML = 'Doğrudan <b>p ⇒ q</b> zor görünüyorsa, mantıksal olarak denk olan <b>q\' ⇒ p\'</b> önermesini kanıtlamak çok daha kolay olabilir!';
+        } else {
+          drawChain(RED_STEPS, n, true);
+          out('method').textContent = 'Çelişkiyle İspat (Reductio ad Absurdum)';
+          out('check').textContent = `Adım ${Math.min(n, 6)} / 6 (${n >= 6 ? 'Çelişki Yakalandı 💥' : 'Devam et...'})`;
+          out('note').innerHTML = 'İddianın <b>değilini doğru varsay</b>, mantıklı adımlarla bir <b>çelişkiye</b> ulaş; o hâlde varsayımın yanlış, asıl iddia doğrudur!';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.44); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-proof')) customElements.define('am-proof', AmProof);
+</script>
+
+<style>
+  am-proof { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

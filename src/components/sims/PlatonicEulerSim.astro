@@ -1,0 +1,276 @@
+---
+// 5 Platonik Cisim 3B Tel Kafes ve Euler Formülü (V − E + F = 2) Simülasyonu
+---
+
+<am-platonic class="widget">
+  <div class="widget-header">📐 Simülasyon: 5 Platonik Cisim ve Euler Formülü (V − E + F = 2)</div>
+  <div class="widget-body">
+    <canvas aria-label="Seçili Platonik cismin etkileşimli 3B tel kafes görünümü ve Euler formülü doğrulaması"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Platonik cisim seçimi">
+        <button type="button" class="btn-secondary active" data-solid="0">Dörtyüzlü (4)</button>
+        <button type="button" class="btn-secondary" data-solid="1">Küp (6)</button>
+        <button type="button" class="btn-secondary" data-solid="2">Sekizyüzlü (8)</button>
+        <button type="button" class="btn-secondary" data-solid="3">Onikiyüzlü (12)</button>
+        <button type="button" class="btn-secondary" data-solid="4">Yirmiyüzlü (20)</button>
+      </div>
+      <div class="control">
+        <label>Yatay döndürme açısı θ <output data-for="ry" data-unit="°"></output></label>
+        <input type="range" name="ry" min="0" max="360" step="3" value="35" />
+      </div>
+      <div class="control">
+        <label>Dikey eğim açısı φ <output data-for="rx" data-unit="°"></output></label>
+        <input type="range" name="rx" min="-75" max="75" step="3" value="24" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Köşe (V): <b data-r="v">4</b></span>
+      <span class="readout">Ayrıt (E): <b data-r="e">6</b></span>
+      <span class="readout">Yüz (F): <b data-r="f">4</b></span>
+      <span class="readout">Euler (V − E + F): <b data-r="euler">4 − 6 + 4 = 2 ✅</b></span>
+    </div>
+    <p class="sim-note">
+      Beş Platonik cisim arasında geçiş yap ve 3B tel kafesi döndür: köşe (<b>V</b>), ayrıt (<b>E</b>) ve yüz (<b>F</b>) sayıları değişse de dışbükey her çokyüzlüde <b>V − E + F</b> toplamı daima <b>2</b> çıkar!
+    </p>
+  </div>
+</am-platonic>
+
+<script>
+  import { fitCanvas, bindRange, themeColors } from '../../scripts/canvas';
+
+  type Vec3 = [number, number, number];
+  interface Solid {
+    name: string;
+    faceShape: string;
+    V: number;
+    E: number;
+    F: number;
+    verts: Vec3[];
+    edges: [number, number][];
+  }
+
+  const normalize = (verts: Vec3[]): Vec3[] =>
+    verts.map(([x, y, z]) => {
+      const m = Math.hypot(x, y, z) || 1;
+      return [x / m, y / m, z / m];
+    });
+
+  const buildEdges = (verts: Vec3[]): [number, number][] => {
+    let minD = Infinity;
+    for (let i = 0; i < verts.length; i++) {
+      for (let j = i + 1; j < verts.length; j++) {
+        const d = Math.hypot(
+          verts[i][0] - verts[j][0],
+          verts[i][1] - verts[j][1],
+          verts[i][2] - verts[j][2],
+        );
+        if (d < minD) minD = d;
+      }
+    }
+    const edges: [number, number][] = [];
+    for (let i = 0; i < verts.length; i++) {
+      for (let j = i + 1; j < verts.length; j++) {
+        const d = Math.hypot(
+          verts[i][0] - verts[j][0],
+          verts[i][1] - verts[j][1],
+          verts[i][2] - verts[j][2],
+        );
+        if (Math.abs(d - minD) < 0.08 * minD) edges.push([i, j]);
+      }
+    }
+    return edges;
+  };
+
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const INV_PHI = 1 / PHI;
+
+  const makeSolid = (name: string, faceShape: string, F: number, raw: Vec3[]): Solid => {
+    const verts = normalize(raw);
+    const edges = buildEdges(verts);
+    return { name, faceShape, V: verts.length, E: edges.length, F, verts, edges };
+  };
+
+  const cubeRaw: Vec3[] = [];
+  for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) cubeRaw.push([x, y, z]);
+
+  const dodecaRaw: Vec3[] = [...cubeRaw];
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      dodecaRaw.push([0, a * INV_PHI, b * PHI]);
+      dodecaRaw.push([a * INV_PHI, b * PHI, 0]);
+      dodecaRaw.push([a * PHI, 0, b * INV_PHI]);
+    }
+  }
+
+  const icosaRaw: Vec3[] = [];
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      icosaRaw.push([0, a, b * PHI]);
+      icosaRaw.push([a, b * PHI, 0]);
+      icosaRaw.push([a * PHI, 0, b]);
+    }
+  }
+
+  const SOLIDS: Solid[] = [
+    makeSolid('Düzgün Dörtyüzlü (Tetrahedron)', 'Eşkenar üçgen', 4, [
+      [1, 1, 1],
+      [1, -1, -1],
+      [-1, 1, -1],
+      [-1, -1, 1],
+    ]),
+    makeSolid('Küp (Altıyüzlü)', 'Kare', 6, cubeRaw),
+    makeSolid('Düzgün Sekizyüzlü (Oktahedron)', 'Eşkenar üçgen', 8, [
+      [1, 0, 0],
+      [-1, 0, 0],
+      [0, 1, 0],
+      [0, -1, 0],
+      [0, 0, 1],
+      [0, 0, -1],
+    ]),
+    makeSolid('Düzgün Onikiyüzlü (Dodekahedron)', 'Düzgün beşgen', 12, dodecaRaw),
+    makeSolid('Düzgün Yirmiyüzlü (İkosahedron)', 'Eşkenar üçgen', 20, icosaRaw),
+  ];
+
+  class AmPlatonic extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-solid]'));
+      let idx = 0;
+
+      const ryIn = bindRange(this, 'ry', () => draw(), 0);
+      const rxIn = bindRange(this, 'rx', () => draw(), 0);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          idx = Number(b.dataset.solid);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const solid = SOLIDS[idx];
+        const ay = (ryIn() * Math.PI) / 180;
+        const ax = (rxIn() * Math.PI) / 180;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const cx = W * 0.5;
+        const cy = H * 0.54;
+        const radius = Math.min(W, H) * 0.34;
+        const fov = 3.6;
+
+        const cosY = Math.cos(ay), sinY = Math.sin(ay);
+        const cosX = Math.cos(ax), sinX = Math.sin(ax);
+
+        const pts = solid.verts.map(([x, y, z]) => {
+          // Y ekseni etrafında döndür
+          const x1 = x * cosY + z * sinY;
+          const z1 = -x * sinY + z * cosY;
+          // X ekseni etrafında döndür
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = y * sinX + z1 * cosX;
+          const persp = fov / (fov - z2);
+          return {
+            px: cx + x1 * radius * persp,
+            py: cy - y2 * radius * persp,
+            z: z2,
+          };
+        });
+
+        // Ayrıtları derinliğe göre sırala (arkadakiler önce ve soluk)
+        const sortedEdges = solid.edges
+          .map(([i, j]) => ({ i, j, zAvg: (pts[i].z + pts[j].z) / 2 }))
+          .sort((a, b) => a.zAvg - b.zAvg);
+
+        sortedEdges.forEach(({ i, j, zAvg }) => {
+          const front = zAvg > 0;
+          ctx.strokeStyle = front ? c.primary : c.muted;
+          ctx.globalAlpha = front ? 0.95 : 0.38;
+          ctx.lineWidth = front ? 2.4 : 1.4;
+          ctx.beginPath();
+          ctx.moveTo(pts[i].px, pts[i].py);
+          ctx.lineTo(pts[j].px, pts[j].py);
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+
+        // Köşeleri derinliğe göre çiz
+        const sortedVerts = pts.map((p, i) => ({ ...p, i })).sort((a, b) => a.z - b.z);
+        sortedVerts.forEach((p) => {
+          const front = p.z > 0;
+          ctx.fillStyle = front ? c.danger : c.accent;
+          ctx.globalAlpha = front ? 1 : 0.45;
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, front ? 5 : 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+
+        // Üst bilgi çubuğu
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${solid.name}  •  Yüzler: ${solid.faceShape}`, 14, 12);
+
+        // Euler rozeti
+        const euler = solid.V - solid.E + solid.F;
+        const badge = `V − E + F = ${solid.V} − ${solid.E} + ${solid.F} = ${euler}`;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        const tw = ctx.measureText(badge).width + 20;
+        const bx = W - tw - 12;
+        const by = 8;
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badge, bx + tw / 2, by + 12);
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+
+        // Readoutlar
+        out('v').textContent = String(solid.V);
+        out('e').textContent = String(solid.E);
+        out('f').textContent = String(solid.F);
+        const eEl = out('euler');
+        eEl.textContent = `${solid.V} − ${solid.E} + ${solid.F} = ${euler} ✅`;
+        eEl.style.color = 'var(--success)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-platonic')) customElements.define('am-platonic', AmPlatonic);
+</script>
+
+<style>
+  am-platonic { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

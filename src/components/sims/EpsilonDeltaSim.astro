@@ -1,0 +1,336 @@
+---
+// Epsilon-Delta Limit ve Kaldırılabilir Delik Simülasyonu
+---
+
+<am-epsdelta class="widget">
+  <div class="widget-header">🎯 Simülasyon: ε–δ Limit Koridoru ve Delik Testi</div>
+  <div class="widget-body">
+    <canvas aria-label="Epsilon bandı ve delta koridoru ile limit görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Fonksiyon seçimi">
+        <button type="button" class="btn-secondary active" data-fn="0">Delikli: (x² − 4)/(x − 2), x₀ = 2</button>
+        <button type="button" class="btn-secondary" data-fn="1">Eğri: f(x) = 0,5x², x₀ = 2</button>
+      </div>
+      <div class="control">
+        <label>Hedef tolerans ε (y-bandı yarıçapı) <output data-for="eps" data-unit=""></output></label>
+        <input type="range" name="eps" min="0.15" max="1.5" step="0.05" value="0.6" />
+      </div>
+      <div class="control">
+        <label>Seçilen pencere δ (x-koridoru yarıçapı) <output data-for="del" data-unit=""></output></label>
+        <input type="range" name="del" min="0.05" max="1.5" step="0.05" value="0.85" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Limit L = <b data-r="lim">4,00</b></span>
+      <span class="readout">Maks |f(x) − L| = <b data-r="err">0,85</b></span>
+      <span class="readout">Durum: <b data-r="st">Taştı!</b></span>
+    </div>
+    <p class="sim-note">
+      Önce <b>ε</b> ile yatay hedef bandını daralt, ardından <b>δ</b> sürgüsünü küçülterek dikey koridor içindeki tüm eğri noktalarını (x₀ hariç) yeşil banda hapset!
+    </p>
+  </div>
+</am-epsdelta>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface LimitPreset {
+    label: string;
+    x0: number;
+    L: number;
+    hasHole: boolean;
+    fn: (x: number) => number;
+    xMin: number;
+    xMax: number;
+    yMin: number;
+    yMax: number;
+  }
+
+  const PRESETS: LimitPreset[] = [
+    {
+      label: 'f(x) = (x² − 4)/(x − 2)  (x ≠ 2)',
+      x0: 2,
+      L: 4,
+      hasHole: true,
+      fn: (x) => x + 2,
+      xMin: -0.5,
+      xMax: 4.5,
+      yMin: 1,
+      yMax: 7,
+    },
+    {
+      label: 'f(x) = 0,5x²  (x₀ = 2, L = 2)',
+      x0: 2,
+      L: 2,
+      hasHole: false,
+      fn: (x) => 0.5 * x * x,
+      xMin: -0.5,
+      xMax: 4.5,
+      yMin: -0.5,
+      yMax: 6.5,
+    },
+  ];
+
+  class AmEpsDelta extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-fn]'));
+      let fnIdx = 0;
+
+      const epsIn = bindRange(this, 'eps', () => draw(), 2);
+      const delIn = bindRange(this, 'del', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.54);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          fnIdx = Number(b.dataset.fn);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const p = PRESETS[fnIdx];
+        const eps = epsIn();
+        const del = delIn();
+        const { x0, L, xMin, xMax, yMin, yMax } = p;
+
+        // Koridor içindeki maksimum |f(x) - L| hatasını örnekle
+        let maxErr = 0;
+        const sampleN = 120;
+        for (let i = 0; i <= sampleN; i++) {
+          const x = x0 - del + (i / sampleN) * (2 * del);
+          if (Math.abs(x - x0) < 1e-6) continue;
+          const err = Math.abs(p.fn(x) - L);
+          if (err > maxErr) maxErr = err;
+        }
+        const ok = maxErr <= eps + 1e-6;
+
+        const padL = 46, padR = 20, padT = 36, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx <= 4; gx++) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Yatay ε-bandı
+        const yTop = sy(L + eps);
+        const yBot = sy(L - eps);
+        ctx.fillStyle = ok ? 'rgba(16, 185, 129, 0.14)' : 'rgba(59, 130, 246, 0.12)';
+        ctx.fillRect(padL, yTop, plotW, yBot - yTop);
+
+        // Dikey δ-koridoru
+        const xLeft = sx(x0 - del);
+        const xRight = sx(x0 + del);
+        ctx.fillStyle = ok ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.13)';
+        ctx.fillRect(xLeft, padT, xRight - xLeft, plotH);
+
+        // Kesişim kutusu çerçevesi
+        ctx.strokeStyle = ok ? c.success : c.danger;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(xLeft, yTop, xRight - xLeft, yBot - yTop);
+
+        // ε sınır çizgileri
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, yTop);
+        ctx.lineTo(padL + plotW, yTop);
+        ctx.moveTo(padL, yBot);
+        ctx.lineTo(padL + plotW, yBot);
+        ctx.stroke();
+
+        // δ sınır çizgileri
+        ctx.strokeStyle = ok ? c.success : c.danger;
+        ctx.beginPath();
+        ctx.moveTo(xLeft, padT);
+        ctx.lineTo(xLeft, padT + plotH);
+        ctx.moveTo(xRight, padT);
+        ctx.lineTo(xRight, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        const ax0 = sx(0), ay0 = sy(0);
+        ctx.beginPath();
+        if (yMin <= 0 && yMax >= 0) {
+          ctx.moveTo(padL, ay0);
+          ctx.lineTo(padL + plotW, ay0);
+        }
+        ctx.moveTo(ax0, padT);
+        ctx.lineTo(ax0, padT + plotH);
+        ctx.stroke();
+
+        // L ve x₀ kesikli referans çizgileri
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, sy(L));
+        ctx.lineTo(sx(x0), sy(L));
+        ctx.moveTo(sx(x0), padT + plotH);
+        ctx.lineTo(sx(x0), sy(L));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Ana eğri (koridor dışı soluk, koridor içi yeşil/kırmızı)
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const steps = 240;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const px = sx(x), py = sy(p.fn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Koridor içindeki eğri parçası
+        ctx.lineWidth = 3.5;
+        for (let i = 0; i < 120; i++) {
+          const xa = x0 - del + (i / 120) * (2 * del);
+          const xb = x0 - del + ((i + 1) / 120) * (2 * del);
+          const xm = 0.5 * (xa + xb);
+          const inside = Math.abs(p.fn(xm) - L) <= eps + 1e-6;
+          ctx.strokeStyle = inside ? c.success : c.danger;
+          ctx.beginPath();
+          ctx.moveTo(sx(xa), sy(p.fn(xa)));
+          ctx.lineTo(sx(xb), sy(p.fn(xb)));
+          ctx.stroke();
+        }
+
+        // (x₀, L) noktası — delikli veya dolu
+        ctx.beginPath();
+        ctx.arc(sx(x0), sy(L), 6.5, 0, Math.PI * 2);
+        if (p.hasHole) {
+          ctx.fillStyle = c.surface;
+          ctx.fill();
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = c.primary;
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Bant içi etiketler
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillStyle = c.primary;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`L + ε = ${fmt(L + eps, 2)}`, padL + 6, yTop - 2);
+        ctx.textBaseline = 'top';
+        ctx.fillText(`L − ε = ${fmt(L - eps, 2)}`, padL + 6, yBot + 3);
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Eksen sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = 0; gx <= 4; gx++) {
+          ctx.fillText(String(gx), sx(gx), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Üst başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.label, padL, 18);
+
+        // Durum rozeti
+        const badge = ok ? '✓ BANDIN İÇİNDE! (|f(x)−L| < ε)' : '✗ TAŞTI! δ değerini küçült';
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        const tw = ctx.measureText(badge).width + 18;
+        const bx = padL + plotW - tw;
+        const by = 6;
+        ctx.fillStyle = ok ? c.success : c.danger;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badge, bx + tw / 2, by + 12);
+
+        // Readout'lar
+        out('lim').textContent = fmt(L, 2);
+        out('err').textContent = fmt(maxErr, 2);
+        const stEl = out('st');
+        if (ok) {
+          stEl.textContent = 'Geçerli δ bulundu ✅';
+          stEl.style.color = 'var(--success)';
+        } else {
+          stEl.textContent = `Taştı (${fmt(maxErr, 2)} > ${fmt(eps, 2)}) ❌`;
+          stEl.style.color = 'var(--danger)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-epsdelta')) customElements.define('am-epsdelta', AmEpsDelta);
+</script>
+
+<style>
+  am-epsdelta { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,165 @@
+---
+title: "Platonik Cisimler, Çokyüzlüler ve Euler Formülü"
+description: Dışbükey çokyüzlülerde Euler'in V − E + F = 2 formülü, yalnızca 5 Platonik cismin var olmasının açısal ispatı ve ikilik (dualite) ilişkisi.
+unit: kati-cisimler
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Dışbükey tüm çokyüzlülerde Euler'in $V - E + F = 2$ bağıntısını kullanarak bilinmeyen köşe, ayrıt veya yüz sayısını bulmak"
+  - "Yalnızca 5 adet Platonik cisim (düzgün çokyüzlü) bulunabileceğini köşe açısı şartıyla ($< 360^\\circ$) ispatlamak"
+  - "Platonik cisimler arasındaki ikilik (dualite) eşleşmesini ve futbol topu gibi kesik çokyüzlüleri analiz etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PlatonicEulerSim from '../../../components/sims/PlatonicEulerSim.astro';
+
+## Neden iki boyutta sonsuz düzgün çokgen varken, üç boyutta yalnızca 5 düzgün çokyüzlü vardır?
+
+İki boyutlu düzlemde sonsuz sayıda düzgün çokgen çizebilirsin. Oysa üç boyuta geçip tüm yüzleri eş düzgün çokgenlerden oluşan ve her köşesinde aynı sayıda yüz buluşan kusursuz **Platonik cisimler** yapmak istediğinde doğa sert bir sınır çizer: evrende bundan **yalnızca 5 tane** vardır! Onları masa oyunu zarlarında, tuz kristallerinde, virüs kapsitlerinde ve 3B grafik ağlarında (mesh) görürüz.
+
+### Neden Sadece 5 Tane? (Köşe Açısı İspatı)
+
+Üç boyutta bir köşe oluşması için orada en az **3 yüz** buluşmalı ve bu yüzlerin iç açıları toplamı **$360^\circ$'den küçük** kalmalıdır ($360^\circ$ düzlem olur):
+
+- **Eşkenar üçgen ($60^\circ$):** 3 yüz ($180^\circ$) **Dörtyüzlü**, 4 yüz ($240^\circ$) **Sekizyüzlü**, 5 yüz ($300^\circ$) **Yirmiyüzlü**; 6 yüz ($360^\circ$) kapanmaz.
+- **Kare ($90^\circ$):** 3 yüz ($270^\circ$) **Küp**; 4 yüz ($360^\circ$) kapanmaz.
+- **Düzgün beşgen ($108^\circ$):** 3 yüz ($324^\circ$) **Onikiyüzlü**; 4 yüz ($432^\circ$) imkânsızdır.
+- **Altıgen ($120^\circ$) ve üstü:** $3 \times 120^\circ = 360^\circ$ olduğu için hiçbir Platonik cisim yapılamaz!
+
+### Euler'in Çokyüzlü Formülü: $V - E + F = 2$
+
+18. yüzyılda Leonhard Euler, sadece Platonik cisimlerde değil, içi deliksiz **tüm dışbükey çokyüzlülerde** köşe sayısı ($V$), ayrıt sayısı ($E$) ve yüz sayısı ($F$) arasında sarsılmaz bir değişmez keşfetti:
+
+$$
+V - E + F = 2
+$$
+
+Ayrıca her ayrıt tam iki yüzü birleştirdiği için, yüzlerin kenar sayılarının toplamı her zaman ayrıt sayısının iki katına eşittir ($2E = \sum n_i F_i$). Her köşeden $d$ ayrıt çıkıyorsa $2E = d \cdot V$ de sağlanır.
+
+| Platonik Cisim | Yüz Şekli | Köşe ($V$) | Ayrıt ($E$) | Yüz ($F$) | $V - E + F$ | İkili (Dual) Cismi |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Dörtyüzlü** (Tetrahedron) | Eşkenar üçgen | 4 | 6 | 4 | **2** | Kendisi (Dörtyüzlü) |
+| **Küp** (Hekzahedron) | Kare | 8 | 12 | 6 | **2** | Sekizyüzlü |
+| **Sekizyüzlü** (Oktahedron) | Eşkenar üçgen | 6 | 12 | 8 | **2** | Küp |
+| **Onikiyüzlü** (Dodekahedron) | Düzgün beşgen | 20 | 30 | 12 | **2** | Yirmiyüzlü |
+| **Yirmiyüzlü** (İkosahedron) | Eşkenar üçgen | 12 | 30 | 20 | **2** | Onikiyüzlü |
+
+Tabloya dikkatle bak: Küp ($V=8, F=6$) ile Sekizyüzlü'nün ($V=6, F=8$) köşe ve yüz sayıları tam tersidir! Bir küpün 6 yüzünün tam orta noktalarını birleştirirsen içine kusursuz bir sekizyüzlü oturur; aynı **ikilik (dualite)** ilişkisi Onikiyüzlü ile Yirmiyüzlü arasında da vardır.
+
+<Callout type="formul" title="Euler Formülü ve Çift Sayım (El Sıkışma) Bağıntıları">
+$$
+V - E + F = 2 \qquad\text{(her dışbükey çokyüzlüde)}
+$$
+$$
+2E = p \cdot F \qquad\text{ve}\qquad 2E = q \cdot V \qquad\text{(her yüz } p\text{-gen, her köşede } q\text{ ayrıt varsa)}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Euler formülü delikli (simit biçimli) cisimlerde 2 vermez!">
+$V - E + F = 2$ formülü yalnızca küreye eşdeğer (deliksiz) çokyüzlüler için geçerlidir! Ortasında 1 delik bulunan simit (torus) biçimli bir çokyüzlüde $V - E + F = 0$ çıkar. Genel olarak $g$ tane deliği (cinsi / genus) olan kapalı bir yüzeyde **Euler karakteristiği** $\chi = V - E + F = 2 - 2g$ formülüyle hesaplanır.
+</Callout>
+
+## Simülasyonla keşfet: 5 Platonik Cisim ve Euler Doğrulaması
+
+Aşağıdaki 3B etkileşimli tel kafes simülasyonunda beş Platonik cismi 3 adımda keşfet:
+
+1. **Euler değişmezini doğrula:** **Dörtyüzlü**, **Küp**, **Sekizyüzlü**, **Onikiyüzlü** ve **Yirmiyüzlü** butonlarına sırayla bas. $V$, $E$ ve $F$ sayıları büyüdükçe sağ üstteki yeşil rozette $V - E + F$ sonucunun her seferinde **2** kaldığını gör.
+2. **İkilik (dualite) çiftlerini karşılaştır:** Önce **Küp** ($V=8, E=12, F=6$), hemen ardından **Sekizyüzlü** ($V=6, E=12, F=8$) seç; $V$ ile $F$'nin yer değiştirdiğini, $E$'nin ise sabit kaldığını incele. Aynı deneyi **Onikiyüzlü** ve **Yirmiyüzlü** arasında tekrarla.
+3. **3B simetriyi döndürerek incele:** **Yatay döndürme ($\theta$)** ve **Dikey eğim ($\phi$)** sürgülerini oynatarak Onikiyüzlü'nün beşgen yüzlerini ve Yirmiyüzlü'nün her köşesinde 5 üçgenin nasıl birleştiğini gözlemle.
+
+<PlatonicEulerSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$V - E + F = 2$ bağıntısı, cismin boyutlarına, açılarına veya ne kadar yamuk olduğuna hiç bakmaz; yalnızca **topolojik bağlantı yapısına** bağlıdır! Bir küpü esnek hamurdan yapıp istediğin gibi şişirsen de köşe, ayrıt ve yüz sayısı değişmediği için Euler sayısı $2$ kalır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Topoloji, Descartes Açı Kusuru ve Graf Teorisi">
+Euler formülü **cebirsel topolojinin** doğum belgesidir ve bağlantılı tüm düzlemsel graflar için geçerlidir. Ayrıca Descartes'ın **Toplam Açı Kusuru Teoremi**'ne göre dışbükey bir çokyüzlünün tüm köşelerindeki açı kusurları ($360^\circ - \sum \alpha_i$) toplamı daima $720^\circ$ ($4\pi$ radyan) eder — bu teorem Gauss-Bonnet teoreminin ayrık hâlidir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Euler formülü ile prizma ve piramit analizi">
+15 ayrıta sahip bir dışbükey piramidin kaç yüzü ve kaç köşesi vardır? Aynı soruyu 15 ayrıta sahip bir prizma için de yanıtlayınız.
+
+<Fragment slot="cozum">
+**1. Adım — Piramit ($n$-gen tabanlı):**
+Bir $n$-gen piramitte tabanda $n$, yanlarda $n$ olmak üzere toplam $E = 2n$ ayrıt bulunur.
+Ancak $2n = 15$ tam sayı çözümü vermediğinden **15 ayrıtlı bir piramit olamaz!** (Piramitlerin ayrıt sayısı daima çifttir.)
+
+**2. Adım — Prizma ($n$-gen tabanlı):**
+Bir $n$-gen prizmada alt tabanda $n$, üst tabanda $n$ ve yanlarda $n$ olmak üzere toplam $E = 3n$ ayrıt vardır:
+$$
+3n = 15 \implies n = 5 \quad\text{(Beşgen prizma!)}
+$$
+
+**3. Adım — Yüz ($F$) ve köşe ($V$) sayılarını bul ve Euler ile kontrol et:**
+- Yüz sayısı: $2$ taban $+ 5$ yan yüz $= \mathbf{7}$ yüz ($F = 7$).
+- Köşe sayısı: $2 \times 5 = \mathbf{10}$ köşe ($V = 10$).
+- **Euler kontrolü:** $V - E + F = 10 - 15 + 7 = 2$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Klasik futbol topunun köşe ve ayrıt sayısı">
+Klasik bir futbol topu (kesik ikosahedron), **12 düzgün beşgen** ve **20 düzgün altıgen** yüzden oluşan dışbükey bir çokyüzlüdür. Bu futbol topunun toplam kaç **ayrıtı ($E$)** ve kaç **köşesi ($V$)** vardır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Beşgen ve altıgenlerin kenarlarını doğrudan toplayıp bırakma! Her ayrıt iki yüz tarafından paylaşıldığı için toplam kenar sayısını mutlaka **$2$'ye bölmelisin**.
+
+**1. Adım — Yüz sayısını ($F$) bul:**
+$$
+F = 12 + 20 = 32\text{ yüz}
+$$
+
+**2. Adım — Çift sayımla ayrıt sayısını ($E$) bul:**
+12 beşgenin $12 \times 5 = 60$, 20 altıgenin $20 \times 6 = 120$ kenarı vardır. Her ayrıt iki yüze ait olduğundan:
+$$
+2E = 60 + 120 = 180 \implies E = \mathbf{90\text{ ayrıt}}
+$$
+
+**3. Adım — Euler formülü ile köşe sayısını ($V$) bul:**
+$$
+V - E + F = 2 \implies V - 90 + 32 = 2 \implies V = \mathbf{60\text{ köşe}}
+$$
+
+**Kontrol:** Her köşede tam 3 yüz (1 beşgen + 2 altıgen) birleşir; $3V / 2 = 180 / 2 = 90 = E$ doğrulandı! (Bu yapı aynı zamanda kimyadaki ünlü **C₆₀ fulleren** molekülünün geometrisidir.) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Her yüzü düzgün altıgenden oluşan bir Platonik cisim (düzgün dışbükey çokyüzlü) neden yapılamaz?"
+  options={[
+    "Altıgenlerin kenar sayısı çift olduğu için",
+    "Bir köşede en az 3 altıgen birleştiğinde iç açılar toplamı 360° olup düzlem oluşturduğu için",
+    "Euler formülü altıgenlerde geçerli olmadığı için",
+    "Altıgenlerin alanı rasyonel olmadığı için"
+  ]}
+  answer={1}
+  explanation="Düzgün altıgenin bir iç açısı $120^\circ$'dir. Bir köşede en az 3 yüz buluşması gerektiğinden $3 \times 120^\circ = 360^\circ$ olur; bu da 3B bir köşe değil düz bir bal peteği döşemesi oluşturur."
+/>
+
+<NumericQuestion
+  question="Bir dışbükey çokyüzlünün $12$ yüzü ve $30$ ayrıtı varsa Euler formülüne göre kaç köşesi ($V$) vardır?"
+  answer={20}
+  tolerance={0.02}
+  unit="köşe"
+  hint="$V - E + F = 2$ eşitliğinde $E = 30$ ve $F = 12$ yaz."
+  explanation="$V - 30 + 12 = 2 \implies V - 18 = 2 \implies V = 20$ köşe (Düzgün Onikiyüzlü)."
+/>
+
+<NumericQuestion
+  question="Tamamı üçgen yüzlerden oluşan bir dışbükey çokyüzlünün $8$ yüzü varsa kaç ayrıtı ($E$) vardır?"
+  answer={12}
+  tolerance={0.02}
+  unit="ayrıt"
+  hint="Her ayrıt iki yüz arasında paylaşılır: $2E = 3F$."
+  explanation="$2E = 3 \cdot 8 = 24 \implies E = 12$ ayrıt (Düzgün Sekizyüzlü)."
+/>
+
+## Özet
+
+- Üç boyutta bir köşede en az 3 yüz buluşmalı ve iç açılar toplamı $360^\circ$'den küçük kalmalıdır; bu şart evrende yalnızca **5 Platonik cismin** (4, 6, 8, 12, 20 yüzlü) var olabileceğini ispatlar.
+- Deliksiz her dışbükey çokyüzlüde **Euler formülü** geçerlidir: **$V - E + F = 2$**.
+- Çift sayım kuralı ($2E = \sum n_i F_i$) ile Euler formülü birlikte kullanıldığında futbol topundan kimyasal moleküllere kadar tüm çokyüzlülerin köşe, ayrıt ve yüz sayıları hızla hesaplanır.

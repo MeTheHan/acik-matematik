@@ -1,0 +1,181 @@
+---
+title: "Laplace Dönüşümü, Kutuplar ve Sistem Kararlılığı"
+description: "Laplace dönüşümü tanımı, temel dönüşüm tablosu, türev özelliğiyle başlangıç değer problemlerini cebirsel denklemlere çevirme, kısmi kesirler ve s-düzleminde kutup kararlılığı analizi."
+unit: diferansiyel-denklemler
+order: 3
+duration: 22
+level: İleri
+objectives:
+  - "Laplace dönüşümünün tanımını ve temel fonksiyon çiftlerini (üstel, sinüs, kosinüs, polinom) kullanmak"
+  - "Türev dönüşümü ve kısmi kesirlere ayırma yoluyla başlangıç değer problemlerini cebirsel olarak çözmek"
+  - "Karmaşık s-düzlemindeki kutupların konumuna bakarak bir sistemin kararlılığını anında yargılamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LaplacePoleSim from '../../../components/sims/LaplacePoleSim.astro';
+
+## Türev almayı çarpmaya çeviren sihirli köprü
+
+Logaritmayı ilk öğrendiğinde yaşadığın rahatlığı hatırla: devasa çarpma işlemlerini basit toplamaya çeviriyordu. **Laplace dönüşümü** de diferansiyel denklemler dünyasının süper logaritmasıdır! Zaman alanındaki ($t$) zorlu türev ve integral denklemlerini alır, karmaşık frekans alanındaki ($s$-düzlemi) sıradan **cebirsel denklemlere** dönüştürür. Üstelik bunu yaparken başlangıç koşullarını $y(0)$ ve $y'(0)$ otomatik olarak denklemin içine gömer; ayrıca elektrik devrelerindeki ani anahtar açma-kapama (basamak ve dürtü) sinyallerini de zahmetsizce işler.
+
+$t \ge 0$ için tanımlı bir $f(t)$ fonksiyonunun Laplace dönüşümü şu genelleştirilmiş integralle tanımlanır:
+
+$$
+\mathcal{L}\{f(t)\} = F(s) = \int_0^{\infty} e^{-st}\,f(t)\,dt
+$$
+
+Bu integralin yakınsaması için $s$'nin gerçel kısmı yeterince büyük olmalıdır. Örneğin $f(t) = e^{at}$ için $\int_0^\infty e^{-(s-a)t}\,dt = \dfrac{1}{s - a}$ ($\text{Re}(s) > a$) çıkar.
+
+### Temel Laplace Dönüşüm Tablosu
+
+Pratikte her seferinde integral hesaplamak yerine, doğrusal olma özelliğini ($\mathcal{L}\{af + bg\} = aF + bG$) ve aşağıdaki temel sözlüğü kullanırız:
+
+| Zaman Alanı $f(t)$ | Laplace Alanı $F(s) = \mathcal{L}\{f(t)\}$ | Kutup Konumu ($s$-düzlemi) |
+| :--- | :--- | :--- |
+| $1$ (birim basamak) | $\dfrac{1}{s}$ | $s = 0$ |
+| $t^n$ ($n \in \mathbb{N}$) | $\dfrac{n!}{s^{n+1}}$ | $s = 0$ ($n+1$. katlı) |
+| $e^{at}$ | $\dfrac{1}{s - a}$ | $s = a$ |
+| $\cos(\omega t)$ | $\dfrac{s}{s^2 + \omega^2}$ | $s = \pm i\omega$ |
+| $\sin(\omega t)$ | $\dfrac{\omega}{s^2 + \omega^2}$ | $s = \pm i\omega$ |
+| $e^{at}\cos(\omega t)$ | $\dfrac{s - a}{(s - a)^2 + \omega^2}$ | $s = a \pm i\omega$ |
+| $e^{at}\sin(\omega t)$ | $\dfrac{\omega}{(s - a)^2 + \omega^2}$ | $s = a \pm i\omega$ |
+
+Tablonun son iki satırı çok önemli bir kuralı gösterir (**Birinci Kaydırma Teoremi**): zaman alanında bir fonksiyonu $e^{at}$ ile çarpmak, $s$-alanında basitçe $s$ yerine $s - a$ yazmak demektir!
+
+### Türev Özelliği ve Kutupların Kararlılık Haritası
+
+Kısmi integrasyon uyguladığında Laplace dönüşümünün en büyük gücü ortaya çıkar:
+- $\mathcal{L}\{y'(t)\} = s Y(s) - y(0)$
+- $\mathcal{L}\{y''(t)\} = s^2 Y(s) - s y(0) - y'(0)$
+
+Gördüğün gibi türev almak $s$ ile çarpmaya dönüştü! Denklemi $Y(s)$ için çözüp **kısmi kesirlere ayırdıktan** sonra tabloyu tersten okuyarak (**Ters Laplace** $\mathcal{L}^{-1}$) $y(t)$'ye döneriz.
+
+Daha da güzeli, $Y(s)$'nin paydasını sıfır yapan karmaşık köklere sistemin **kutupları (poles)** denir ve sadece bu kutupların $s$-düzlemindeki haritasına bakarak $y(t)$'yi hiç hesaplamadan sistemin geleceğini okuyabilirsin:
+- Tüm kutuplar **sol yarı-düzlemdeyse** ($\text{Re}(s) < 0$), $e^{at}$ çarpanı hızla sıfıra iner: sistem **kararlıdır**.
+- En az bir kutup **sağ yarı-düzlemdeyse** ($\text{Re}(s) > 0$), $e^{at}$ üstel olarak büyür: sistem **kararsızdır** (patlar).
+- Kutuplar tam **sanal eksendeyse** ($\text{Re}(s) = 0$) ve tek katlıysa sistem sönmeden salınır (**marjinal / sınırda kararlı**).
+
+<Callout type="formul" title="Laplace ile ODE Çözme ve Kararlılık Kuralları">
+$$
+\mathcal{L}\{y''\} = s^2 Y(s) - s y(0) - y'(0), \qquad \mathcal{L}\{e^{at}f(t)\} = F(s - a)
+$$
+$$
+\text{Kararlılık: } \quad \text{Tüm kutuplar için } \operatorname{Re}(s_k) < 0 \iff \lim_{t \to \infty} y_h(t) = 0
+$$
+</Callout>
+
+<Callout type="dikkat" title="Ters Laplace'ta paydadaki ω çarpanını ve başlangıç koşullarını kontrol et!">
+$\mathcal{L}^{-1}\left\{\dfrac{1}{s^2 + 9}\right\}$ ifadesini doğrudan $\sin(3t)$ yazma! Sinüsün payında $\omega = 3$ bulunmalıdır; bu yüzden $\dfrac{1}{3} \cdot \dfrac{3}{s^2 + 9}$ biçiminde dengeleyip **$\dfrac{1}{3}\sin(3t)$** bulmalısın. Ayrıca $\mathcal{L}\{y''\}$ açılımında $s y(0)$ ve $y'(0)$ terimlerinin önündeki eksi işaretlerini unutmak tüm katsayıları kaydırır.
+</Callout>
+
+## Simülasyonla keşfet: s-Düzlemi Kutupları ve Zaman Yanıtı
+
+Aşağıdaki çift panelli simülasyonda $s$-düzlemindeki kutup konumunun zaman alanındaki $f(t) = e^{at}\cos(\omega t)$ grafiğini nasıl yönettiğini 3 adımda keşfet:
+
+1. **Sol yarı-düzlemde kararlılığı gör:** **$a = -0{,}5$** ve $\omega = 3$ iken yeşil bölgedeki eşlenik kutupların ($-0{,}5 \pm 3i$) sağ panelde sönümlenen bir dalga ürettiğini gözlemle.
+2. **Sanal eksen sınırını test et:** **Sınırda Salınım ($a = 0$)** butonuna bas; kutuplar tam dikey eksene oturduğunda zarfın yataylaştığını ve saf $\cos(3t)$ salınımı oluştuğunu gör.
+3. **Sağ yarı-düzlemde patlamayı izle:** Sürgüyü **$a = +0{,}3$** değerine çek; kutuplar kırmızı bölgeye geçtiği anda genliğin üstel olarak büyüyüp sistemin kararsızlaştığını doğrula.
+
+<LaplacePoleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$s$-düzleminde yatay koordinat ($a$) **büyüme/sönüm hızını**, dikey koordinat ($\omega$) ise **salınım frekansını** kontrol eder. Kontrol mühendisleri uçak otopilotlarını ve robot kollarını tasarlarken geri besleme ile tüm kutupları güvenli sol yarı-düzleme çeker!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Konvolüsyon Teoremi ve Transfer Fonksiyonu">
+Sıfır başlangıç koşullarında bir doğrusal zamanla değişmeyen (LTI) sistemin çıkış/giriş oranı $H(s) = Y(s)/U(s)$ **transfer fonksiyonunu** verir. Zaman alanındaki karmaşık **konvolüsyon integrali** $(h * u)(t) = \int_0^t h(\tau)u(t - \tau)\,d\tau$, Laplace alanında basit bir çarpıma dönüşür: $\mathcal{L}\{h * u\} = H(s)U(s)$. Böylece sistemin dürtü yanıtı $h(t) = \mathcal{L}^{-1}\{H(s)\}$ bilindiğinde herhangi bir girişe vereceği yanıt hemen hesaplanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Laplace ile birinci derece IVP çözümü">
+$y' + 3y = 6$, $y(0) = 5$ başlangıç değer problemini Laplace dönüşümü kullanarak çöz.
+
+<Fragment slot="cozum">
+**1. Adım — İki yanın Laplace dönüşümünü al:**
+$$
+\bigl[s Y(s) - y(0)\bigr] + 3 Y(s) = \frac{6}{s}
+$$
+$y(0) = 5$ değerini yerleştir:
+$$
+(s + 3)Y(s) - 5 = \frac{6}{s} \implies Y(s) = \frac{5}{s + 3} + \frac{6}{s(s + 3)}
+$$
+
+**2. Adım — Kısmi kesirlere ayır:**
+$\dfrac{6}{s(s + 3)} = \dfrac{A}{s} + \dfrac{B}{s + 3}$ için $s = 0$ koyunca $A = 2$, $s = -3$ koyunca $B = -2$ çıkar:
+$$
+Y(s) = \frac{5}{s + 3} + \frac{2}{s} - \frac{2}{s + 3} = \frac{2}{s} + \frac{3}{s + 3}
+$$
+
+**3. Adım — Ters Laplace al:**
+$$
+y(t) = \mathbf{2 + 3e^{-3t}}
+$$
+Kontrol: $y(0) = 2 + 3 = 5$ ve $y' + 3y = -9e^{-3t} + 6 + 9e^{-3t} = 6$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Tam kareye tamamlama ile ters Laplace">
+$F(s) = \dfrac{2s + 5}{s^2 + 4s + 13}$ fonksiyonunun ters Laplace dönüşümü $f(t)$ nedir ve bu sistem kararlı mıdır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Paydanın diskriminantı $\Delta = 16 - 52 = -36 < 0$ olduğundan gerçel çarpanlara ayrılmaz! Bu durumda payda **tam kareye** tamamlanır ve paydaki $s$ terimi kaydırılmış $(s + 2)$ biçiminde düzenlenir.
+
+**1. Adım — Paydayı tam kareye tamamla:**
+$$
+s^2 + 4s + 13 = (s + 2)^2 + 9 = (s + 2)^2 + 3^2
+$$
+Kutuplar $s = -2 \pm 3i$ olup $\operatorname{Re}(s) = -2 < 0$ olduğu için sistem **kararlıdır**!
+
+**2. Adım — Payı $(s + 2)$ ve $3$ cinsinden parçala:**
+$$
+2s + 5 = 2(s + 2) + 1 = 2(s + 2) + \frac{1}{3} \cdot 3
+$$
+$$
+F(s) = 2 \cdot \frac{s + 2}{(s + 2)^2 + 3^2} + \frac{1}{3} \cdot \frac{3}{(s + 2)^2 + 3^2}
+$$
+
+**3. Adım — Birinci Kaydırma Teoremiyle ters dönüşümü oku:**
+$$
+f(t) = e^{-2t}\left(2\cos 3t + \frac{1}{3}\sin 3t\right)
+$$
+$t \to \infty$ iken $e^{-2t} \to 0$ olduğundan $f(t) \to 0$ doğrulanır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir sistemin transfer fonksiyonu $H(s) = \dfrac{s + 4}{(s + 2)(s^2 - 2s + 5)}$ biçimindedir. Bu sistemin kararlılığı hakkında ne söylenebilir?"
+  options={[
+    "Kararlıdır, çünkü tüm kutuplar sol yarı-düzlemdedir.",
+    "Kararsızdır, çünkü $s = 1 \\pm 2i$ kutupları sağ yarı-düzlemdedir.",
+    "Sınırda kararlıdır, çünkü bir kutup sanal eksendedir.",
+    "Kararlıdır, çünkü paydaki sıfır ($s = -4$) sol yarı-düzlemdedir."
+  ]}
+  answer={1}
+  explanation="Kutuplar paydanın kökleridir: $s = -2$ sol yarı-düzlemde olsa da $s^2 - 2s + 5 = (s - 1)^2 + 4 = 0$ kökleri $s = 1 \pm 2i$ olup $\operatorname{Re}(s) = +1 > 0$ (sağ yarı-düzlem) olduğundan sistem kararsızdır."
+/>
+
+<NumericQuestion
+  question="$f(t) = 4t^2$ fonksiyonunun Laplace dönüşümü $F(s) = \dfrac{k}{s^3}$ olduğuna göre $k$ kaçtır?"
+  answer={8}
+  tolerance={0.02}
+  unit=""
+  hint="$\mathcal{L}\{t^n\} = \dfrac{n!}{s^{n+1}}$ formülünde $n = 2$ al ve $4$ ile çarp."
+  explanation="$\mathcal{L}\{4t^2\} = 4 \cdot \dfrac{2!}{s^3} = \dfrac{8}{s^3} \implies k = 8$."
+/>
+
+<NumericQuestion
+  question="Ters Laplace dönüşümü $f(t) = \mathcal{L}^{-1}\left\{\dfrac{12}{s^2 + 16}\right\}$ fonksiyonunun $t = \dfrac{\pi}{8}$ anındaki değeri kaçtır?"
+  answer={3}
+  tolerance={0.02}
+  unit=""
+  hint="Payı $\omega = 4$ yapmak için $12 = 3 \cdot 4$ yaz: $f(t) = 3\sin(4t)$."
+  explanation="$f(t) = 3\sin(4t)$ olduğundan $f(\pi/8) = 3\sin(\pi/2) = 3 \cdot 1 = 3$."
+/>
+
+## Özet
+
+- **Laplace dönüşümü** $\mathcal{L}\{f(t)\} = \int_0^\infty e^{-st}f(t)\,dt$, türev işlemlerini $s$ ile çarpmaya indirgeyerek başlangıç değer problemlerini cebirsel denklemlere çevirir.
+- **Birinci Kaydırma Teoremi**, $e^{at}$ çarpımının $s$-alanında $s \mapsto s - a$ ötelemesi olduğunu gösterir.
+- Bir sistemin **kararlı olması** için transfer fonksiyonunun **tüm kutuplarının** karmaşık $s$-düzleminin sol yarı-düzleminde ($\operatorname{Re}(s) < 0$) yer alması gerekir.

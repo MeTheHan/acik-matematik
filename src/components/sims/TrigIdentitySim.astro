@@ -1,0 +1,243 @@
+---
+// Toplam-Fark ve Yarım Açı Stüdyosu: sin(α+β) vs Klasik Tuzak sin(α)+sin(β)
+---
+
+<am-trigid class="widget">
+  <div class="widget-header">🧪 Simülasyon: Toplam-Fark Stüdyosu — sin(α + β) ≠ sin α + sin β!</div>
+  <div class="widget-body">
+    <canvas aria-label="sin(α+β) formülü ile yanlış sin(α)+sin(β) toplamının görsel karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Açı α <output data-for="alpha" data-unit="°"></output></label>
+        <input type="range" name="alpha" min="0" max="90" step="5" value="30" />
+      </div>
+      <div class="control">
+        <label>Açı β <output data-for="beta" data-unit="°"></output></label>
+        <input type="range" name="beta" min="0" max="90" step="5" value="45" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Gerçek sin(α + β): <b data-r="true">0,966</b></span>
+      <span class="readout">sin α·cos β + cos α·sin β: <b data-r="form">0,966</b></span>
+      <span class="readout">TUZAK sin α + sin β: <b data-r="trap">1,207</b></span>
+      <span class="readout">Hata Farkı: <b data-r="err">+0,241</b></span>
+    </div>
+    <p class="sim-note">
+      Sol çubukta <b>sin(α + β)</b> değerinin tam olarak <b>sin α·cos β</b> + <b>cos α·sin β</b> parçalarının toplamına eşit olduğunu, sağdaki kırmızı çubukta ise meşhur yanlış <b>sin α + sin β</b> tuzağının 1'i bile aşabildiğini gör! <b>α = β</b> yaparsan yarım açı formülü <b>sin 2α = 2 sin α cos α</b> ortaya çıkar.
+    </p>
+  </div>
+</am-trigid>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmTrigId extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const aIn = bindRange(this, 'alpha', () => draw(), 0);
+      const bIn = bindRange(this, 'beta', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.50);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const aDeg = aIn();
+        const bDeg = bIn();
+        const a = (aDeg * Math.PI) / 180;
+        const b = (bDeg * Math.PI) / 180;
+
+        const sinA = Math.sin(a), cosA = Math.cos(a);
+        const sinB = Math.sin(b), cosB = Math.cos(b);
+        const part1 = sinA * cosB;
+        const part2 = cosA * sinB;
+        const trueVal = Math.sin(a + b);
+        const trapVal = sinA + sinB;
+        const err = trapVal - trueVal;
+        const isDouble = aDeg === bDeg && aDeg > 0;
+
+        // Sol: Çeyrek/Yarım birim çember (%40), Sağ: Çubuk karşılaştırma (%60)
+        const padL = 16, padR = 16, padT = 32, padB = 34, gap = 20;
+        const plotH = H - padT - padB;
+        const leftW = Math.round((W - padL - padR - gap) * 0.40);
+        const rightX = padL + leftW + gap;
+        const rightW = W - rightX - padR;
+
+        // --- SOL: Açı dilimleri α ve β ---
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, leftW, plotH);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, leftW, plotH);
+
+        const cx = padL + leftW / 2;
+        const cy = padT + plotH - 20;
+        const R = Math.min(leftW * 0.44, plotH - 36);
+
+        // Yarım çember
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, Math.PI, 0, false);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - R - 6, cy); ctx.lineTo(cx + R + 6, cy);
+        ctx.stroke();
+
+        // α dilimi
+        ctx.fillStyle = c.primary + '30';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, 0, -a, true);
+        ctx.closePath();
+        ctx.fill();
+
+        // β dilimi (α'dan α+β'ya)
+        ctx.fillStyle = c.accent + '35';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, -a, -(a + b), true);
+        ctx.closePath();
+        ctx.fill();
+
+        // α+β bitiş noktası ve yüksekliği sin(α+β)
+        const px = cx + R * Math.cos(a + b);
+        const py = cy - R * Math.sin(a + b);
+
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`α + β = ${aDeg + bDeg}°${isDouble ? ' (2α!)' : ''}`, padL, 16);
+
+        // --- SAĞ: Çubuk grafik (0 .. 2.0) ---
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(rightX, padT, rightW, plotH);
+
+        const yMax = 2.05;
+        const by = (v: number) => padT + plotH - (v / yMax) * plotH;
+
+        // 1.0 (sinüs üst sınırı!) çizgisi
+        const y1 = by(1.0);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rightX, y1);
+        ctx.lineTo(rightX + rightW, y1);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('sin üst sınırı = 1,00', rightX + rightW - 6, y1 - 3);
+
+        // 3 çubuk: [Gerçek sin(α+β)] [Parçalı toplam] [YANLIŞ sin α + sin β]
+        const barW = Math.min(58, rightW * 0.22);
+        const col1 = rightX + rightW * 0.18 - barW / 2;
+        const col2 = rightX + rightW * 0.50 - barW / 2;
+        const col3 = rightX + rightW * 0.82 - barW / 2;
+        const bot = padT + plotH;
+
+        // 1. Gerçek sin(α+β)
+        const h1 = bot - by(trueVal);
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.roundRect(col1, by(trueVal), barW, Math.max(2, h1), [5, 5, 0, 0]);
+        ctx.fill();
+
+        // 2. Yığılmış: sin α cos β (mavi) + cos α sin β (turuncu)
+        const yP1 = by(part1);
+        const yP12 = by(part1 + part2);
+        ctx.fillStyle = c.primary;
+        ctx.fillRect(col2, yP1, barW, Math.max(0, bot - yP1));
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.roundRect(col2, yP12, barW, Math.max(0, yP1 - yP12), [5, 5, 0, 0]);
+        ctx.fill();
+
+        // 3. Tuzak sin α + sin β
+        const h3 = bot - by(trapVal);
+        ctx.fillStyle = err > 0.005 ? c.danger : c.muted;
+        ctx.beginPath();
+        ctx.roundRect(col3, by(trapVal), barW, Math.max(2, h3), [5, 5, 0, 0]);
+        ctx.fill();
+
+        // Değer etiketleri
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = c.success;
+        ctx.fillText(fmt(trueVal, 3), col1 + barW / 2, by(trueVal) - 4);
+        ctx.fillStyle = c.text;
+        ctx.fillText(fmt(part1 + part2, 3), col2 + barW / 2, yP12 - 4);
+        ctx.fillStyle = err > 0.005 ? c.danger : c.muted;
+        ctx.fillText(fmt(trapVal, 3), col3 + barW / 2, by(trapVal) - 4);
+
+        // Alt başlıklar
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText('sin(α+β)', col1 + barW / 2, bot + 5);
+        ctx.fillText('Formül', col2 + barW / 2, bot + 5);
+        ctx.fillText('sin α + sin β', col3 + barW / 2, bot + 5);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rightX, padT, rightW, plotH);
+
+        // Sağ üst lejant
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = c.primary;
+        ctx.fillText('■ sin α·cos β', rightX, 16);
+        ctx.fillStyle = c.accent;
+        ctx.fillText('■ cos α·sin β', rightX + 92, 16);
+
+        // Readout güncelleme
+        out('true').textContent = fmt(trueVal, 3);
+        out('form').textContent = `${fmt(part1, 3)} + ${fmt(part2, 3)} = ${fmt(part1 + part2, 3)}`;
+        const trapEl = out('trap');
+        trapEl.textContent = trapVal > 1 ? `${fmt(trapVal, 3)} (> 1 İMKÂNSIZ!)` : fmt(trapVal, 3);
+        trapEl.style.color = err > 0.005 ? 'var(--danger)' : 'var(--success)';
+        out('err').textContent = (err >= 0 ? '+' : '') + fmt(err, 3);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.50); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-trigid')) customElements.define('am-trigid', AmTrigId);
+</script>
+
+<style>
+  am-trigid { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

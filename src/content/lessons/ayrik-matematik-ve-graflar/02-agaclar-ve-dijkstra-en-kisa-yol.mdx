@@ -1,0 +1,157 @@
+---
+title: "Ağaçlar, Yayılma Ağaçları ve Dijkstra En Kısa Yol Algoritması"
+description: "Döngüsüz bağlı graflar olan ağaçların özellikleri, Minimum Yayılma Ağacı farkı ve ağırlıklı graflarda Dijkstra en kısa yol algoritması."
+unit: ayrik-matematik-ve-graflar
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Ağaç (tree) tanımını ve n düğümlü bir ağacın daima n − 1 kenara sahip olduğunu kavramak"
+  - "En Kısa Yol (Dijkstra) ile Minimum Yayılma Ağacı (MST) problemleri arasındaki farkı ayırt etmek"
+  - "Negatif olmayan ağırlıklı graflarda Dijkstra algoritmasını kenar gevşetme adımlarıyla elle uygulamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DijkstraSim from '../../../components/sims/DijkstraSim.astro';
+
+## Navigasyon uygulaması milyonlarca sokak arasından en hızlı rotayı nasıl buluyor?
+
+Haritada evden okula yol tarifi istediğinde uygulama saniyenin binde birinde en hızlı rotayı çizer. Her kavşak bir **düğüm**, her cadde bir **kenar** ve geçiş süresi kenarın **ağırlığı** ($w$) olarak modellenir. Bilgisayar milyonlarca rotayı tek tek denemek yerine iki zarif yapıyı kullanır: döngüsüz iskelet graflar olan **ağaçlar** ve **Edsger W. Dijkstra**'nın 1956'da bir kafede 20 dakikada tasarladığı efsanevi **en kısa yol algoritması**!
+
+### Ağaçlar (Trees): En Ekonomik Bağlantı İskeleti
+
+Bir graf **bağlı** ve **döngüsüz** ise ona **ağaç** denir (klasör hiyerarşisi veya soyağacı gibi). $n$ düğümlü her ağaçta tam **$n - 1$** kenar vardır: bir kenar silersen ağaç kopar, bir kenar eklersen döngü oluşur ve her iki düğüm arasında **tek bir basit yol** bulunur.
+
+| Kavram | Amaç | Döngü İçerir mi? | Kenar Sayısı ($n$ düğüm) | Örnek Kullanım |
+| :--- | :--- | :---: | :---: | :--- |
+| **Ağaç (Tree)** | En az kenarla tüm düğümleri bağlamak | **Hayır** | Tam $n - 1$ | Dosya sistemi, karar ağaçları |
+| **Minimum Yayılma Ağacı (MST)** | Tüm düğümleri en düşük *toplam kenar maliyetiyle* bağlamak | **Hayır** | Tam $n - 1$ | Fiber kablo veya elektrik hattı döşemek |
+| **En Kısa Yol Ağacı (Dijkstra)** | Tek bir kaynaktan ($A$) diğer tüm düğümlere en kısa rotayı bulmak | **Hayır** | Tam $n - 1$ | GPS navigasyonu, internet paket yönlendirme |
+
+### Dijkstra Algoritması: Açgözlü Ama Kusursuz Gevşetme
+
+Ağırlıkları **negatif olmayan** ($w \ge 0$) bir grafta $A$ düğümünden diğer tüm düğümlere en kısa mesafeyi bulmak istiyoruz. Dijkstra algoritmasının mantığı şaşırtıcı derecede insancıldır:
+
+1. **Başlat:** Kaynağı $d(A) = 0$, diğer tüm düğümleri $d(v) = \infty$ yap.
+2. **En yakını kesinleştir:** Açık düğümlerden mesafesi **en küçük** olan $u$'yu seç ve kesinleştir.
+3. **Gevşet (Relax):** $u$'nun her komşusu $v$ için $d(u) + w(u, v) < d(v)$ ise mesafeyi güncelle:
+$$
+d(v) \leftarrow d(u) + w(u, v)
+$$
+4. **Tekrarla:** Tüm düğümler kesinleşene kadar 2. ve 3. adımları sürdür.
+
+Kenar ağırlıkları **negatif olmadığı** için diğer açık düğümlerden dolaşıp $u$'ya dönmek mesafeyi asla kısaltamaz; bu yüzden seçilen en küçük $u$ bir kez kesinleşince bir daha değişmez!
+
+<Callout type="formul" title="Ağaç Özdeşliği ve Dijkstra Gevşetme Kuralı">
+$n$ düğümlü her ağaçta:
+$$
+|E| = n - 1
+$$
+Dijkstra kenar gevşetme (relaxation) adımı ($w(u, v) \ge 0$ olmak üzere):
+$$
+d(v) \leftarrow \min\!\big(d(v),\; d(u) + w(u, v)\big)
+$$
+</Callout>
+
+<Callout type="dikkat" title="Negatif kenar ağırlığı Dijkstra'yı bozar!">
+**Negatif ağırlıklı** bir kenar varsa Dijkstra'nın "kesinleşen düğüm bir daha kısalmaz" varsayımı çöker; o durumda **Bellman–Ford** gerekir. Ayrıca Dijkstra'nın en kısa yol ağacı, toplam kablo uzunluğunu minimize eden Minimum Yayılma Ağacı (MST) ile aynı olmak zorunda değildir!
+</Callout>
+
+## Simülasyonla keşfet: Dijkstra Adım Adım Gezgini
+
+Aşağıdaki ağırlıklı grafta $A$'dan $F$'ye giden en kısa yolu **Adım 0'dan Adım 6'ya** kadar canlı olarak izle:
+
+1. **İlk gevşetmeyi gör:** **Sonraki →** butonuna 1 kez bas (Adım 1); $A$'dan çıkan kenarlarla $d(B) = 4$ ve $d(C) = 2$ değerlerinin nasıl yazıldığını incele.
+2. **Sürpriz kısaltmayı yakala:** Adım 2'ye geç; $C$ ($d=2$) seçildiğinde $C \to B$ (ağırlık $1$) kenarının $B$'nin mesafesini **$4$'ten $3$'e düşürdüğünü** gözlemle!
+3. **Final rotasını doğrula:** Adım 5 ve Adım 6'ya ilerle; $F$'nin önce $D$ üzerinden $14$, ardından $E$ üzerinden **$13$** olarak son anda kısaldığını ve yeşil optimal rotanın ($A \to C \to B \to D \to E \to F$) ortaya çıktığını gör.
+
+<DijkstraSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Doğrudan $A \to B$ gitmek 4 birim tutarken, $A \to C \to B$ dolanmak yalnızca $2 + 1 = 3$ birim tuttu! Dijkstra, kenar sayısının azlığına değil **toplam ağırlığın küçüklüğüne** bakar; bazen 5 adımlık bir rota, 3 adımlık doğrudan rotadan daha kısa olabilir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Öncelik kuyruğu karmaşıklığı ve A* araması">
+Dijkstra'nın hızı en küçük $d(u)$ seçimine bağlıdır: basit diziyle $O(|V|^2)$, **ikili yığınla** $O\big((|V| + |E|)\log |V|\big)$, **Fibonacci yığınıyla** $O(|E| + |V|\log |V|)$ sürer. Harita uygulamalarında hedefe kuş uçuşu mesafe tahmini eklenerek **A\* (A-star)** algoritmasına dönüştürülür ve ters yöndeki yollar hiç taranmaz.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Orman ve ağaç kenar sayısı">
+Birbirinden kopuk $3$ ayrı ağaçtan oluşan (buna **orman** denir) bir grafta toplam $17$ düğüm vardır. Bu ormanda toplam kaç kenar bulunur?
+
+<Fragment slot="cozum">
+**1. Adım — Her ağacın düğüm sayısını adlandır:**
+Üç ağacın düğüm sayıları $n_1, n_2, n_3$ olsun. Toplam düğüm sayısı:
+$$
+n_1 + n_2 + n_3 = 17
+$$
+
+**2. Adım — Her ağaç için $|E| = n - 1$ kuralını uygula:**
+Kenar sayıları sırasıyla $n_1 - 1$, $n_2 - 1$ ve $n_3 - 1$'dir.
+
+**3. Adım — Toplamı bul:**
+$$
+|E| = (n_1 - 1) + (n_2 - 1) + (n_3 - 1) = (n_1 + n_2 + n_3) - 3 = 17 - 3 = 14
+$$
+Genel kural: $k$ bileşenli $n$ düğümlü bir ormanda daima **$n - k$** kenar vardır! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İki aşamalı gevşetme ve gizli kısa yol">
+$S, X, Y, T$ düğümlerinden oluşan yönlü ağırlıklı bir grafta kenarlar $S \to X\,(6)$, $S \to Y\,(2)$, $Y \to X\,(3)$, $X \to T\,(2)$ ve $Y \to T\,(7)$ biçimindedir. Dijkstra algoritmasına göre $S$'den $T$'ye en kısa mesafe kaçtır ve düğümler hangi sırayla kesinleştirilir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $S \to Y \to T$ yolu $2 + 7 = 9$, $S \to X \to T$ yolu $6 + 2 = 8$ verir; acele edip $8$ diyenler $Y \to X$ geçişini kaçırır!
+
+**1. Adım — $S$ kesinleşir ($d = 0$):**
+Komşular gevşetilir: $d(X) = 6$, $d(Y) = 2$, $d(T) = \infty$.
+
+**2. Adım — En küçük açık düğüm $Y$ kesinleşir ($d = 2$):**
+- $Y \to X$: $2 + 3 = 5 < 6$ olduğundan **$d(X) = 5$** olarak güncellenir!
+- $Y \to T$: $2 + 7 = 9 < \infty$ olduğundan $d(T) = 9$ olur.
+
+**3. Adım — En küçük açık düğüm $X$ kesinleşir ($d = 5$):**
+- $X \to T$: $5 + 2 = 7 < 9$ olduğundan **$d(T) = 7$** olarak güncellenir!
+
+**4. Adım — $T$ kesinleşir ($d = 7$):**
+Kesinleşme sırası **$S, Y, X, T$**, en kısa mesafe ise $S \to Y \to X \to T$ boyunca **$7$** birimdir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki durumlardan hangisinde standart Dijkstra algoritmasının en kısa yolu doğru bulma garantisi ortadan kalkar?"
+  options={[
+    "Grafta birden fazla döngü (çevrim) bulunması",
+    "Grafta negatif ağırlıklı en az bir kenar bulunması",
+    "İki düğüm arasında eşit uzunlukta iki farklı en kısa yol olması",
+    "Kenar ağırlıklarının tam sayı yerine ondalıklı pozitif sayılar olması"
+  ]}
+  answer={1}
+  explanation="Dijkstra algoritması döngülü graflarda ve pozitif ondalıklı ağırlıklarda kusursuz çalışır; ancak negatif kenar ağırlığı varsa kesinleştirilmiş bir düğüme sonradan daha kısa bir yol çıkabileceği için yanlış sonuç verebilir."
+/>
+
+<NumericQuestion
+  question="25 düğümlü bağlı bir ağaçtaki kenar sayısı kaçtır?"
+  answer={24}
+  tolerance={0.01}
+  unit="kenar"
+  hint="n düğümlü her ağaçta tam n − 1 kenar bulunur."
+  explanation="Ağaç formülü |E| = n − 1 uyarınca 25 − 1 = 24 kenar vardır."
+/>
+
+<NumericQuestion
+  question="Simülasyondaki ağırlıklı grafta A'dan F'ye giden optimal en kısa yolun (A → C → B → D → E → F) toplam ağırlığı kaç birimdir?"
+  answer={13}
+  tolerance={0.01}
+  unit="birim"
+  hint="Kenar ağırlıklarını sırayla topla: A-C (2), C-B (1), B-D (5), D-E (2), E-F (3)."
+  explanation="2 + 1 + 5 + 2 + 3 = 13 birimdir."
+/>
+
+## Özet
+
+- **Ağaç**, döngüsüz ve bağlı en ekonomik graftır; $n$ düğümlü her ağaçta tam **$n - 1$ kenar** bulunur.
+- **Dijkstra algoritması**, her adımda en küçük mesafeli açık düğümü kesinleştirip komşularını $d(v) \leftarrow \min(d(v), d(u) + w(u, v))$ kuralıyla **gevşeterek** en kısa yolları bulur.
+- Dijkstra yalnızca **negatif olmayan** kenar ağırlıklarında ($w \ge 0$) garanti verir; negatif ağırlıklarda Bellman–Ford gerekir.

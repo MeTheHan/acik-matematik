@@ -1,0 +1,172 @@
+---
+title: "İntegral Teknikleri: Değişken Değiştirme ve Kısmi İntegrasyon"
+description: "Zincir Kuralı'nın tersi olarak u-dönüşümü (değişken değiştirme), belirli integralde sınır güncelleme, Çarpım Kuralı'nın tersi olarak kısmi integrasyon ve LAPTÜ önceliği."
+unit: integral-ve-alan
+order: 2
+duration: 20
+level: Orta
+objectives:
+  - "İç içe bileşke fonksiyonların integralini u-dönüşümü (değişken değiştirme) ile sadeleştirmek"
+  - "Belirli integrallerde değişken değiştirirken alt ve üst sınırları yeni değişkene taşımak"
+  - "Çarpım biçimindeki ifadeleri kısmi integrasyon ve LAPTÜ sırasıyla çözmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FtcAreaSim from '../../../components/sims/FtcAreaSim.astro';
+
+## Türev kurallarını geri sararsan ne elde edersin?
+
+Türev almak mekanik bir süreçtir: elinde hangi fonksiyon olursa olsun Zincir Kuralı ve Çarpım Kuralı seni mutlaka sonuca ulaştırır. İntegral almak ise bir dedektiflik oyununa benzer; çünkü önüne gelen ifadenin *hangi fonksiyonun türevi* olduğunu tersten çözmen gerekir. İşte integral teknikleri, aslında bildiğin iki büyük türev kuralının **geri sarılmış** hâlidir:
+
+1. **Zincir Kuralı'nın tersi** → **Değişken Değiştirme ($u$-dönüşümü)**
+2. **Çarpım Kuralı'nın tersi** → **Kısmi İntegrasyon**
+
+Bu iki güçlü aracı cebine koyduğunda, ilk bakışta korkutucu görünen integrallerin neredeyse tamamı tanıdık birkaç satırlık temel integrale dönüşür.
+
+### Değişken Değiştirme ($u$-Dönüşümü)
+
+Zincir Kuralı bize $\frac{d}{dx}[F(g(x))] = F'(g(x))\cdot g'(x)$ der. Her iki yanın integralini alırsak:
+
+$$
+\int f(g(x))\,g'(x)\,dx = \int f(u)\,du \qquad \bigl(u = g(x),\; du = g'(x)\,dx\bigr)
+$$
+
+Buradaki altın ipucu şudur: **integral içinde bir ifade ve onun türevinin bir katı yan yana duruyorsa**, o iç ifadeye $u$ de! Örneğin $\int 2x\cos(x^2)\,dx$ integralinde $x^2$'nin türevi $2x$ hemen yanında beklediği için $u = x^2$ seçimi harika çalışır: $du = 2x\,dx$ olur ve integral tek hamlede $\int \cos u\,du = \sin u + C = \sin(x^2) + C$ hâline gelir.
+
+Belirli integrallerde değişken değiştirirken çok temiz bir kısa yol vardır: $x$'e geri dönmek zorunda değilsin! Sadece alt ve üst sınırları $u = g(x)$ formülüyle yeni $u$ değerlerine çevir:
+
+$$
+\int_{a}^{b} f(g(x))\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du
+$$
+
+### Kısmi İntegrasyon ve LAPTÜ Sırası
+
+Peki integral içinde bir fonksiyon ile onun türevi değil de $x\cdot e^x$ veya $x\cdot \ln x$ gibi **iki farklı türden fonksiyonun çarpımı** varsa ne yaparsın? O zaman Çarpım Kuralı'nı geri sararız: $(u\cdot v)' = u'v + uv'$ eşitliğinin her iki yanını integre edip düzenlersek **kısmi integrasyon** formülü doğar:
+
+$$
+\int u\,dv = u\cdot v - \int v\,du
+$$
+
+Burada amaç, yeni oluşan $\int v\,du$ integralinin başlangıçtakinden daha basit olmasıdır. Hangi çarpana $u$ diyeceğini seçerken **LAPTÜ** öncelik sırası neredeyse her zaman kurtarıcıdır:
+
+| Öncelik | Harf | Fonksiyon Türü | Örnekler | Neden $u$ seçilir? |
+| :---: | :---: | :--- | :--- | :--- |
+| 1 | **L** | Logaritmik | $\ln x,\; \log_2 x$ | Türevi rasyonel ifadeye ($1/x$) dönüşür |
+| 2 | **A** | Ters Trigonometrik (Ark) | $\arctan x,\; \arcsin x$ | Türevi cebirsel kesre dönüşür |
+| 3 | **P** | Polinom / Cebirsel | $x,\; x^2,\; 3x+1$ | Türev aldıkça derecesi küçülüp sıfırlanır |
+| 4 | **T** | Trigonometrik | $\sin x,\; \cos x$ | Hem türevi hem integrali kolaydır |
+| 5 | **Ü** | Üstel | $e^x,\; 2^x$ | İntegrali kendisidir, $dv$ olmak için idealdir |
+
+<Callout type="formul" title="İki Büyük İntegral Tekniği">
+$$
+\text{Değişken Değiştirme:} \qquad \int_{a}^{b} f(g(x))\,g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du
+$$
+$$
+\text{Kısmi İntegrasyon:} \qquad \int u\,dv = u\cdot v - \int v\,du
+$$
+$$
+\text{Çok sık kullanılan özel sonuç:} \qquad \int \ln x\,dx = x\ln x - x + C
+$$
+</Callout>
+
+<Callout type="dikkat" title="Belirli integralde sınırları güncellemeyi unutma!">
+En sık yapılan sınav hatası, $\int_0^1 2x\sqrt{x^2 + 1}\,dx$ gibi bir integralde $u = x^2 + 1$ deyip integral sınırlarını hâlâ $0$ ve $1$ bırakarak $\int_0^1 \sqrt{u}\,du$ hesaplamaktır! Oysa $x = 0$ iken $u = 1$, $x = 1$ iken $u = 2$'dir. Doğru integral $\int_1^2 \sqrt{u}\,du$ olmalıdır. Ya sınırları mutlaka $u$'ya çevir ya da belirsiz integrali $x$'e geri döndürdükten sonra eski sınırları koy.
+</Callout>
+
+## Simülasyonla keşfet: Biriken Alan ve Ters Türev Bağlantısı
+
+İntegral teknikleriyle bulduğun her ters türev $A(x)$, geometrik olarak $f(t)$ eğrisinin altında biriken alandır ve $A(x)$'in teğet eğimi her an $f(x)$'e eşittir. Bunu 3 adımda canlı olarak doğrula:
+
+1. **Doğrusal hızdan parabolik alana:** **$f(t) = t$** seçiliyken $x$ sürgüsünü $0$'dan $4$'e kaydır; soldaki üçgen alanın $A(x) = \frac{1}{2}x^2$ parabolünü oluşturduğunu ve sağdaki teğet eğiminin her an $f(x) = x$'e eşit kaldığını gör.
+2. **Kübik ters türev:** **$f(t) = t^2$** butonuna geç; $x = 3$'te biriken alanın $A(3) = \frac{27}{3} = 9$ olduğunu ve o noktadaki teğet eğiminin $f(3) = 9$ çıktığını doğrula.
+3. **Eksi alan ters türevi düşürür:** **$f(t) = \cos(t)$** seç ve $x$ sürgüsünü $\pi/2 \approx 1{,}57$'den öteye kaydır; solda kırmızı (negatif) alan eklendikçe sağdaki $A(x) = \sin(x)$ grafiğinin aşağı eğilip azalmaya başladığını izle!
+
+<FtcAreaSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$f(t) = \cos(t)$ grafiği $t = \pi/2$'de $x$-eksenini kesip negatife geçtiği anda, sağdaki $A(x) = \sin(x)$ grafiği tam yerel maksimumuna ($1$) ulaşır ve teğet doğrusu yatay (eğim $= 0$) olur. Biriken alanın tepe noktaları, hız fonksiyonunun sıfır olduğu yerlerdir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Temel fonksiyonlarla alınamayan integraller">
+Her sürekli fonksiyonun bir ters türevi vardır (Analizin Temel Teoremi bunu garantiler), ancak bu ters türev her zaman polinom, kök, üstel, logaritma ve trigonometrik fonksiyonların sonlu bileşimiyle yazılamaz! Örneğin olasılık dağılımının kalbindeki $\int e^{-x^2}\,dx$ veya sinyal işlemedeki $\int \frac{\sin x}{x}\,dx$ integralleri **Liouville Teoremi** gereği "elementer" kapalı forma sahip değildir; bunları hesaplamak için yeni özel fonksiyonlar ($\operatorname{erf}(x)$, $\operatorname{Si}(x)$) veya sayısal integral yöntemleri (Simpson, Gauss kuadratürü) kullanılır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Belirli integralde u-dönüşümü">
+$\displaystyle \int_{0}^{2} x\sqrt{x^2 + 5}\,dx$ belirli integralini hesapla.
+
+<Fragment slot="cozum">
+**1. Adım — $u$ ve $du$ seç:**
+Kökün içindeki $x^2 + 5$ ifadesinin türevi $2x$, dışarıdaki $x$'in sabit katıdır. O hâlde:
+$$
+u = x^2 + 5 \implies du = 2x\,dx \implies x\,dx = \frac{1}{2}\,du
+$$
+
+**2. Adım — Sınırları güncelle:**
+- $x = 0 \implies u = 0^2 + 5 = 5$
+- $x = 2 \implies u = 2^2 + 5 = 9$
+
+**3. Adım — İntegrali yeni değişkende hesapla:**
+$$
+\int_{5}^{9} \frac{1}{2}\,u^{1/2}\,du = \frac{1}{2} \cdot \left[\frac{2}{3}\,u^{3/2}\right]_{5}^{9} = \frac{1}{3}\left(9^{3/2} - 5^{3/2}\right) = \frac{1}{3}\left(27 - 5\sqrt{5}\right)
+$$
+
+**Kontrol:** Sınırları değiştirdiğimiz için $x$'e dönmeye gerek kalmadı ve tek hamlede kesin sonuca ulaştık! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Kısmi integrasyonla x·eˣ ve gizli 1 çarpanı">
+$\displaystyle \int_{0}^{1} x\,e^{2x}\,dx$ belirli integralinin değerini kısmi integrasyon ile bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $e^{2x}$'in integrali $e^{2x}$ değil, **$\frac{1}{2}e^{2x}$**'tir! Üstteki $2$ katsayısını bölme olarak indirmeyi unutmak klasik bir sınav tuzağıdır.
+
+**1. Adım — LAPTÜ ile $u$ ve $dv$ seç:**
+Polinom (P) üstelden (Ü) önce gelir:
+- $u = x \implies du = dx$
+- $dv = e^{2x}\,dx \implies v = \frac{1}{2}e^{2x}$
+
+**2. Adım — Kısmi integrasyon formülünü uygula:**
+$$
+\int_{0}^{1} x\,e^{2x}\,dx = \left[\frac{1}{2}x\,e^{2x}\right]_{0}^{1} - \int_{0}^{1} \frac{1}{2}e^{2x}\,dx
+$$
+$$
+= \left(\frac{1}{2}e^2 - 0\right) - \left[\frac{1}{4}e^{2x}\right]_{0}^{1} = \frac{1}{2}e^2 - \left(\frac{1}{4}e^2 - \frac{1}{4}\right) = \frac{e^2 + 1}{4}
+$$
+
+**Kontrol:** $\frac{d}{dx}\left(\frac{1}{2}xe^{2x} - \frac{1}{4}e^{2x}\right) = \frac{1}{2}e^{2x} + xe^{2x} - \frac{1}{2}e^{2x} = xe^{2x}$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\displaystyle \int x^2 \ln x\,dx$ integralini kısmi integrasyonla çözerken LAPTÜ sırasına göre $u$ ve $dv$ nasıl seçilmelidir?"
+  options={["u = x², dv = ln x dx", "u = ln x, dv = x² dx", "u = x, dv = x ln x dx", "u = 1, dv = x² ln x dx"]}
+  answer={1}
+  explanation="LAPTÜ sırasına göre Logaritmik fonksiyon (L) Polinomdan (P) önce gelir: $u = \ln x$ seçildiğinde $du = \frac{1}{x}\,dx$ olur ve $v = \frac{x^3}{3}$ ile çarpılınca $\int \frac{x^2}{3}\,dx$ gibi çok basit bir integral verir."
+/>
+
+<NumericQuestion
+  question="$\displaystyle \int_{0}^{1} 6x\,(x^2 + 1)^2\,dx$ belirli integralinin değeri kaçtır?"
+  answer={7}
+  tolerance={0.05}
+  unit=""
+  hint="$u = x^2 + 1$ dersek $du = 2x\,dx$ ve $6x\,dx = 3\,du$ olur. Yeni sınırlar $u = 1$'den $u = 2$'ye gider."
+  explanation="$\int_1^2 3u^2\,du = [u^3]_1^2 = 8 - 1 = 7$."
+/>
+
+<NumericQuestion
+  question="$\displaystyle \int_{1}^{e} \frac{4\ln x}{x}\,dx$ belirli integralinin değeri kaçtır?"
+  answer={2}
+  tolerance={0.05}
+  unit=""
+  hint="$u = \ln x$ seç; $du = \frac{1}{x}\,dx$ ve sınırlar $u(1) = 0$, $u(e) = 1$ olur."
+  explanation="$\int_0^1 4u\,du = [2u^2]_0^1 = 2 - 0 = 2$."
+/>
+
+## Özet
+
+- **Değişken değiştirme ($u$-dönüşümü)**, Zincir Kuralı'nın tersidir; bir iç fonksiyon ile türevinin çarpımını tek adımda sadeleştirir.
+- Belirli integrallerde $u$-dönüşümü yaparken alt ve üst sınırları mutlaka $g(a)$ ve $g(b)$ olarak güncelle.
+- **Kısmi integrasyon** ($\int u\,dv = uv - \int v\,du$), Çarpım Kuralı'nın tersidir ve $u$ seçiminde **LAPTÜ** sırası en güvenilir rehberdir.

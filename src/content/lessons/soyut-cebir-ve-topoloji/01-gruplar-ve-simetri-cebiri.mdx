@@ -1,0 +1,156 @@
+---
+title: "Gruplar, Simetri Cebiri ve Dihedral Grup D₃"
+description: "Soyut cebire giriş: grup aksiyomları, değişmeli ve değişmeli olmayan yapılar, modüler gruplar ve eşkenar üçgenin dihedral simetri grubu D₃."
+unit: soyut-cebir-ve-topoloji
+order: 1
+duration: 18
+level: Orta
+objectives:
+  - "Bir küme ve işlemin grup oluşturması için gereken dört temel aksiyomu (kapalılık, birleşme, birim, ters) kontrol etmek"
+  - "Değişmeli (Abelyen) ve değişmeli olmayan gruplar arasındaki farkı örneklerle ayırt etmek"
+  - "Eşkenar üçgenin simetri grubu D₃'te döndürme (r) ve yansıma (s) bileşkelerini hesaplayıp r · s ≠ s · r ilişkisini göstermek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SymmetryGroupSim from '../../../components/sims/SymmetryGroupSim.astro';
+
+## Rubik küpü, kar tanesi ve sayılar arasındaki gizli bağ nedir?
+
+Bir kar tanesine baktığında altı kollu kusursuz bir simetri görürsün. Bir Rubik küpünü çevirdiğinde yüzler yer değiştirir ama küp hâlâ küptür. Tam sayıları topladığında sonuç yine tam sayıdır ve her adım geri alınabilir. İlk bakışta bambaşka görünen bu üç dünyanın arkasında modern matematiğin en güçlü kavramı yatar: **grup (group)** yapısı!
+
+Soyut cebir, "ne ile işlem yaptığımızdan" çok "işlemin hangi kurallara uyduğuna" odaklanır. Tıpkı satranç taşlarının malzemesinin oyunun kurallarını değiştirmemesi gibi, soyut cebirde de elemanların sayı mı yoksa döndürme hareketi mi olduğu değil, birbirleriyle nasıl birleştiği önemlidir. 19. yüzyılda Évariste Galois, beşinci derece denklemlerin genel kök formülünün olmadığını simetri gruplarıyla kanıtladı; bugün ise fizikçiler temel parçacıkları grup teorisiyle sınıflandırır.
+
+### Grup Nedir? Dört Altın Aksiyom
+
+Boş olmayan bir $G$ kümesi ve üzerindeki bir $\ast$ işlemi için $(G, \ast)$ ikilisine **grup** denmesi şu dört koşula bağlıdır:
+
+1. **Kapalılık:** Her $a, b \in G$ için $a \ast b \in G$ olmalıdır.
+2. **Birleşme:** Her $a, b, c \in G$ için $(a \ast b) \ast c = a \ast (b \ast c)$ sağlanmalıdır.
+3. **Birim eleman:** Öyle bir $e \in G$ vardır ki her $a \in G$ için $a \ast e = e \ast a = a$ olur.
+4. **Ters eleman:** Her $a \in G$ için $a \ast a^{-1} = a^{-1} \ast a = e$ sağlayan bir $a^{-1} \in G$ vardır.
+
+Bu kurallar arasında **değişme özelliği** ($a \ast b = b \ast a$) yoktur! Değişme özelliğini de sağlayan gruplara **Abelyen (değişmeli) grup** denir. Doğadaki pek çok simetri ise değişmeli **değildir**: önce çorap sonra ayakkabı giymekle, tersini yapmak aynı sonucu vermez!
+
+| Yapı $(G, \ast)$ | Grup mu? | Birim Eleman $e$ | Değişmeli (Abelyen) mi? | Açıklama |
+| :--- | :---: | :---: | :---: | :--- |
+| $(\mathbb{Z}, +)$ | **Evet** | $0$ | Evet | Her $n$'nin tersi $-n$ kümededir |
+| $(\mathbb{N}, +)$ | **Hayır** | $0$ | — | $3$'ün tersi $-3 \notin \mathbb{N}$ (ters yok) |
+| $(\mathbb{R} \setminus \{0\}, \cdot)$ | **Evet** | $1$ | Evet | $0$ hariç her sayının tersi $1/x$ vardır |
+| $(\mathbb{Z}_n, +)$ | **Evet** | $0$ | Evet | Saat aritmetiği: $a$'nın tersi $n - a$ |
+| $(D_3, \circ)$ | **Evet** | $0^\circ$ (hareketsiz) | **Hayır** | $r \cdot s \neq s \cdot r$ (en küçük non-Abelyen grup) |
+
+### Eşkenar Üçgenin Simetri Grubu: Dihedral Grup $D_3$
+
+Köşeleri $1, 2, 3$ diye etiketlenmiş bir eşkenar üçgeni döndürüp veya ters çevirip aynı çerçeveye tam oturtmanın 6 yolu vardır:
+
+- **3 döndürme:** $e$ ($0^\circ$), $r$ (saat yönünün tersine $120^\circ$) ve $r^2$ ($240^\circ$). Üçüncü dönüş başa getirir: $r^3 = e$.
+- **3 yansıma:** Dikey eksene göre yansımaya $s$ dersek $s^2 = e$ olur. Diğer iki yansıma ise $r \cdot s$ ve $r^2 \cdot s$'dir.
+
+Böylece $D_3 = \{e, r, r^2, s, rs, r^2s\}$ tam **6 elemandan** oluşur. İşlemler **sağdan sola** uygulanır: $r \cdot s$ önce $s$, sonra $r$ demektir. Sırayı değiştirip $s \cdot r$ yaptığında bambaşka bir dizilim elde edersin: $s \cdot r = r^2 \cdot s \neq r \cdot s$!
+
+<Callout type="formul" title="Grup Aksiyomları ve D₃ Dihedral Grubunun Temel Bağıntıları">
+$$
+\text{Grup için: Kapalılık, Birleşme, } \exists e,\ \forall a\ \exists a^{-1} \quad\text{ve}\quad |D_n| = 2n
+$$
+$$
+D_3 = \{e,\ r,\ r^2,\ s,\ rs,\ r^2s\} \qquad r^3 = e, \quad s^2 = e, \quad s \cdot r = r^2 \cdot s
+$$
+</Callout>
+
+<Callout type="dikkat" title="Bileşke sırasını karıştırma: r · s ile s · r farklıdır!">
+Sayılarla büyüdüğümüz için $a \cdot b = b \cdot a$ yazmaya alışkınızdır; fakat simetri gruplarında bu seni hataya düşürür! $r \cdot s$ ifadesinde **en sağdaki** $s$ önce uygulanır, ardından $r$ gelir. Bir çarpımın tersinde de sıra döner: $(a \cdot b)^{-1} = b^{-1} \cdot a^{-1}$.
+</Callout>
+
+## Simülasyonla keşfet: Eşkenar Üçgenin Simetri Grubu $D_3$
+
+Aşağıdaki simülasyonda $D_3$ grubunun değişmeli olmadığını 3 adımda gözlemle:
+
+1. **Döndürme döngüsü:** **`r: 120° Döndür`** butonuna 3 kez bas; köşelerin $(1,2,3) \to (3,1,2) \to (2,3,1) \to (1,2,3)$ ile başa ($r^3 = e$) döndüğünü gör.
+2. **Sırayı boz ($r \cdot s \neq s \cdot r$):** **`Demo: Önce s, sonra r (r·s)`** ile **`Demo: Önce r, sonra s (s·r)`** butonlarını karşılaştır: $(2, 1, 3)$ ile $(3, 2, 1)$ farklıdır!
+3. **Yansımanın tersi:** **`Sıfırla (e)`** yapıp **`s: Yansıt`** butonuna iki kez bas; $s^2 = e$ olduğunu ve sağdaki 6 elemanlı $D_3$ tablosunu takip et.
+
+<SymmetryGroupSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Döndürmeler kendi içinde değişmelidir, fakat bir döndürme ile bir yansımayı karıştırdığında sıra sonucu değiştirir. $D_3$, matematikteki **en küçük değişmeli olmayan gruptur**.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Lagrange Teoremi ve Cayley Eşyapısı">
+Sonlu bir $G$ grubunun her $H$ altgrubunun mertebesi $|G|$'yi böler (**Lagrange Teoremi**). $|D_3| = 6$ olduğundan altgrup mertebeleri yalnızca $1, 2, 3, 6$ olabilir. Ayrıca $D_3$, 3 köşenin tüm permütasyonlarını ürettiği için simetrik grup $S_3$ ile **izomorfiktir** ($D_3 \cong S_3$).
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Modüler toplama grubunda ters ve mertebe">
+$(\mathbb{Z}_6, +)$ grubunda $a = 4$ elemanının tersini ($a^{-1}$) ve mertebesini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Ters eleman:**
+Birim eleman $e = 0$ olduğundan $4 + b \equiv 0 \pmod{6}$ sağlayan $b$'yi bulalım:
+$$
+4 + 2 = 6 \equiv 0 \pmod{6} \implies 4^{-1} = 2
+$$
+
+**2. Adım — Mertebe:**
+$4$'ü kendisiyle mod $6$'da toplayalım: $1 \cdot 4 \equiv 4$, $2 \cdot 4 \equiv 2$, $3 \cdot 4 \equiv 0 \pmod{6}$. Mertebe **$3$**'tür.
+
+**Kontrol:** $3$, grubun mertebesi $6$'yı tam böler. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): D₃ grubunda bileşke sadeleştirme">
+$D_3$ grubunda $r^3 = e$, $s^2 = e$ ve $s \cdot r = r^2 \cdot s$ olduğuna göre $r \cdot s \cdot r^2$ ifadesini sadeleştir.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $D_3$ değişmeli olmadığı için $s$ ile $r^2$'nin yerini doğrudan değiştiremezsin; $s \cdot r = r^2 \cdot s$ kuralını adım adım kullanmalısın.
+
+**1. Adım — $s \cdot r^2$ parçasını düzenle:**
+$$
+s \cdot r^2 = (s \cdot r) \cdot r = r^2 \cdot (s \cdot r) = r^2 \cdot (r^2 \cdot s) = r^4 \cdot s = r \cdot s
+$$
+
+**2. Adım — Baştaki $r$ ile birleştir:**
+$$
+r \cdot s \cdot r^2 = r \cdot (r \cdot s) = r^2 \cdot s
+$$
+
+**Kontrol:** $(1,2,3) \xrightarrow{r^2} (2,3,1) \xrightarrow{s} (2,1,3) \xrightarrow{r} (3,2,1) = r^2 s$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki küme ve işlem ikililerinden hangisi bir grup oluşturmaz?"
+  options={[
+    "Tam sayılar ve toplama: (ℤ, +)",
+    "Sıfırdan farklı gerçel sayılar ve çarpma",
+    "Doğal sayılar ve toplama: (ℕ, +)",
+    "Eşkenar üçgenin simetrileri: (D₃, ∘)"
+  ]}
+  answer={2}
+  explanation="Doğal sayılar kümesinde (ℕ, +) birim eleman 0'dır; ancak 0 dışındaki hiçbir doğal sayının (örneğin 5'in) toplamsal tersi (−5) doğal sayı değildir. Ters eleman aksiyomu bozulduğu için grup olmaz."
+/>
+
+<NumericQuestion
+  question="Düzgün bir beşgenin tüm döndürme ve yansıma simetrilerinden oluşan dihedral grup D₅ toplam kaç elemandan oluşur?"
+  answer={10}
+  tolerance={0.01}
+  unit=""
+  hint="Düzgün n-genin dihedral grubu |Dₙ| = 2n (n döndürme + n yansıma) elemanlıdır."
+  explanation="Düzgün beşgenin 5 döndürme (0°, 72°, 144°, 216°, 288°) ve 5 eksen yansıması olmak üzere toplam 2 · 5 = 10 simetrisi vardır."
+/>
+
+<NumericQuestion
+  question="Modüler toplama grubu (ℤ₁₂, +) içinde 5 elemanının tersi kaçtır?"
+  answer={7}
+  tolerance={0.01}
+  unit=""
+  hint="5 + x ≡ 0 (mod 12) koşulunu sağlayan 0 ile 11 arasındaki x değerini bul."
+  explanation="5 + 7 = 12 ≡ 0 (mod 12) olduğundan (ℤ₁₂, +) grubunda 5'in tersi 7'dir."
+/>
+
+## Özet
+
+- Bir $(G, \ast)$ yapısının **grup** olması için **kapalılık**, **birleşme**, **birim eleman ($e$)** ve **her elemanın tersi** koşulları eksiksiz sağlanmalıdır.
+- İşlem sırası sonucu değiştirmiyorsa grup **Abelyen (değişmeli)**, değiştiriyorsa **değişmeli olmayan** gruptur.
+- Eşkenar üçgenin simetri grubu $D_3$, $r^3 = e$, $s^2 = e$ ve $s \cdot r = r^2 \cdot s$ kurallarıyla yönetilen 6 elemanlı en küçük değişmeli olmayan gruptur.

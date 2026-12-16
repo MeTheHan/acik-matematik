@@ -1,0 +1,154 @@
+---
+title: "Toplam-Fark ve Yarım Açı Özdeşlikleri"
+description: İki açının toplam ve fark formülleri, yarım açı (iki kat açı) özdeşlikleri, sin(α+β) ≠ sin α + sin β tuzağı ve trigonometrik denklemlerin temelleri.
+unit: trigonometri
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - Sinüs, kosinüs ve tanjant toplam-fark formülleriyle $15^\circ$ ve $75^\circ$ gibi açıların tam değerlerini hesaplamak
+  - $\alpha = \beta$ özel durumundan $\sin 2\alpha$, $\cos 2\alpha$ (üç biçimi) ve $\tan 2\alpha$ yarım açı formüllerini türetmek
+  - Toplam-fark ve yarım açı özdeşliklerini kullanarak karmaşık trigonometrik ifadeleri ve denklemleri sadeleştirmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TrigIdentitySim from '../../../components/sims/TrigIdentitySim.astro';
+
+## $\sin 75^\circ$ değerini hesap makinesi olmadan nasıl bulursun?
+
+$30^\circ$, $45^\circ$ ve $60^\circ$'nin sinüs ve kosinüs değerlerini avucunun içi gibi biliyorsun. Peki $75^\circ = 45^\circ + 30^\circ$ veya $15^\circ = 45^\circ - 30^\circ$ sorulduğunda insanın içinden geçen ilk dürtü "$\sin(45^\circ + 30^\circ) = \sin 45^\circ + \sin 30^\circ$ olsun!" demektir. Ama dur bir saniye: $\sin 45^\circ + \sin 30^\circ \approx 0{,}707 + 0{,}500 = 1{,}207$ çıkar! Oysa hiçbir gerçel açının sinüsü $1$'i aşamaz!
+
+Demek ki sinüs ve kosinüs **doğrusal fonksiyon değildir** — toplama üzerine dağılmazlar. Bunun yerine iki açıyı birleştirdiğimizde, döndürme geometrisinin ortaya çıkardığı harika bir çapraz çarpım dengesi devreye girer: **toplam-fark özdeşlikleri**. Üstelik bu formüllerde $\beta = \alpha$ yazdığın anda, ezberlemeye bile gerek kalmadan tüm **yarım açı (iki kat açı)** formülleri avucuna düşer!
+
+### Toplam-Fark Formülleri: Ezberlemeden Akılda Tutma Yöntemi
+
+Toplam ve fark formüllerinin ritmini bir kez yakaladığında asla karıştırmazsın:
+- **Sinüs "paylaşımcı"dır** ($\sin\cos \pm \cos\sin$) ve **işareti korur** ($+ \to +$, $- \to -$).
+- **Kosinüs "bencil"dir** ($\cos\cos \mp \sin\sin$) ve **işareti ters çevirir** ($+ \to -$, $- \to +$).
+
+| Özdeşlik Ailesi | Toplam / İki Kat Formülü | Fark / Alternatif Biçim |
+| :--- | :--- | :--- |
+| **Sinüs Toplam-Fark** | $\sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta$ | $\sin(\alpha - \beta) = \sin\alpha\cos\beta - \cos\alpha\sin\beta$ |
+| **Kosinüs Toplam-Fark** | $\cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta$ | $\cos(\alpha - \beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta$ |
+| **Tanjant Toplam-Fark** | $\tan(\alpha + \beta) = \frac{\tan\alpha + \tan\beta}{1 - \tan\alpha\tan\beta}$ | $\tan(\alpha - \beta) = \frac{\tan\alpha - \tan\beta}{1 + \tan\alpha\tan\beta}$ |
+| **Sinüs Yarım Açı** | $\sin 2\alpha = 2\sin\alpha\cos\alpha$ | $\sin\alpha = 2\sin(\alpha/2)\cos(\alpha/2)$ |
+| **Kosinüs Yarım Açı** | $\cos 2\alpha = \cos^2\alpha - \sin^2\alpha$ | $= 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha$ |
+| **Tanjant Yarım Açı** | $\tan 2\alpha = \frac{2\tan\alpha}{1 - \tan^2\alpha}$ | $\tan\alpha = \frac{2\tan(\alpha/2)}{1 - \tan^2(\alpha/2)}$ |
+
+### $\cos 2\alpha$'nın Üç Yüzü ve "$1$'i Yok Etme" Sanatı
+
+Sınavların ve kalkülüsün en çok kullandığı silah **$\cos 2\alpha$** özdeşliğidir. $\cos^2\alpha + \sin^2\alpha = 1$ eşitliğini kullanarak tek bir formülden üç sürüm üretiriz:
+1. $\cos 2\alpha = \cos^2\alpha - \sin^2\alpha$
+2. $\cos 2\alpha = 2\cos^2\alpha - 1 \implies \mathbf{1 + \cos 2\alpha = 2\cos^2\alpha}$
+3. $\cos 2\alpha = 1 - 2\sin^2\alpha \implies \mathbf{1 - \cos 2\alpha = 2\sin^2\alpha}$
+
+Bir soruda $\cos 2\alpha$'nın yanında **$+1$** görüyorsan $2\cos^2\alpha - 1$ sürümünü, **$-1$** görüyorsan (veya $1 - \cos 2\alpha$ varsa) $1 - 2\sin^2\alpha$ sürümünü seç ki o inatçı $1$'ler anında birbirini götürsün!
+
+<Callout type="formul" title="Yarım Açı ve Derece İndirgeme Kısayolları">
+$$
+\sin 2\alpha = 2\sin\alpha\cos\alpha \qquad\qquad \cos 2\alpha = 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha
+$$
+$$
+\sin^2\alpha = \frac{1 - \cos 2\alpha}{2} \qquad\qquad \cos^2\alpha = \frac{1 + \cos 2\alpha}{2}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Klasik sınav tuzağı: sin(α + β) ≠ sin α + sin β ve sin 2α ≠ 2 sin α!">
+Trigonometrik fonksiyonlar parantez içine dağılmaz! $\sin(30^\circ + 60^\circ) = \sin 90^\circ = 1$'dir; oysa $\sin 30^\circ + \sin 60^\circ = 0{,}5 + 0{,}866 = 1{,}366 > 1$ olur! Benzer şekilde $\sin 2\alpha$ ifadesi $2\sin\alpha$ değildir; yanında mutlaka **$\cos\alpha$** çarpanı bulunur ($\sin 2\alpha = 2\sin\alpha\cos\alpha$).
+</Callout>
+
+## Simülasyonla keşfet: Toplam Formülü vs. Klasik Tuzak
+
+Aşağıdaki etkileşimli stüdyoda $\sin(\alpha + \beta)$ formülünün iki parçasını ve klasik $\sin\alpha + \sin\beta$ tuzağını 3 adımda gözlemle:
+
+1. **$75^\circ$ tuzağını yakala:** Başlangıç ayarında ($\alpha = 30^\circ, \beta = 45^\circ$) yeşil $\sin(75^\circ) = 0{,}966$ çubuğunun ortadaki mavi ($\sin 30^\circ \cos 45^\circ$) + turuncu ($\cos 30^\circ \sin 45^\circ$) yığılmış çubuğuna **bire bir eşit** olduğunu, kırmızı $\sin 30^\circ + \sin 45^\circ$ çubuğunun ise $1{,}207$ ile imkânsız bölgeye taştığını gör.
+2. **Yarım açı moduna geç:** Sürgüleri $\alpha = 30^\circ$ ve $\beta = 30^\circ$ yaparak $\alpha = \beta$ eşitle; mavi ve turuncu parçaların birbirine eşit ($0{,}433 + 0{,}433 = 0{,}866 = \sin 60^\circ$) olduğunu ve yarım açı formülü $2\sin 30^\circ\cos 30^\circ$'nin gözünün önünde canlandığını izle!
+3. **Zirve hatayı gör:** $\alpha = 60^\circ$ ve $\beta = 60^\circ$ yap; gerçek $\sin(120^\circ) = 0{,}866$ iken yanlış toplam $1{,}732$'ye fırlayıp neredeyse iki katına çıkar!
+
+<TrigIdentitySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$\sin(\alpha + \beta)$ iki parçanın toplamıdır: $\sin\alpha$ terimi $\cos\beta$ ile, $\sin\beta$ terimi $\cos\alpha$ ile "frenlenir". Bu frenleme sayesinde toplam asla $1$ sınırını aşmaz ve $\alpha = \beta$ olduğunda iki parça özdeşleşerek $2\sin\alpha\cos\alpha$ verir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: 2B döndürme matrisi ve integral">
+Lineer cebirde bir vektörü $\alpha$ açısı kadar döndüren matris $R(\alpha) = \begin{pmatrix}\cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha\end{pmatrix}$'dır. Önce $\alpha$, sonra $\beta$ döndürmek $R(\beta)R(\alpha) = R(\alpha + \beta)$ matris çarpımına karşılık gelir ve matris çarpımının girdileri **doğrudan kosinüs ve sinüs toplam formüllerini** verir! Kalkülüste ise $\int \sin^2 x\,dx$ gibi integraller $\frac{1 - \cos 2x}{2}$ derece indirgeme özdeşliğiyle saniyeler içinde çözülür.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Toplam formülüyle sin 75° ve tersten tanıma">
+**a)** $\sin 75^\circ$ değerini köklü olarak hesapla.
+**b)** $\cos 50^\circ \cos 10^\circ - \sin 50^\circ \sin 10^\circ$ ifadesinin tam değeri nedir?
+
+<Fragment slot="cozum">
+**a) $75^\circ = 45^\circ + 30^\circ$ yaz:**
+$$
+\sin 75^\circ = \sin(45^\circ + 30^\circ) = \sin 45^\circ \cos 30^\circ + \cos 45^\circ \sin 30^\circ
+$$
+$$
+= \frac{\sqrt{2}}{2} \cdot \frac{\sqrt{3}}{2} + \frac{\sqrt{2}}{2} \cdot \frac{1}{2} = \frac{\sqrt{6} + \sqrt{2}}{4} \approx 0{,}966
+$$
+
+**b) Formülü tersten tanı:**
+$\cos\alpha\cos\beta - \sin\alpha\sin\beta = \cos(\alpha + \beta)$ olduğundan:
+$$
+\cos 50^\circ \cos 10^\circ - \sin 50^\circ \sin 10^\circ = \cos(50^\circ + 10^\circ) = \cos 60^\circ = \frac{1}{2}
+$$
+✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): 1'i yok etme ve yarım açı zinciri">
+$\frac{1 - \cos 40^\circ}{\sin 40^\circ}$ ifadesini tek bir trigonometrik oran cinsinden en sade biçimde yaz; ardından $\sin x + \cos x = \frac{4}{3}$ ise $\sin 2x$ değerini bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $\cos 40^\circ$ için yanlış yarım açı sürümünü seçersen $1$ gitmez; $1 - \cos 40^\circ$ gördüğünde mutlaka $\cos 40^\circ = 1 - 2\sin^2 20^\circ$ yazmalısın!
+
+**1. Bölüm — $1$'i yok et:**
+$$
+\frac{1 - (1 - 2\sin^2 20^\circ)}{2\sin 20^\circ \cos 20^\circ} = \frac{2\sin^2 20^\circ}{2\sin 20^\circ \cos 20^\circ} = \frac{\sin 20^\circ}{\cos 20^\circ} = \tan 20^\circ
+$$
+
+**2. Bölüm — İki tarafın karesini al:**
+$$
+(\sin x + \cos x)^2 = \left(\frac{4}{3}\right)^2 \implies \underbrace{\sin^2 x + \cos^2 x}_{1} + \underbrace{2\sin x\cos x}_{\sin 2x} = \frac{16}{9}
+$$
+$$
+1 + \sin 2x = \frac{16}{9} \implies \sin 2x = \frac{16}{9} - 1 = \frac{7}{9}
+$$
+✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\sin 15^\circ \cdot \cos 15^\circ$ çarpımının değeri aşağıdakilerden hangisidir?"
+  options={["1/4", "1/2", "√3/4", "√2/2"]}
+  answer={0}
+  explanation="sin 2α = 2 sin α cos α olduğundan sin 15° cos 15° = (1/2) sin 30° = (1/2)(1/2) = 1/4."
+/>
+
+<NumericQuestion
+  question="$\cos\alpha = \frac{3}{5}$ olduğuna göre $\cos 2\alpha$ değerinin ondalık karşılığı kaçtır?"
+  answer={-0.28}
+  tolerance={0.01}
+  unit=""
+  hint="cos 2α = 2 cos²α - 1 formülünü doğrudan kullan."
+  explanation="cos 2α = 2(3/5)² - 1 = 2(9/25) - 1 = 18/25 - 25/25 = -7/25 = -0,28."
+/>
+
+<NumericQuestion
+  question="$\tan\alpha = 2$ ve $\tan\beta = 3$ olduğuna göre $\tan(\alpha - \beta)$ değeri kaçtır?"
+  answer={-0.14}
+  tolerance={0.01}
+  unit=""
+  hint="tan(α - β) = (tan α - tan β) / (1 + tan α · tan β) formülünde değerleri yerine koy (sonuç -1/7)."
+  explanation="tan(α - β) = (2 - 3) / (1 + 2·3) = -1/7 ≈ -0,143."
+/>
+
+## Özet
+
+- Sinüs toplam-fark formülü **paylaşımcı ve işaret koruyucudur** ($\sin\alpha\cos\beta \pm \cos\alpha\sin\beta$), kosinüs ise **bencil ve işaret çeviricidir** ($\cos\alpha\cos\beta \mp \sin\alpha\sin\beta$).
+- $\alpha = \beta$ alınarak **$\sin 2\alpha = 2\sin\alpha\cos\alpha$** ve **$\cos 2\alpha = \cos^2\alpha - \sin^2\alpha = 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha$** yarım açı özdeşlikleri doğrudan türetilir.
+- $1 \pm \cos 2\alpha$ ifadelerinde doğru $\cos 2\alpha$ sürümünü seçerek $1$'i yok etmek, hem sadeleştirme hem integral sorularının anahtarıdır.

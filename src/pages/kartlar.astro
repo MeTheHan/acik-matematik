@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { units } from '../data/units';
+
+const cards = [
+  { u: 'mantik-ve-kumeler', f: 'p ⇒ q koşullu önermesi yalnızca hangi durumda YANLIŞ (0) olur?', b: 'p = 1 ve q = 0 (1 ⇒ 0 ≡ 0)! Söz verip tutmamak gibidir; diğer 3 durumda daima 1’dir.' },
+  { u: 'mantik-ve-kumeler', f: 'Matematiksel tümevarım ispatının 2 zorunlu adımı nedir?', b: '1) Taban Adımı (n = 1 için doğru), 2) Tümevarım Adımı (n = k doğruysa n = k + 1 de doğrudur — domino etkisi!).' },
+  { u: 'mantik-ve-kumeler', f: 'n elemanlı bir kümenin toplam alt küme ve öz alt küme sayısı kaçtır?', b: 'Toplam alt küme = 2ⁿ, öz alt küme (kendisi hariç) = 2ⁿ − 1.' },
+  { u: 'sayilar-ve-bolunebilme', f: '√2 neden rasyonel (a/b) bir sayı olamaz?', b: 'Çelişkiyle ispat: a/b en sade kesir kabul edilirse hem a hem b’nin çift çıkması gerekir — çelişki!' },
+  { u: 'sayilar-ve-bolunebilme', f: '1 neden asal sayı kabul edilmez?', b: '1 asal olsaydı her sayının asal çarpanlara ayrılışı tek olmazdı (Aritmetiğin Temel Teoremi bozulurdu)!' },
+  { u: 'sayilar-ve-bolunebilme', f: 'İki pozitif tam sayının EBOB ve EKOK çarpımı neye eşittir?', b: 'EBOB(a, b) · EKOK(a, b) = a · b!' },
+  { u: 'denklemler-ve-esitsizlikler', f: 'İkinci derece denklemde Δ = b² − 4ac < 0 ne anlama gelir?', b: 'Reel kök yoktur! Parabol x-eksenini kesmez; iki karmaşık eşlenik kök vardır.' },
+  { u: 'denklemler-ve-esitsizlikler', f: 'Bir eşitsizliğin iki tarafı negatif bir sayıyla çarpılırsa ne olur?', b: 'Eşitsizlik YÖN DEĞİŞTİRİR (< işareti > olur)! Negatif çarpmada yön çevirmemek en klasik sınav hatasıdır.' },
+  { u: 'denklemler-ve-esitsizlikler', f: '|x − c| < r eşitsizliğinin sayı doğrusundaki geometrik anlamı nedir?', b: 'c merkez noktasına uzaklığı r’den küçük olan tüm noktalar: (c − r, c + r) açık aralığı!' },
+  { u: 'fonksiyonlar', f: 'Düşey doğru testi ile yatay doğru testi neyi ölçer?', b: 'Düşey doğru testi FONKSİYON olup olmadığını, yatay doğru testi ise BİREBİR (terslenebilir) olup olmadığını ölçer!' },
+  { u: 'fonksiyonlar', f: 'f(x) ve f⁻¹(x) grafikleri hangi doğruya göre simetriktir?', b: 'y = x birinci açıortay doğrusuna göre! (a, b) noktası (b, a) noktasına taşınır.' },
+  { u: 'fonksiyonlar', f: 'y = f(x − 3) grafiği y = f(x)’e göre hangi yöne kayar?', b: '3 birim SAĞA! Çünkü aynı f(0) çıktısını almak için artık x = 3 vermek gerekir.' },
+  { u: 'polinomlar-ve-parabol', f: 'P(x) polinomunun (x − a) ile bölümünden kalan nasıl 1 saniyede bulunur?', b: 'Kalan Teoremi: Kalan = P(a)! Eğer P(a) = 0 ise (x − a) polinomun tam çarpanıdır.' },
+  { u: 'polinomlar-ve-parabol', f: 'Polinom grafiğinde tek katlı ve çift katlı kök farkı nedir?', b: 'Tek katlı kök (m=1, 3) x-eksenini KESİP geçer; çift katlı kök (m=2, 4) eksene TEĞET olup geri döner!' },
+  { u: 'polinomlar-ve-parabol', f: 'y = ax² + bx + c parabolünün tepe noktası T(r, k) nasıl bulunur?', b: 'Simetri ekseni r = −b / (2a), tepe değeri k = f(r)! Optimizasyonun kalbidir.' },
+  { u: 'ustel-ve-logaritma', f: 'log_a(x) ifadesinin reel sayılarda tanımlı olması için 3 şart nedir?', b: '1) x > 0 (içi pozitif), 2) a > 0 (taban pozitif), 3) a ≠ 1 (taban 1 olamaz)!' },
+  { u: 'ustel-ve-logaritma', f: '72 Kuralı neyi 1 saniyede tahmin eder?', b: 'Yıllık %r bileşik büyüme hızında bir miktarın 2 katına çıkma süresini: t ≈ 72 / r yıl! (ln 2 ≈ 0,693’ten gelir).' },
+  { u: 'ustel-ve-logaritma', f: 'Logaritma neden çarpma işlemini toplamaya çevirir?', b: 'Çünkü logaritma üs (kuvvet) demektir ve aynı tabanda çarpma yapılırken üsler TOPLANIR (aᵐ · aⁿ = aᵐ⁺ⁿ)!' },
+  { u: 'trigonometri', f: 'sin(α + β) neden sin(α) + sin(β) DEĞİLDİR?', b: 'Sinüs doğrusal değildir (ör. sin(90° + 90°) = 0 ≠ 1 + 1 = 2)! Doğrusu: sin α cos β + cos α sin β.' },
+  { u: 'trigonometri', f: '1 radyan yaklaşık kaç derecedir ve tanımı nedir?', b: '≈ 57,3°! Bir çemberde yarıçap (r) uzunluğundaki yayı gören merkez açıya tam 1 radyan denir (π rad = 180°).' },
+  { u: 'trigonometri', f: 'Kosinüs teoremi hangi üçgenlerde geçerlidir?', b: 'TÜM üçgenlerde (dar, dik, geniş)! C = 90° olduğunda cos 90° = 0 olduğu için Pisagor teoremine indirgenir.' },
+  { u: 'diziler-ve-seriler', f: '1/2 + 1/4 + 1/8 + 1/16 + … sonsuz toplamı neden tam 1 eder?', b: 'İlk terim a = 1/2, ortak oran r = 1/2 (|r| < 1): S_∞ = (1/2) / (1 − 1/2) = 1 (Zeno karesi dolar!).' },
+  { u: 'diziler-ve-seriler', f: 'Terimleri sıfıra giden her sonsuz seri yakınsar mı?', b: 'HAYIR! Harmonik seri (1 + 1/2 + 1/3 + …) terimleri 0’a gitse de sonsuza IRAKSAR!' },
+  { u: 'diziler-ve-seriler', f: 'Taylor serisi hesap makinelerinin sin(x) veya eˣ hesaplamasını nasıl sağlar?', b: 'Aşkın fonksiyonları yalnızca toplama ve çarpma içeren sonsuz bir polinoma çevirerek!' },
+  { u: 'sayma-ve-olasilik', f: 'Permütasyon P(n,r) ile Kombinasyon C(n,r) arasındaki tek fark nedir?', b: 'Permütasyonda SIRA ÖNEMLİDİR (yarış podyumu); kombinasyonda sıra önemsizdir (ekip seçimi): C(n,r) = P(n,r) / r!.' },
+  { u: 'sayma-ve-olasilik', f: 'Nadir bir hastalıkta %99 doğru test pozitif çıkınca hasta olma ihtimali neden %99 değildir?', b: 'Sağlıklı nüfus çok büyük olduğu için %1’lik yanlış pozitif sayısı gerçek hasta sayısını geçebilir (Bayes taban oranı tuzağı!).' },
+  { u: 'sayma-ve-olasilik', f: 'Binom açılımında (a + b)ⁿ ifadesinin kaç terimi vardır?', b: 'n + 1 terimi vardır ve katsayıları Pascal üçgeninin n. satırından C(n, r) ile gelir!' },
+  { u: 'karmasik-sayilar', f: 'Karmaşık düzlemde bir sayıyı i ile çarpmak geometrik olarak ne yapar?', b: 'Orijin etrafında saat yönünün tersine tam 90° döndürür! İki kez çarpınca (i² = −1) 180° döner.' },
+  { u: 'karmasik-sayilar', f: 'z = a + bi sayısının modülü |z| nedir ve eşleniğiyle çarpımı ne verir?', b: '|z| = √(a² + b²) (orijine uzaklık); z · z̄ = a² + b² = |z|² (her zaman negatif olmayan reel sayı!).' },
+  { u: 'karmasik-sayilar', f: 'De Moivre teoremine göre zⁿ = 1 denkleminin karmaşık düzlemdeki kökleri ne oluşturur?', b: 'Birim çember üzerine eşit aralıklarla (360°/n) dizilmiş düzgün bir n-genin köşelerini!' },
+  { u: 'ucgenler-ve-cokgenler', f: 'İki benzer çokgenin kenarları 2 katına çıkarsa alanları ve hacimleri (3B) kaç katına çıkar?', b: 'Alan 2² = 4 katına, 3B hacim ise 2³ = 8 katına çıkar! (k, k², k³ kuralı).' },
+  { u: 'ucgenler-ve-cokgenler', f: 'Üçgende Euler Doğrusu hangi üç merkezi tek bir çizgide birleştirir?', b: 'Ağırlık Merkezi (G), Çevrel Çember Merkezi (O) ve Diklik Merkezi (H) — üstelik |HG| = 2|GO|!' },
+  { u: 'ucgenler-ve-cokgenler', f: 'n kenarlı dışbükey bir çokgenin iç açıları toplamı ve dış açıları toplamı nedir?', b: 'İç açılar toplamı = (n − 2) · 180°; dış açılar toplamı kenar sayısından bağımsız daima 360°!' },
+  { u: 'cember-ve-daire', f: 'Aynı yayı gören merkez açı ile çevre açı arasındaki ilişki nedir?', b: 'Çevre açı, aynı yayı gören merkez açının TAM YARISIDIR (α = β / 2)! Bu yüzden çapı gören çevre açı 90°’dir.' },
+  { u: 'cember-ve-daire', f: 'Çember dışındaki P noktasından çizilen teğet PT ve kesen PAB için kuvvet bağıntısı nedir?', b: 'PT² = PA · PB! (İçeride kesişen iki kirişte ise PA · PB = PC · PD).' },
+  { u: 'cember-ve-daire', f: 'Arşimet π sayısını hesaplamak için hangi parlak fikri kullandı?', b: 'Çemberin içine ve dışına 6 → 12 → 24 → 48 → 96-gen çizip çevreyi alt ve üst sınırdan sıkıştırdı!' },
+  { u: 'analitik-geometri', f: 'İki doğrunun birbirine dik olmasının analitik şartı nedir?', b: 'Eğimlerinin çarpımı −1 olmalıdır: m₁ · m₂ = −1! (Paralel doğruların eğimleri eşittir: m₁ = m₂).' },
+  { u: 'analitik-geometri', f: 'Elipsin iki odak noktası F₁, F₂ ile üzerindeki herhangi bir P noktası arasındaki temel özellik nedir?', b: 'PF₁ + PF₂ = 2a (sabit)! Fısıldama galerileri ve gezegen yörüngeleri bu özellikten çalışır.' },
+  { u: 'analitik-geometri', f: 'Dışmerkezlik (e) değeri konik kesitinin türünü nasıl belirler?', b: 'e = 0 Çember, 0 < e < 1 Elips, e = 1 Parabol, e > 1 Hiperbol!' },
+  { u: 'kati-cisimler', f: 'Cavalieri İlkesi bir eğik prizmanın hacmi hakkında ne söyler?', b: 'Aynı yükseklikteki her yatay kesit alanı eşitse, prizma ne kadar eğik olursa olsun hacmi dik prizmayla BİREBİR AYNIDIR!' },
+  { u: 'kati-cisimler', f: 'Arşimet’in mezar taşındaki 1 : 2 : 3 oranı hangi üç cismin hacmini karşılaştırır?', b: 'Aynı r ve h = 2r için: Koni (1) : Küre (2) : Silindir (3)!' },
+  { u: 'kati-cisimler', f: '3B uzayda neden sadece 5 tane Platonik (düzgün) cisim vardır?', b: 'Bir köşede en az 3 düzgün yüz buluşmalı ve iç açıları toplamı 360°’den küçük kalmalıdır — bu yalnızca 5 şekle izin verir!' },
+  { u: 'vektorler', f: 'İki vektörün nokta çarpımı (u · v) skaler mi yoksa vektör mü üretir?', b: 'SKALER (tek bir sayı)! Sıfırsa vektörler diktir, pozitifse dar açılı, negatifse geniş açılıdır.' },
+  { u: 'vektorler', f: 'Çapraz çarpımda sıra değişirse (v × u) sonuç nasıl değişir?', b: 'İşaret ters döner: v × u = −(u × v) (anti-simetrik)! Sağ el kuralı ters yönü gösterir.' },
+  { u: 'vektorler', f: '3B uzayda bir düzlemin denklemini yazmak için hangi iki bilgi yeterlidir?', b: 'Düzlem üzerindeki 1 nokta P₀(x₀, y₀, z₀) ve düzleme dik 1 normal vektör n = (A, B, C): A(x−x₀)+B(y−y₀)+C(z−z₀)=0!' },
+  { u: 'limit-ve-sureklilik', f: 'Bir fonksiyonun x = a’da limiti olması için f(a)’nın tanımlı olması şart mıdır?', b: 'HAYIR! Limit sadece a’nın etrafındaki davranışa bakar (delik olsa bile limit vardır); süreklilik için f(a) = limit şarttır!' },
+  { u: 'limit-ve-sureklilik', f: 'lim (x→0) sin(x)/x = 1 kuralı derece cinsinden de geçerli midir?', b: 'HAYIR! Yalnızca RADYAN cinsinden geçerlidir (derece olsaydı limit π/180 ≈ 0,01745 çıkardı!).' },
+  { u: 'limit-ve-sureklilik', f: 'Ara Değer Teoremi (IVT) bir denklemin kökünü nasıl garanti eder?', b: 'Sürekli fonksiyon [a, b] uçlarında zıt işaretliyse (f(a)·f(b) < 0), arada mutlaka en az bir f(c) = 0 kökü vardır!' },
+  { u: 'turev-ve-uygulamalari', f: 'Türev f′(x) geometrik ve fiziksel olarak ne anlama gelir?', b: 'Geometrik olarak eğriye çizilen TEĞETİN EĞİMİ; fiziksel olarak ise ANLIK DEĞİŞİM HIZI (konumun türevi = hız)!' },
+  { u: 'turev-ve-uygulamalari', f: 'Zincir kuralında en sık unutulan adım nedir?', b: 'İÇİN TÜREVİYLE ÇARPMAK! d/dx [f(g(x))] = f′(g(x)) · g′(x).' },
+  { u: 'turev-ve-uygulamalari', f: 'İkinci türev f″(x) grafiğin hangi özelliğini belirler?', b: 'EĞRİLİK (bükülme) yönünü! f″ > 0 yukarı bükey (gülümseyen), f″ < 0 aşağı bükey (somurtan), f″ = 0 dönüm noktası adayı!' },
+  { u: 'integral-ve-alan', f: 'Belirsiz integralin sonuna neden daima "+ C" sabiti eklenir?', b: 'Sabitlerin türevi sıfır olduğu için x² + 1, x² + 5 ve x² − 99’un hepsinin türevi 2x’tir — tüm aile "+ C" ile gösterilir!' },
+  { u: 'integral-ve-alan', f: 'x-ekseninin ALTINDA kalan bir bölgenin belirli integrali neden negatif çıkar?', b: 'Çünkü belirli integral İŞARETLİ ALAN hesaplar! Geometrik alan için integralin mutlak değeri (veya −f(x)) alınır.' },
+  { u: 'integral-ve-alan', f: 'Kısmi integrasyon (∫ u dv = uv − ∫ v du) hangi türev kuralının tersidir?', b: 'ÇARPIM TÜREVİ kuralının! (uv)′ = u′v + uv′ denkleminin iki yanının integrali alınarak elde edilir.' },
+  { u: 'lineer-cebir', f: '2×2 matris determinantının (ad − bc) geometrik anlamı nedir?', b: 'Doğrusal dönüşümün ALAN ÇARPANI (ve işareti yönelim terslenmesini gösterir)! det = 0 ise alan sıfıra ezilir.' },
+  { u: 'lineer-cebir', f: 'Özdeğerler toplamı ve çarpımı matrisin hangi iki kolay büyüklüğüne eşittir?', b: 'Özdeğerler TOPLAMI = İz (tr A, köşegen toplamı); Özdeğerler ÇARPIMI = Determinant (det A)!' },
+  { u: 'lineer-cebir', f: 'Matris çarpımında A·B her zaman B·A’ya eşit midir?', b: 'HAYIR! Matris çarpımı değişmeli değildir (önce döndürüp sonra yansıtmak ≠ önce yansıtıp sonra döndürmek)!' },
+  { u: 'cok-degiskenli-kalkulus', f: 'Kısmi türev ∂f/∂x hesaplanırken diğer değişken y’ye ne yapılır?', b: 'Sabit bir sayı (örneğin 5 gibi) kabul edilir ve yalnızca x’e göre normal türev alınır!' },
+  { u: 'cok-degiskenli-kalkulus', f: 'Bir tepede en dik tırmanış yönü ve en hızlı artış oranı nasıl bulunur?', b: 'Yön = Gradyan vektörü ∇f = (f_x, f_y); maksimum artış hızı = gradyanın uzunluğu ||∇f||!' },
+  { u: 'cok-degiskenli-kalkulus', f: 'Clairaut (Schwarz) Teoremi karışık kısmi türevler hakkında ne söyler?', b: 'İkinci kısmi türevler sürekliyse türev sırası önemsizdir: f_xy = f_yx!' },
+  { u: 'diferansiyel-denklemler', f: 'Bir diferansiyel denklemin "mertebesi" (derecesi değil!) nasıl belirlenir?', b: 'Denklemde geçen EN YÜKSEK TÜREVİN kaçıncı türev olduğuna göre (y′ → 1. mertebe, y″ → 2. mertebe)!' },
+  { u: 'diferansiyel-denklemler', f: 'Lojistik büyüme denklemi y′ = ry(1 − y/K) neden sınırsız büyümez?', b: 'Popülasyon taşıma kapasitesi K’ye yaklaştıkça (1 − y/K) → 0 olur ve büyüme S-eğrisi çizerek K’de durur!' },
+  { u: 'diferansiyel-denklemler', f: 'Laplace dönüşümü mühendisler için neden bu kadar değerlidir?', b: 'Türev ve integral içeren zor diferansiyel denklemleri basit cebirsel polinom denklemlerine çevirir!' },
+  { u: 'olasilik-istatistik', f: 'Korelasyon (r ≈ 1) her zaman nedensellik (causation) anlamına gelir mi?', b: 'ASLA! Dondurma satışları ile güneş yanığı birlikte artar ama biri diğerine sebep olmaz — üçüncü gizli değişken (yaz sıcağı) vardır!' },
+  { u: 'olasilik-istatistik', f: 'Standart sapma σ neden varyans σ² yerine daha kolay yorumlanır?', b: 'Varyansın birimi karedir (cm², TL²); standart sapma σ verinin kendi birimine (cm, TL) geri döner!' },
+  { u: 'olasilik-istatistik', f: 'z-skoru = (x − μ) / σ neyi ölçer?', b: 'Bir gözlemin ortalamadan kaç standart sapma yukarıda (+) veya aşağıda (−) yer aldığını!' },
+  { u: 'ayrik-matematik-ve-graflar', f: 'El Sıkışma Lemması (Handshaking Lemma) tüm graflar için ne söyler?', b: 'Tüm düğüm derecelerinin toplamı kenar sayısının 2 katıdır (Σ deg(v) = 2E) — bu yüzden tek dereceli düğüm sayısı daima ÇİFTTİR!' },
+  { u: 'ayrik-matematik-ve-graflar', f: 'Dijkstra algoritması negatif kenar ağırlıkları olan bir grafta güvenle çalışır mı?', b: 'HAYIR! Negatif ağırlıklar önceden kesinleşmiş en kısa yolları bozabilir (bunun için Bellman–Ford kullanılır).' },
+  { u: 'ayrik-matematik-ve-graflar', f: 'Bir grafın 2-renkli (çift parçalı / bipartite) olabilmesi için hangi döngüyü İÇERMEMELİDİR?', b: 'TEK UZUNLUKLU DÖNGÜ (üçgen, beşgen vb.)! Çift parçalı grafların kromatik sayısı χ(G) = 2’dir.' },
+  { u: 'fourier-analizi', f: 'Fourier Dönüşümü bir ses sinyaline baktığında bize ne gösterir?', b: 'Karmaşık zaman-dalga grafiğini oluşturan saf sinüs frekanslarının tam tarifini (hangi notanın ne kadar şiddetli çaldığını)!' },
+  { u: 'fourier-analizi', f: 'Müzik CD’leri neden saniyede tam 44.100 kez (44,1 kHz) örneklenir?', b: 'Nyquist Teoremi (f_s ≥ 2 f_max)! İnsan kulağı ~20 kHz’e kadar duyar; 2 × 20 = 40 kHz’in hemen üstü 44,1 kHz seçilmiştir.' },
+  { u: 'fourier-analizi', f: 'Videolarda hızlı dönen araba tekerleğinin geriye dönüyormuş gibi görünmesinin matematiksel adı nedir?', b: 'ÖRTÜŞME (Aliasing)! Kamera kare hızı (f_s) tekerlek frekansının 2 katından küçük kaldığı için sahte düşük frekans görünür.' },
+  { u: 'soyut-cebir-ve-topoloji', f: 'Bir küme ve işlemin "Grup" oluşturması için gereken 4 aksiyom nedir?', b: '1) Kapalılık, 2) Birleşme (assosiyatiflik), 3) Birim eleman (e), 4) Her elemanın tersi (a⁻¹)!' },
+  { u: 'soyut-cebir-ve-topoloji', f: 'RSA şifrelemede açık anahtar (e, N) herkese verildiği hâlde gizli anahtar d neden bulunamaz?', b: 'd’yi bulmak için φ(N) = (p−1)(q−1) gerekir; bunun için de dev N = p·q sayısını asal çarpanlarına ayırmak gerekir!' },
+  { u: 'soyut-cebir-ve-topoloji', f: 'Möbius şeridinin tam ortasından boylu boyunca makasla kesersen ne elde edersin?', b: 'İKİ PARÇA DEĞİL, iki kez bükülmüş TEK BİR UZUN HALKA! Çünkü Möbius şeridinin tek yüzü ve tek kenarı vardır.' },
+];
+---
+
+<BaseLayout title="Matematik Bilgi Kartları (Flashcards)" description="3D çevirmeli matematik kavram ve formül kartlarıyla hızlı sınav tekrarı.">
+  <div class="container fc-wrap" data-cards={JSON.stringify(cards)}>
+    <h1>🃏 3D Matematik Bilgi Kartları</h1>
+    <p class="lead">Sınav öncesi hızlı tekrar! Karta tıkla (veya <kbd>Boşluk</kbd> tuşuna bas) cevabı gör; unuttuklarını <strong>Tekrar sor</strong> ile deste sonuna gönder.</p>
+
+    <div class="filters">
+      <button class="chip active" data-u="all">Tümü ({cards.length})</button>
+      {units.map((u) => <button class="chip" data-u={u.slug}>{u.icon} {u.title}</button>)}
+    </div>
+
+    <div class="fc-status">
+      <span id="fc-pos">Kart 1 / {cards.length}</span>
+      <span id="fc-known">Öğrenilen: 0</span>
+    </div>
+
+    <div class="scene" id="fc-scene" tabindex="0" role="button" aria-label="Kartı çevirmek için tıkla">
+      <div class="fc-card" id="fc-card">
+        <div class="face front card">
+          <span class="badge" id="fc-unit-f">Ünite</span>
+          <p id="fc-front"></p>
+          <small class="hint">👆 Cevabı görmek için tıkla veya Boşluk’a bas</small>
+        </div>
+        <div class="face back card">
+          <span class="badge">Cevap</span>
+          <p id="fc-back"></p>
+          <small class="hint">Biliyorsan sağdaki düğmeye, tekrar etmek istiyorsan soldakine bas</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-actions">
+      <button class="btn btn-outline" id="btn-again">↺ Tekrar sor</button>
+      <button class="btn btn-ghost" id="btn-flip">🔄 Çevir</button>
+      <button class="btn" id="btn-know">✓ Biliyorum!</button>
+    </div>
+
+    <div id="fc-done" class="card done-box" hidden>
+      <h2>🎉 Harika! Bu destedeki tüm kartları tamamladın!</h2>
+      <button class="btn" id="btn-restart">🔄 Desteyi karıştırıp yeniden başla</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  type Card = { u: string; f: string; b: string };
+  const wrap = document.querySelector<HTMLElement>('.fc-wrap')!;
+  const allCards: Card[] = JSON.parse(wrap.dataset.cards || '[]');
+  const cardEl = document.getElementById('fc-card')!;
+  const sceneEl = document.getElementById('fc-scene')!;
+  const doneBox = document.getElementById('fc-done')!;
+
+  let queue: Card[] = [];
+  let known = 0;
+  let total = 0;
+  let filter = 'all';
+
+  const shuffle = <T,>(a: T[]) => {
+    const r = [...a];
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [r[i], r[j]] = [r[j], r[i]];
+    }
+    return r;
+  };
+
+  const render = () => {
+    cardEl.classList.remove('flipped');
+    document.getElementById('fc-known')!.textContent = `Öğrenilen: ${known} / ${total}`;
+    if (!queue.length) {
+      sceneEl.hidden = true;
+      (document.querySelector('.fc-actions') as HTMLElement).hidden = true;
+      doneBox.hidden = false;
+      document.getElementById('fc-pos')!.textContent = 'Tamamlandı!';
+      return;
+    }
+    sceneEl.hidden = false;
+    (document.querySelector('.fc-actions') as HTMLElement).hidden = false;
+    doneBox.hidden = true;
+    const cur = queue[0];
+    document.getElementById('fc-pos')!.textContent = `Kalan: ${queue.length} kart`;
+    document.getElementById('fc-unit-f')!.textContent = cur.u;
+    document.getElementById('fc-front')!.textContent = cur.f;
+    document.getElementById('fc-back')!.textContent = cur.b;
+  };
+
+  const loadDeck = (u: string) => {
+    filter = u;
+    const list = u === 'all' ? allCards : allCards.filter((c) => c.u === u);
+    queue = shuffle(list);
+    known = 0;
+    total = queue.length;
+    render();
+  };
+
+  const flip = () => cardEl.classList.toggle('flipped');
+  sceneEl.addEventListener('click', flip);
+  document.getElementById('btn-flip')!.addEventListener('click', flip);
+  document.getElementById('btn-know')!.addEventListener('click', () => {
+    if (!queue.length) return;
+    queue.shift();
+    known++;
+    render();
+  });
+  document.getElementById('btn-again')!.addEventListener('click', () => {
+    if (!queue.length) return;
+    const c = queue.shift()!;
+    queue.push(c);
+    render();
+  });
+  document.getElementById('btn-restart')!.addEventListener('click', () => loadDeck(filter));
+
+  document.querySelectorAll<HTMLButtonElement>('.chip').forEach((ch) =>
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach((x) => x.classList.remove('active'));
+      ch.classList.add('active');
+      loadDeck(ch.dataset.u!);
+    }),
+  );
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); flip(); }
+    if (e.key === 'ArrowRight') document.getElementById('btn-know')!.click();
+    if (e.key === 'ArrowLeft') document.getElementById('btn-again')!.click();
+  });
+
+  loadDeck('all');
+</script>
+
+<style>
+  .fc-wrap { max-width: 780px; }
+  h1 { margin-top: 1.2em; }
+  .lead { color: var(--text-muted); }
+  kbd { font-size: 0.78rem; padding: 0.12em 0.45em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.2rem 0; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    padding: 0.4em 0.8em; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .fc-status { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.7rem; }
+
+  .scene { perspective: 1000px; cursor: pointer; outline: none; }
+  .fc-card {
+    position: relative;
+    min-height: 250px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .fc-card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1.6rem;
+  }
+  .face p { font-size: 1.28rem; font-weight: 700; margin: 0.8em 0; max-width: 580px; }
+  .back { transform: rotateY(180deg); background: linear-gradient(135deg, var(--primary-soft), var(--surface)); border-color: var(--primary); }
+  .hint { color: var(--text-muted); font-size: 0.82rem; }
+  .fc-actions { display: flex; justify-content: center; gap: 0.7rem; margin-top: 1.2rem; flex-wrap: wrap; }
+  .done-box { text-align: center; padding: 2rem; }
+  .done-box h2 { margin-top: 0; }
+</style>

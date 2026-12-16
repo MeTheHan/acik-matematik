@@ -1,0 +1,150 @@
+---
+title: "Kısmi Türevler, Kesit Eğimleri ve Teğet Düzlem"
+description: "İki değişkenli fonksiyonlarda kısmi türev, geometrik kesit yorumu, Clairaut teoremi, teğet düzlem denklemi ve doğrusal yaklaştırma."
+unit: cok-degiskenli-kalkulus
+order: 1
+duration: 18
+level: Orta
+objectives:
+  - "Bir değişkene göre türev alırken diğer değişkeni sabit tutarak kısmi türevleri hesaplamak"
+  - "Kısmi türevleri 3B yüzeydeki x-kesiti ve y-kesiti eğimleri olarak yorumlamak"
+  - "Bir noktadaki teğet düzlem denklemini yazmak ve doğrusal yaklaştırma yapmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PartialDerivSim from '../../../components/sims/PartialDerivSim.astro';
+
+## Bir dağ yamacında durduğunda eğim tek bir sayı mıdır?
+
+Tek değişkenli kalkülüste bir eğri üzerinde yürüyordun; bu yüzden bulunduğun noktadaki eğim tek bir sayı olan $f'(x)$ ile anlatılırdı. Şimdi ise bir dağ yamacında durduğunu hayal et: konumun $(x, y)$ koordinatlarıyla, yüksekliğin ise $z = f(x, y)$ ile veriliyor.
+
+Doğuya doğru bir adım atarsan yokuş aşağı inebilir, kuzeye doğru bir adım atarsan dik bir tepeye tırmanabilirsin. Üç boyutlu bir yüzeyde tek bir eğim yoktur; seçtiğin yöne göre eğim değişir! **Kısmi türevler**, bir yönü serbest bırakıp diğerini dondurarak bu çok yönlü dünyayı tek değişkenli kalkülüse indirger.
+
+### Kısmi Türev Tanımı ve Kesit Eğimleri
+
+$z = f(x, y)$ fonksiyonunun $x$'e göre **kısmi türevi** ($f_x$ veya $\frac{\partial z}{\partial x}$), $y$'yi sabit tutup yalnızca $x$'e göre türev alarak bulunur. $y$'ye göre **kısmi türev** ($f_y$ veya $\frac{\partial z}{\partial y}$) ise $x$'i sabit kabul ederek hesaplanır:
+
+$$
+\frac{\partial f}{\partial x}(x, y) = \lim_{h \to 0} \frac{f(x + h, y) - f(x, y)}{h}, \qquad \frac{\partial f}{\partial y}(x, y) = \lim_{h \to 0} \frac{f(x, y + h) - f(x, y)}{h}
+$$
+
+Geometrik olarak $y = y_0$ düzlemiyle yüzeyi kestiğinde iki boyutlu bir **kesit eğrisi** oluşur; $f_x(x_0, y_0)$ bu kesitin $(x_0, y_0, z_0)$ noktasındaki teğet eğimidir. Benzer biçimde $x = x_0$ kesit eğrisinin teğet eğimi de $f_y(x_0, y_0)$ olur.
+
+| Fonksiyon $f(x, y)$ | $\frac{\partial f}{\partial x}$ | $\frac{\partial f}{\partial y}$ | Temel Kural |
+| :--- | :--- | :--- | :--- |
+| $3x^2y + 5y^3 - 4x$ | $6xy - 4$ | $3x^2 + 15y^2$ | Sabit değişken katsayı kalır |
+| $e^{x^2 y}$ | $2xy\,e^{x^2 y}$ | $x^2\,e^{x^2 y}$ | Zincir kuralı |
+| $\sin(xy) + \ln(x)$ | $y\cos(xy) + \frac{1}{x}$ | $x\cos(xy)$ | $\ln(x)$, $y$'ye göre sabittir ($0$) |
+| $x / y$ | $1 / y$ | $-x / y^2$ | $y^{-1}$'in türevi $-y^{-2}$ |
+
+### Karma Türevler ve Teğet Düzlem
+
+Birinci kısmi türevler de $(x, y)$ fonksiyonudur; tekrar türev alarak $f_{xx}$, $f_{yy}$ ve **karma kısmi türevler** $f_{xy}$ ile $f_{yx}$ elde edilir. **Clairaut Teoremi** gereği karma türevler sürekli ise sıra önemsizdir: $f_{xy} = f_{yx}$.
+
+Pürüzsüz bir yüzeye $(x_0, y_0, z_0)$ noktasında yaslanan **teğet düzlem**, $x$-kesiti ve $y$-kesiti teğet doğrularının ikisini birden içeren tek düzlemdir ve noktanın yakın çevresinde en iyi doğrusal yaklaştırmayı verir.
+
+<Callout type="formul" title="Teğet Düzlem Denklemi ve Toplam Diferansiyel">
+$$
+z - z_0 = f_x(x_0, y_0)(x - x_0) + f_y(x_0, y_0)(y - y_0)
+$$
+$$
+\Delta z \approx dz = \frac{\partial f}{\partial x}\,dx + \frac{\partial f}{\partial y}\,dy \qquad\qquad f_{xy} = f_{yx} \;\text{(Clairaut)}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan iki hata: Sabit terimi sıfırlamamak ve çarpım kuralını unutmak">
+$f(x, y) = x^2 + y^3$ için $x$'e göre türev alırken $y^3$ terimi $x$ içermediğinden sabittir ve türevi $0$ olur; sakın $3y^2$ bırakma! Ayrıca $f(x, y) = x\,e^{xy}$ gibi iki yerde birden $x$ bulunan ifadelerde mutlaka **çarpım kuralı** uygula: $f_x = (1 + xy)e^{xy}$.
+</Callout>
+
+## Simülasyonla keşfet: 3B Yüzeyde x ve y Kesit Eğimleri
+
+Aşağıdaki simülasyonda kısmi türevlerin kesit eğimleri olduğunu ve teğet düzlemi nasıl kurduğunu 3 adımda gözlemle:
+
+1. **Paraboloid yamacını incele:** **Paraboloid ($z = 4 - x^2 - y^2$)** seçiliyken $x_0 = 0{,}8$, $y_0 = 0{,}6$ konumunda mavi ($x$-kesiti) ve turuncu ($y$-kesiti) teğetlerin aşağı eğimli ($\partial z/\partial x = -1{,}60$, $\partial z/\partial y = -1{,}20$) olduğunu gör.
+2. **Zirvede yatay düzlemi yakala:** Sürgüleri $x_0 = 0$, $y_0 = 0$ yap; iki kısmi türevin sıfırlanmasıyla yeşil teğet düzlem yamasının tam yatay konuma geldiğini gözlemle.
+3. **Eyer yüzeyine geç:** **Eyer Yüzeyi ($z = x^2 - y^2$)** butonuna tıkla ve $(0, 0)$'da incele: mavi kesit çukur, turuncu kesit tepedir; buna rağmen iki kısmi türev de $0$'dır!
+
+<PartialDerivSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$f_x = 0$ ve $f_y = 0$ olması tek başına yerel maksimum veya minimum garanti etmez! Eyer yüzeyinin orijininde olduğu gibi bir yönde çukur, diğerinde tepe oluşabilir; bu ayrım için ikinci türev testi (Hessian) gerekir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Türevlenebilirlik ve C¹ koşulu">
+Çok değişkenli analizde bir noktada $f_x$ ve $f_y$'nin var olması fonksiyonun o noktada türevlenebilir, hatta sürekli olmasını bile garantilemez (örneğin orijinde $xy/(x^2+y^2)$). Teğet düzlemin gerçek bir doğrusal yaklaştırma sunması için kısmi türevlerin o komşulukta **sürekli** olması ($C^1$ sınıfı) yeterli koşuldur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bir noktada kısmi türev ve teğet düzlem">
+$f(x, y) = x^2 y - 3xy^2 + 4$ fonksiyonunun $(2, -1)$ noktasındaki kısmi türevlerini ve teğet düzlem denklemini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Kısmi türevleri al:**
+$f_x(x, y) = 2xy - 3y^2$ ve $f_y(x, y) = x^2 - 6xy$.
+
+**2. Adım — $(2, -1)$ noktasında değerlendir:**
+- $z_0 = f(2, -1) = -4 - 6 + 4 = -6$
+- $f_x(2, -1) = -4 - 3 = -7$, $f_y(2, -1) = 4 + 12 = 16$
+
+**3. Adım — Teğet düzlemi yaz:**
+$$
+z + 6 = -7(x - 2) + 16(y + 1) \implies z = -7x + 16y + 24
+$$
+
+**Kontrol:** $(2, -1)$ konulduğunda $z = -14 - 16 + 24 = -6 = z_0$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Doğrusal yaklaştırma ve karma türev">
+$f(x, y) = \sqrt{x^2 + y^2}$ için $(3, 4)$ noktasındaki teğet düzlemle $f(3{,}02;\; 3{,}97)$ değerini tahmin et ve $f_{xy}(3, 4)$'ü bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $y$ değeri $4$'ten $3{,}97$'ye **azaldığı** için $dy = -0{,}03$ negatif alınmalıdır!
+
+**1. Adım — $(3, 4)$'teki türevler:**
+$f_x = \frac{x}{\sqrt{x^2 + y^2}} \implies f_x(3,4) = 0{,}6$ ve $f_y = \frac{y}{\sqrt{x^2 + y^2}} \implies f_y(3,4) = 0{,}8$; ayrıca $f(3,4) = 5$.
+
+**2. Adım — Doğrusal yaklaştırma ($dx = +0{,}02$, $dy = -0{,}03$):**
+$$
+f(3{,}02;\; 3{,}97) \approx 5 + 0{,}6(0{,}02) + 0{,}8(-0{,}03) = 4{,}988
+$$
+
+**3. Adım — Karma türev $f_{xy}$:**
+$$
+f_{xy} = \frac{\partial}{\partial y}\left(x(x^2 + y^2)^{-1/2}\right) = -\frac{xy}{(x^2 + y^2)^{3/2}} \implies f_{xy}(3, 4) = -\frac{12}{125} = -0{,}096
+$$
+</Fragment>
+</Example>
+
+<Quiz
+  question="$f(x, y) = x^3 y^2 + \sin(y) - 5x$ fonksiyonunun $(1, 0)$ noktasındaki $\frac{\partial f}{\partial x}$ değeri kaçtır?"
+  options={["−5", "−4", "−2", "1"]}
+  answer={0}
+  explanation="$y$ sabit tutulunca $f_x = 3x^2 y^2 - 5$ olur ($\sin(y)$ sabittir). $(1, 0)$ yazılınca $f_x(1, 0) = -5$ bulunur."
+/>
+
+<NumericQuestion
+  question="$z = 4 - x^2 - y^2$ paraboloidinin $(1, 1, 2)$ noktasındaki teğet düzleminin $z$-eksenini kestiği noktanın $z$ koordinatı kaçtır?"
+  answer={6}
+  tolerance={0.02}
+  unit=""
+  hint="$f_x(1,1) = -2$ ve $f_y(1,1) = -2$ ile teğet düzlemi yaz, sonra $x = 0, y = 0$ koy."
+  explanation="$z - 2 = -2(x - 1) - 2(y - 1) \implies z = -2x - 2y + 6$. $x = y = 0$ için $z = 6$."
+/>
+
+<NumericQuestion
+  question="$f(x, y) = 2x^2 y^3 + 3xy$ fonksiyonu için karma kısmi türev $f_{xy}(1, 2)$ kaçtır?"
+  answer={51}
+  tolerance={0.02}
+  unit=""
+  hint="Önce $f_x = 4xy^3 + 3y$ bul, sonra $y$'ye göre türev alıp $(1, 2)$ yerleştir."
+  explanation="$f_{xy}(x, y) = 12xy^2 + 3 \implies f_{xy}(1, 2) = 12(1)(4) + 3 = 51$."
+/>
+
+## Özet
+
+- **Kısmi türev**, bir değişkeni hareket ettirip diğerlerini sabit tutarak anlık değişim oranını ölçer.
+- Geometrik olarak $f_x$ ve $f_y$, yüzeyin $y = y_0$ ve $x = x_0$ kesit eğrilerinin teğet eğimleridir.
+- **Teğet düzlem** $z - z_0 = f_x(x - x_0) + f_y(y - y_0)$ küçük adımlarda doğrusal yaklaştırma verir; sürekli ikinci türevlerde $f_{xy} = f_{yx}$ geçerlidir.

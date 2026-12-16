@@ -1,0 +1,159 @@
+---
+title: "Matrisler, Matris Çarpımı ve Doğrusal Dönüşümler"
+description: "Matrislerin geometrik anlamı olarak doğrusal dönüşümler, sütunların taban vektörlerinin yeni konumları olması, matris çarpımının dönüşüm bileşkesi olarak yorumu ve 2x2 dönüşüm aileleri."
+unit: lineer-cebir
+order: 1
+duration: 18
+level: Orta
+objectives:
+  - "Bir 2x2 matrisin sütunlarını î ve ĵ taban vektörlerinin dönüşüm sonrası yeni konumları olarak okumak"
+  - "Matris çarpımını doğrusal dönüşümlerin art arda uygulanması (bileşke) biçiminde anlamak ve neden değişmeli olmadığını görmek"
+  - "Döndürme, ölçekleme, kesme (shear), yansıtma ve tekil dönüşümleri matris biçiminde tanımak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MatrixTransformSim from '../../../components/sims/MatrixTransformSim.astro';
+
+## Bir matris aslında sayı tablosu değil, uzayı büken bir makinedir!
+
+Matrislerle ilk tanıştığında onları sadece köşeli parantezler içine dizilmiş soğuk bir sayı tablosu gibi görebilirsin. Oysa bir matrisi anlamanın en berrak, en güçlü yolu ona **geometrik bir hareket** olarak bakmaktır: matris, bütün bir koordinat düzlemini tutar; döndürür, esnetir, kaydırır veya bir çizgiye sıkıştırır!
+
+Üstelik bu hareketin kuralları çok zariftir. Bir dönüşümün **doğrusal (lineer)** sayılması için iki şart yeterlidir: orijin $(0, 0)$ yerinden oynamamalıdır ve tüm ızgara çizgileri dönüşüm sonrasında da birbirine paralel ve eşit aralıklı doğrular olarak kalmalıdır. Yani uzayı lastik gibi bükebilirsin ama kıvırıp kıramazsın.
+
+### Sütunların Sırrı: $\hat{\imath}$ ve $\hat{\jmath}$ Nereye Gidiyor?
+
+2 boyutlu düzlemdeki her vektör $\vec{v} = \begin{bmatrix} x \\ y \end{bmatrix}$, aslında iki standart taban vektörünün birleşimidir: $\vec{v} = x\,\hat{\imath} + y\,\hat{\jmath}$, burada $\hat{\imath} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$ ve $\hat{\jmath} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$.
+
+Doğrusal bir $T$ dönüşümü uyguladığında $T(x\,\hat{\imath} + y\,\hat{\jmath}) = x\,T(\hat{\imath}) + y\,T(\hat{\jmath})$ olur! Bu ne demek biliyor musun? Tüm düzlemin nereye gideceğini bilmek için **sadece $\hat{\imath}$ ve $\hat{\jmath}$'nin yeni koordinatlarını bilmen yeterlidir!** İşte bir $2 \times 2$ matrisin yaptığı şey tam olarak bu iki yeni konumu sütun sütun yan yana yazmaktır:
+
+$$
+A = \begin{bmatrix} a & b \\ c & d \end{bmatrix} \qquad \text{burada } T(\hat{\imath}) = \begin{bmatrix} a \\ c \end{bmatrix},\quad T(\hat{\jmath}) = \begin{bmatrix} b \\ d \end{bmatrix}
+$$
+
+Bu matrisin herhangi bir $\vec{v} = \begin{bmatrix} x \\ y \end{bmatrix}$ vektörüne etkisi ise sütunların doğrusal birleşimi olur:
+
+$$
+A\vec{v} = \begin{bmatrix} a & b \\ c & d \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = x\begin{bmatrix} a \\ c \end{bmatrix} + y\begin{bmatrix} b \\ d \end{bmatrix} = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}
+$$
+
+| Dönüşüm Türü | $2 \times 2$ Matris $A$ | $\det(A)$ | Uzay Üzerindeki Geometrik Etki |
+| :--- | :---: | :---: | :--- |
+| **Birim (Özdeşlik)** | $\begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$ | $1$ | Hiçbir vektörü değiştirmez |
+| **$\theta$ Açısıyla Döndürme** | $\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$ | $1$ | Orijin etrafında saat yönünün tersine çevirir |
+| **Yatay Kesme (Shear)** | $\begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}$ | $1$ | $\hat{\imath}$ sabit kalır, $\hat{\jmath}$ yana yatıp alanı korur |
+| **$x$-Eksenine Yansıtma** | $\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ | $-1$ | Düzlemi ayna gibi ters çevirir (yönelim değişir) |
+| **Tekil (İzdüşüm)** | $\begin{bmatrix} 1 & 2 \\ 0{,}5 & 1 \end{bmatrix}$ | $0$ | Tüm 2B düzlemi tek bir 1B doğruya ezer! |
+
+### Matris Çarpımı: İki Dönüşümü Art Arda Uygulamak
+
+İki matrisi $B \cdot A$ biçiminde çarpmak neden ilk bakışta "satırla sütunu çarpıp toplamak" gibi tuhaf bir kurala uyar? Çünkü $B(A\vec{v})$, önce $A$ dönüşümünü, ardından çıkan sonuca $B$ dönüşümünü uygulamak (**bileşke**) demektir! $A$'nın sütunları $\hat{\imath}$ ve $\hat{\jmath}$'nin ara konumlarını tutar; $B$ ile çarptığında bu iki ara vektörün $B$ altındaki son konumlarını hesaplamış olursun.
+
+Boyut uyumu bu yüzden şarttır: $A$ matrisi $m \times n$, $B$ matrisi $n \times p$ boyutundaysa çarpım $A \cdot B$ tanımlıdır ve sonucu $m \times p$ boyutundadır (iç boyutlar eşit olmalıdır).
+
+<Callout type="formul" title="Matris Çarpımı ve 2×2 Alan Çarpanı">
+$$
+\begin{bmatrix} a & b \\ c & d \end{bmatrix}\begin{bmatrix} e & f \\ g & h \end{bmatrix} = \begin{bmatrix} ae + bg & af + bh \\ ce + dg & cf + dh \end{bmatrix}
+$$
+$$
+\text{Dönüştürülmüş birim karenin alanı} = |\det A| = |ad - bc|
+$$
+$$
+A\cdot I = I\cdot A = A \qquad\qquad (AB)C = A(BC) \qquad\qquad \text{ama genelde } AB \neq BA!
+$$
+</Callout>
+
+<Callout type="dikkat" title="Matris çarpımında sıra hayati önem taşır: AB ≠ BA!">
+Gerçel sayılarda $3 \cdot 5 = 5 \cdot 3$ yazmaya alışkınız; ama matrislerde çarpma **değişmeli değildir**! Önce $90^\circ$ döndürüp sonra $x$-eksenine yansıtmak ile önce yansıtıp sonra $90^\circ$ döndürmek tamamen farklı sonuçlar verir. Ayrıca $AB = 0$ olması, $A = 0$ veya $B = 0$ olmasını gerektirmez: sıfır olmayan iki matrisin çarpımı sıfır matrisi verebilir!
+</Callout>
+
+## Simülasyonla keşfet: Uzayı Büken 2×2 Matrisler
+
+Aşağıdaki simülasyonda $a, b, c, d$ girdilerinin koordinat düzlemini ve birim kareyi nasıl dönüştürdüğünü 3 adımda keşfet:
+
+1. **Kesme ve Döndürmeyi karşılaştır:** **Kesme (Shear)** ve **Döndürme (45°)** butonları arasında geçiş yap; her ikisinde de ızgaranın bükülmesine rağmen paralelkenarın alanının ($|\det A| \approx 1$) korunduğunu gözlemle.
+2. **Aynada yönelimi ters çevir:** **Yansıtma** butonuna tıkla; $\det(A) = -1$ olduğunda taralı alanın kırmızıya döndüğünü ve $T(\hat{\jmath})$ vektörünün aşağı indiğini gör.
+3. **Boyutu çökert:** **Tekil (det = 0)** butonuna bas; iki taban vektörü $T(\hat{\imath})$ ve $T(\hat{\jmath})$ aynı doğru üzerine bindiği için tüm 2B ızgaranın 1B tek bir çizgiye ezildiğini ve alanın $0$'a düştüğünü incele!
+
+<MatrixTransformSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Matrisin iki sütunu birbirinin katı olduğunda ($\det A = 0$) dönüşüm tüm düzlemi tek bir doğruya sıkıştırır. Böyle bir dönüşümü **geri alamazsın** (tersi yoktur), çünkü bir çizgiyi tekrar eski 2B düzleme açacak bilgi kaybolmuştur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Boyut Teoremi (Rank-Nullity) ve Bilgisayar Grafikleri">
+Genel bir $m \times n$ matrisi $T: \mathbb{R}^n \to \mathbb{R}^m$ doğrusal dönüşümünü temsil eder. Sütunlarının gerdiği uzaya **sütun uzayı** (boyutu $\operatorname{rank}(A)$), sıfıra götürdüğü vektörlerin kümesine ise **çekirdek / sıfır uzayı** ($\ker A$) denir; **Rank-Nullity Teoremi** daima $\operatorname{rank}(A) + \dim(\ker A) = n$ olduğunu garanti eder. Modern 3B oyun motorları ve yapay zekâ sinir ağları, milyonlarca vektörü saniyede milyarlarca kez dönüştürmek için tam olarak bu matris çarpımlarını GPU'larda paralel olarak çalıştırır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Matris çarpımı ve değişme eksikliği">
+$A = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}$ ve $B = \begin{bmatrix} 2 & -1 \\ 1 & 4 \end{bmatrix}$ matrisleri için $A \cdot B$ çarpımını hesapla.
+
+<Fragment slot="cozum">
+**1. Adım — Satır × sütun iç çarpımlarını hesapla:**
+- 1. satır, 1. sütun: $1(2) + 2(1) = 4$
+- 1. satır, 2. sütun: $1(-1) + 2(4) = 7$
+- 2. satır, 1. sütun: $0(2) + 3(1) = 3$
+- 2. satır, 2. sütun: $0(-1) + 3(4) = 12$
+
+**2. Adım — Sonuç matrisini yaz:**
+$$
+A \cdot B = \begin{bmatrix} 4 & 7 \\ 3 & 12 \end{bmatrix}
+$$
+
+**Kontrol:** $\det(A) = 3$, $\det(B) = 9$ ve $\det(AB) = 4(12) - 7(3) = 48 - 21 = 27 = 3 \cdot 9$. Mükemmel! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Dönüşüm bileşkesinin sırası">
+Düzlemde önce saat yönünün tersine $90^\circ$ döndürme ($R$), ardından $x$-eksenine göre yansıtma ($Y$) uygulayan tek bir $2 \times 2$ bileşke matris $M$'yi bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** "Önce $R$, sonra $Y$" ifadesi çarpımda **$R \cdot Y$ değil, $Y \cdot R$** olarak yazılır! Çünkü vektör sağdan girer: $Y(R\vec{v}) = (Y \cdot R)\vec{v}$.
+
+**1. Adım — Temel matrisleri yaz:**
+$90^\circ$ döndürme $\hat{\imath} \to (0, 1)$, $\hat{\jmath} \to (-1, 0)$ götürür:
+$$
+R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}, \qquad Y = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+$$
+
+**2. Adım — $M = Y \cdot R$ çarpımını hesapla:**
+$$
+M = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}
+$$
+
+**Kontrol:** $\vec{v} = (1, 0)$ önce $90^\circ$ dönünce $(0, 1)$, sonra $x$-eksenine yansıyınca $(0, -1)$ olur. $M\begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir $2 \times 2$ doğrusal dönüşüm matrisi $A$, $\hat{\imath} = (1, 0)$ vektörünü $(3, 1)$'e ve $\hat{\jmath} = (0, 1)$ vektörünü $(-2, 4)$'e götürüyor. Buna göre $A$ matrisinin determinantı (alan çarpanı) kaçtır?"
+  options={["10", "12", "14", "-14"]}
+  answer={2}
+  explanation="Sütunlar taban vektörlerinin görüntüleri olduğundan $A = \begin{bmatrix} 3 & -2 \\ 1 & 4 \end{bmatrix}$ olur. Determinant: $\det(A) = 3(4) - (-2)(1) = 12 + 2 = 14$."
+/>
+
+<NumericQuestion
+  question="$A = \begin{bmatrix} 2 & 3 \\ 1 & 5 \end{bmatrix}$ matrisi $\vec{v} = \begin{bmatrix} 4 \\ -1 \end{bmatrix}$ vektörüne uygulandığında elde edilen $A\vec{v}$ vektörünün **birinci bileşeni** kaçtır?"
+  answer={5}
+  tolerance={0.05}
+  unit=""
+  hint="Birinci satır ile sütun vektörünü iç çarp: $2(4) + 3(-1)$."
+  explanation="$A\vec{v} = \begin{bmatrix} 2(4) + 3(-1) \\ 1(4) + 5(-1) \end{bmatrix} = \begin{bmatrix} 5 \\ -1 \end{bmatrix}$. Birinci bileşen $5$'tir."
+/>
+
+<NumericQuestion
+  question="$A = \begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}$ ve $B = \begin{bmatrix} 4 & 0 \\ 2 & 1 \end{bmatrix}$ matrislerinin çarpımı $C = AB$ için $\det(C)$ değeri kaçtır?"
+  answer={24}
+  tolerance={0.05}
+  unit=""
+  hint="$\det(AB) = \det(A)\cdot \det(B)$ özelliğini kullanabilirsin!"
+  explanation="$\det(A) = 2\cdot 3 - 0 = 6$ ve $\det(B) = 4\cdot 1 - 0 = 4$ olduğundan $\det(AB) = 6 \cdot 4 = 24$."
+/>
+
+## Özet
+
+- Bir matrisin sütunları, standart taban vektörleri $\hat{\imath}$ ve $\hat{\jmath}$'nin dönüşüm sonrasındaki yeni konumlarıdır.
+- **Matris çarpımı** $B \cdot A$, önce $A$ sonra $B$ dönüşümünü uygulamaktır ve genel olarak **değişmeli değildir** ($AB \neq BA$).
+- $|\det(A)|$ dönüşümün **alan ölçekleme çarpanıdır**; $\det(A) = 0$ ise uzay daha düşük bir boyuta çöker ve matrisin tersi yoktur.

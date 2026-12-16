@@ -1,0 +1,210 @@
+---
+// Normal Dağılım (68-95-99,7 Kuralı) ve Merkezi Limit Teoremi (Zar Ortalaması) Simülasyonu
+---
+
+<am-clt class="widget">
+  <div class="widget-header">🔔 Simülasyon: Merkezi Limit Teoremi ve 68–95–99,7 Kuralı</div>
+  <div class="widget-body">
+    <canvas aria-label="N zarın ortalamasının histogramı ve üstüne oturan Gauss çan eğrisi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Zar sayısı seçimi">
+        <button type="button" class="btn-secondary active" data-n="1">N = 1 Zar (Düzgün)</button>
+        <button type="button" class="btn-secondary" data-n="2">N = 2 Zar (Üçgen)</button>
+        <button type="button" class="btn-secondary" data-n="4">N = 4 Zar</button>
+        <button type="button" class="btn-secondary" data-n="8">N = 8 Zar (Çan Eğrisi!)</button>
+      </div>
+      <div class="control">
+        <label>Normal dağılım z-skoru bandı (±z·σ) <output data-for="zband" data-unit="σ"></output></label>
+        <input type="range" name="zband" min="0.5" max="3" step="0.5" value="1" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Zar sayısı N: <b data-r="n">1</b></span>
+      <span class="readout">Ortalama μ: <b data-r="mu">3,50</b></span>
+      <span class="readout">Std. Hata σ/√N: <b data-r="se">1,71</b></span>
+      <span class="readout">±z·σ Olasılığı (Normal): <b data-r="prob">%68,3</b></span>
+    </div>
+    <p class="sim-note">
+      Tek bir zar <b>düzgün (dikdörtgen)</b> dağılır; ama <b>N = 1 → 2 → 4 → 8</b> zarın ortalamasını aldıkça histogram kesikli <b>Gauss çan eğrisine</b> dönüşür ve <b>σ/√N</b> hızıyla merkeze toplanır!
+    </p>
+  </div>
+</am-clt>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  // N adet 6 yüzlü zarın toplamının tam olasılık dağılımı (polinom konvolüsyonu)
+  function diceSumDist(n: number): { val: number; p: number }[] {
+    let dist = [1]; // sum = 0 için olasılık 1
+    for (let k = 0; k < n; k++) {
+      const next = new Array(dist.length + 5).fill(0);
+      for (let i = 0; i < dist.length; i++) {
+        for (let face = 0; face < 6; face++) {
+          next[i + face] += dist[i] / 6;
+        }
+      }
+      dist = next;
+    }
+    return dist.map((p, idx) => ({ val: (idx + n) / n, p }));
+  }
+
+  // Standart normal kümülatif fonksiyonu erf yaklaşımı (Abramowitz & Stegun)
+  function erf(x: number): number {
+    const sign = x >= 0 ? 1 : -1;
+    const ax = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * ax);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
+    return sign * y;
+  }
+
+  class AmClt extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-n]'));
+      let nDice = 1;
+
+      const zIn = bindRange(this, 'zband', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.52);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          nDice = Number(b.dataset.n);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const zBand = zIn();
+        const mu = 3.5;
+        const sigma1 = Math.sqrt(35 / 12); // Tek zarın standart sapması ≈ 1.7078
+        const se = sigma1 / Math.sqrt(nDice);
+        const dist = diceSumDist(nDice);
+        const binW = 1 / nDice;
+
+        // Olasılık yoğunluğu (alan = 1 olacak şekilde p / binW)
+        const densities = dist.map((d) => ({ val: d.val, dens: d.p / binW }));
+        const peakNorm = 1 / (se * Math.sqrt(2 * Math.PI));
+        const maxDens = Math.max(peakNorm, ...densities.map((d) => d.dens)) * 1.18;
+
+        const padL = 44, padR = 20, padT = 32, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMin = 0.5, xMax = 6.5;
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (d: number) => padT + plotH - (d / maxDens) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // ±z·σ bölgesi arka plan gölgesi
+        const loX = Math.max(padL, sx(mu - zBand * se));
+        const hiX = Math.min(padL + plotW, sx(mu + zBand * se));
+        ctx.fillStyle = c.success;
+        ctx.globalAlpha = 0.12;
+        ctx.fillRect(loX, padT, hiX - loX, plotH);
+        ctx.globalAlpha = 1;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Zar ortalaması histogram çubukları
+        const barPxW = (binW / (xMax - xMin)) * plotW;
+        densities.forEach((d) => {
+          const inBand = Math.abs(d.val - mu) <= zBand * se + 1e-6;
+          const bx = sx(d.val) - barPxW / 2;
+          const by = sy(d.dens);
+          const bh = padT + plotH - by;
+          ctx.fillStyle = inBand ? c.primary : c.muted;
+          ctx.globalAlpha = inBand ? 0.52 : 0.25;
+          ctx.fillRect(bx + 0.5, by, Math.max(1, barPxW - 1), bh);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = inBand ? c.primary : c.border;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx + 0.5, by, Math.max(1, barPxW - 1), bh);
+        });
+
+        // Gauss Çan Eğrisi (Normal Dağılım)
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        const steps = 220;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const z = (x - mu) / se;
+          const pdf = (1 / (se * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+          if (i === 0) ctx.moveTo(sx(x), sy(pdf));
+          else ctx.lineTo(sx(x), sy(pdf));
+        }
+        ctx.stroke();
+
+        // μ ve μ ± z·σ dikey çizgileri
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        for (const bx of [loX, hiX]) {
+          ctx.beginPath();
+          ctx.moveTo(bx, padT);
+          ctx.lineTo(bx, padT + plotH);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // X ekseni etiketleri (1..6)
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = 1; gx <= 6; gx++) {
+          ctx.fillText(String(gx), sx(gx), padT + plotH + 6);
+        }
+        ctx.fillText('Zar Ortalaması (x̄)', padL + plotW / 2, padT + plotH + 20);
+
+        // Üst başlık
+        const normProb = erf(zBand / Math.SQRT2) * 100;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`N = ${nDice} Zar   |   Normal Yaklaşım: N(3,50; ${fmt(se, 2)}²)`, padL, 16);
+
+        // Readout güncelleme
+        out('n').textContent = String(nDice);
+        out('mu').textContent = fmt(mu, 2);
+        out('se').textContent = fmt(se, 2);
+        out('prob').textContent = `%${fmt(normProb, 1)}`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-clt')) customElements.define('am-clt', AmClt);
+</script>
+
+<style>
+  am-clt { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

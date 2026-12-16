@@ -1,0 +1,274 @@
+---
+// Sonsuz Geometrik Seri ve Zeno Paradoksu Simülasyonu
+---
+
+<am-zeno class="widget">
+  <div class="widget-header">♾️ Simülasyon: Zeno Paradoksu ve Sonsuz Geometrik Seri — S∞ = 1 / (1 − r)</div>
+  <div class="widget-body">
+    <canvas aria-label="Sonsuz geometrik seri alan bölünmesi ve kısmi toplam yakınsama grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Ortak çarpan r <output data-for="r" data-unit=""></output></label>
+        <input type="range" name="r" min="0.2" max="1.1" step="0.05" value="0.5" />
+      </div>
+      <div class="control">
+        <label>Terim sayısı N <output data-for="N" data-unit=""></output></label>
+        <input type="range" name="N" min="1" max="12" step="1" value="6" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kısmi Toplam Sₙ = <b data-r="sn">1,9688</b></span>
+      <span class="readout">Sonsuz Toplam S∞ = <b data-r="sinf">2,0000</b></span>
+      <span class="readout">Kalan Fark = <b data-r="gap">0,0313</b></span>
+      <span class="readout">Durum: <b data-r="st">Yakınsak (|r| &lt; 1)</b></span>
+    </div>
+    <p class="sim-note">
+      Sol panel, ilk terimi <b>a₁ = 1</b> olan geometrik serinin alanını gösterir: <b>|r| &lt; 1</b> iken her yeni terim kalan boşluğun <b>(1 − r)</b> oranını doldurarak sonlu <b>S∞</b> karesine sığar. <b>|r| ≥ 1</b> olduğunda terimler küçülmediği için toplam sınırsız büyür (ıraksar).
+    </p>
+  </div>
+</am-zeno>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmZeno extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const rIn = bindRange(this, 'r', () => draw(), 2);
+      const nIn = bindRange(this, 'N', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const r = rIn();
+        const N = Math.round(nIn());
+        const converges = r < 1 - 1e-9;
+
+        const partials: number[] = [];
+        let acc = 0;
+        for (let k = 0; k < N; k++) {
+          acc += Math.pow(r, k);
+          partials.push(acc);
+        }
+        const sN = partials[N - 1];
+        const sInf = converges ? 1 / (1 - r) : Infinity;
+
+        const pad = 18;
+        const topH = 32;
+        const splitX = Math.round(W * 0.44);
+        const boxSize = Math.min(splitX - pad * 2, H - topH - pad * 2);
+        const sqX = pad + (splitX - pad * 2 - boxSize) / 2;
+        const sqY = topH + (H - topH - pad - boxSize) / 2;
+
+        // Üst başlıklar
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(converges ? 'Zeno Alan Bölünmesi (Toplam = S∞)' : 'Iraksak Büyüme (Sonlu Alana Sığmaz!)', pad, 16);
+
+        const palette = [c.primary, c.accent, c.success, '#8b5cf6', '#ec4899', '#14b8a6'];
+
+        // SOL PANEL: Zeno Karesi veya Iraksak Bloklar
+        if (converges) {
+          ctx.fillStyle = c.surface;
+          ctx.fillRect(sqX, sqY, boxSize, boxSize);
+
+          let rx = sqX, ry = sqY, rw = boxSize, rh = boxSize;
+          const frac = 1 - r; // Her adım kalan alanın (1 - r) kadarını doldurur
+          for (let k = 0; k < N; k++) {
+            const col = palette[k % palette.length];
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.78;
+            let bx = rx, by = ry, bw = rw, bh = rh;
+            if (k % 2 === 0) {
+              bw = rw * frac;
+              rx += bw;
+              rw -= bw;
+            } else {
+              bh = rh * frac;
+              ry += bh;
+              rh -= bh;
+            }
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = c.bg;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(bx, by, bw, bh);
+
+            // Etiket (yeterince büyükse)
+            if (bw > 28 && bh > 18) {
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 11px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const termTxt = k === 0 ? '1' : k === 1 ? 'r' : `r^${k}`;
+              ctx.fillText(termTxt, bx + bw / 2, by + bh / 2);
+            }
+          }
+
+          // Kalan doldurulmamış bölge vurgusu
+          if (rw > 3 && rh > 3) {
+            ctx.fillStyle = c.danger;
+            ctx.globalAlpha = 0.16;
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.strokeStyle = c.text;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(sqX, sqY, boxSize, boxSize);
+        } else {
+          // Iraksak görselleştirme: taşan yatay çubuklar
+          ctx.fillStyle = c.surface;
+          ctx.fillRect(sqX, sqY, boxSize, boxSize);
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(sqX, sqY, boxSize, boxSize);
+
+          const shown = Math.min(N, 8);
+          const barH = (boxSize - 16) / shown;
+          const maxTerm = Math.pow(r, shown - 1);
+          for (let k = 0; k < shown; k++) {
+            const val = Math.pow(r, k);
+            const bw = Math.min(boxSize - 16, (val / Math.max(maxTerm, 1)) * (boxSize - 24));
+            const by = sqY + 8 + k * barH;
+            ctx.fillStyle = c.danger;
+            ctx.globalAlpha = 0.65 + 0.04 * k;
+            ctx.fillRect(sqX + 8, by + 2, bw, Math.max(6, barH - 5));
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            if (bw > 40) ctx.fillText(`r^${k} = ${fmt(val, 2)}`, sqX + 12, by + barH / 2);
+          }
+        }
+
+        // SAĞ PANEL: Kısmi Toplamlar Grafiği S_k
+        const gL = splitX + 44;
+        const gR = W - 18;
+        const gT = topH + 8;
+        const gB = H - 30;
+        const gW = Math.max(120, gR - gL);
+        const gH = Math.max(80, gB - gT);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Kısmi Toplamlar Sₙ', gL, 16);
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(gL, gT, gW, gH);
+
+        const yMax = converges ? Math.max(sInf * 1.15, 1.5) : Math.max(sN * 1.15, 2);
+        const gx = (k: number) => gL + ((k - 0.5) / Math.max(N, 1)) * gW;
+        const gy = (v: number) => gT + gH - (v / yMax) * gH;
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const val = (i / 4) * yMax;
+          const py = gy(val);
+          ctx.beginPath();
+          ctx.moveTo(gL, py);
+          ctx.lineTo(gL + gW, py);
+          ctx.stroke();
+          ctx.fillText(fmt(val, 1), gL - 5, py);
+        }
+
+        // Asimptot çizgisi S_inf
+        if (converges) {
+          const yInf = gy(sInf);
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(gL, yInf);
+          ctx.lineTo(gL + gW, yInf);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = c.success;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`S∞ = ${fmt(sInf, 2)}`, gL + gW - 4, yInf - 4);
+        }
+
+        // S_k eğrisi ve noktaları
+        ctx.strokeStyle = converges ? c.primary : c.danger;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        partials.forEach((v, i) => {
+          const px = gx(i + 1), py = gy(v);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        partials.forEach((v, i) => {
+          const px = gx(i + 1), py = gy(v);
+          ctx.fillStyle = converges ? c.primary : c.danger;
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // X ekseni etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const step = N > 8 ? 2 : 1;
+        for (let k = 1; k <= N; k += step) {
+          ctx.fillText(String(k), gx(k), gB + 6);
+        }
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(gL, gT, gW, gH);
+
+        // Readout güncelleme
+        out('sn').textContent = fmt(sN, 4);
+        const stEl = out('st');
+        if (converges) {
+          out('sinf').textContent = fmt(sInf, 4);
+          out('gap').textContent = fmt(sInf - sN, 4);
+          stEl.textContent = 'Yakınsak (|r| < 1) ✅';
+          stEl.style.color = 'var(--success)';
+        } else {
+          out('sinf').textContent = '∞ (Iraksak)';
+          out('gap').textContent = '∞';
+          stEl.textContent = 'Iraksak (|r| ≥ 1) ⚠️';
+          stEl.style.color = 'var(--danger)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-zeno')) customElements.define('am-zeno', AmZeno);
+</script>
+
+<style>
+  am-zeno { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,281 @@
+---
+// Konik Kesitleri ve Dışmerkezlik (e) Kaşifi: r = l / (1 + e cos θ)
+---
+
+<am-conic class="widget">
+  <div class="widget-header">📐 Simülasyon: Tek Parametreyle Tüm Konikler — Dışmerkezlik (e) Kaşifi</div>
+  <div class="widget-body">
+    <canvas aria-label="Dışmerkezlik değerine göre çember, elips, parabol ve hiperbol eğrileri"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Hazır dışmerkezlik değerleri">
+        <button type="button" class="btn-secondary" data-e="0">e = 0 (Çember)</button>
+        <button type="button" class="btn-secondary active" data-e="0.6">e = 0,6 (Elips)</button>
+        <button type="button" class="btn-secondary" data-e="1">e = 1 (Parabol)</button>
+        <button type="button" class="btn-secondary" data-e="1.45">e = 1,45 (Hiperbol)</button>
+      </div>
+      <div class="control">
+        <label>Dışmerkezlik e = PF / PH <output data-for="e" data-unit=""></output></label>
+        <input type="range" name="e" min="0" max="1.8" step="0.05" value="0.6" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Konik türü: <b data-r="kind">Elips (0 &lt; e &lt; 1)</b></span>
+      <span class="readout">Oran PF / PH: <b data-r="ratio">0,60</b></span>
+      <span class="readout">Doğrultman: <b data-r="dir">x = 3,33</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgüyü <b>e = 0</b>'dan <b>1,80</b>'e kaydır: <b>e &lt; 1</b> iken kapalı eğri (çember/elips), tam <b>e = 1</b>'de tek kollu açık <b>parabol</b>, <b>e &gt; 1</b>'de ise asimptotlara yaslanan iki kollu <b>hiperbol</b> ortaya çıkar!
+    </p>
+  </div>
+</am-conic>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmConic extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-e]'));
+      const eSlider = this.querySelector<HTMLInputElement>('input[name="e"]')!;
+
+      const eIn = bindRange(this, 'e', () => {
+        syncButtons();
+        draw();
+      }, 2);
+
+      const syncButtons = () => {
+        const val = Number(eSlider.value);
+        btns.forEach((b) => {
+          b.classList.toggle('active', Math.abs(Number(b.dataset.e) - val) < 1e-6);
+        });
+      };
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          eSlider.value = b.dataset.e!;
+          eSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const e = eIn();
+        const l = 2.0; // yarı odak kirişi (semi-latus rectum)
+
+        const padL = 32, padR = 20, padT = 32, padB = 24;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const scale = Math.min(plotW / 14, plotH / 10);
+        // Odağı hafif sağa kaydır ki elips ve parabol güzel görünsün
+        const cx = padL + plotW * 0.56;
+        const cy = padT + plotH * 0.5;
+
+        const sx = (x: number) => cx + x * scale;
+        const sy = (y: number) => cy - y * scale;
+
+        // Arka plan & ızgara
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        const xMin = (padL - cx) / scale;
+        const xMax = (padL + plotW - cx) / scale;
+        const yMin = -(padT + plotH - cy) / scale;
+        const yMax = (cy - padT) / scale;
+
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(gx), padT);
+          ctx.lineTo(sx(gx), padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          ctx.beginPath();
+          ctx.moveTo(padL, sy(gy));
+          ctx.lineTo(padL + plotW, sy(gy));
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(padL + plotW, cy);
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Doğrultman çizgisi x = l / e (e > 0 ise)
+        if (e > 0.01) {
+          const xd = l / e;
+          if (xd >= xMin - 1 && xd <= xMax + 1) {
+            ctx.strokeStyle = c.accent;
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(sx(xd), padT);
+            ctx.lineTo(sx(xd), padT + plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = c.accent;
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`d: x = ${fmt(xd, 2)}`, sx(xd) + 5, padT + 6);
+          }
+        }
+
+        // Konik eğrisi: r = l / (1 + e cos θ)
+        const strokeColor =
+          e === 0 ? c.success : e < 1 ? c.primary : Math.abs(e - 1) < 1e-6 ? c.accent : c.danger;
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2.8;
+
+        const steps = 720;
+        let penDown = false;
+        let prevX = 0, prevY = 0;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * Math.PI * 2;
+          const denom = 1 + e * Math.cos(th);
+          if (Math.abs(denom) < 0.04) {
+            penDown = false;
+            continue;
+          }
+          const r = l / denom;
+          if (Math.abs(r) > 25) {
+            penDown = false;
+            continue;
+          }
+          const x = r * Math.cos(th);
+          const y = r * Math.sin(th);
+          const px = sx(x), py = sy(y);
+          if (!penDown || Math.hypot(px - prevX, py - prevY) > 80) {
+            ctx.moveTo(px, py);
+            penDown = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+          prevX = px;
+          prevY = py;
+        }
+        ctx.stroke();
+
+        // Örnek P noktası (θ = 65°) ve PF / PH görseli
+        const thP = (65 * Math.PI) / 180;
+        const rP = l / (1 + e * Math.cos(thP));
+        const px = rP * Math.cos(thP);
+        const py = rP * Math.sin(thP);
+
+        // PF parçası
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sx(0), sy(0));
+        ctx.lineTo(sx(px), sy(py));
+        ctx.stroke();
+
+        // PH parçası (doğrultmana dik)
+        if (e > 0.01) {
+          const xd = l / e;
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(sx(px), sy(py));
+          ctx.lineTo(sx(xd), sy(py));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = c.accent;
+          ctx.beginPath();
+          ctx.arc(sx(xd), sy(py), 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Odak F(0,0) ve P noktası
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(sx(0), sy(0), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('F (Odak)', sx(0), sy(0) + 8);
+
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(sx(px), sy(py), 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = c.danger;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('P', sx(px) - 6, sy(py) - 6);
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Tür etiketi ve rozet
+        let kind = '';
+        if (e === 0) kind = 'Çember (e = 0)';
+        else if (e < 1) kind = 'Elips (0 < e < 1)';
+        else if (Math.abs(e - 1) < 1e-6) kind = 'Parabol (e = 1)';
+        else kind = 'Hiperbol (e > 1)';
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`r(θ) = 2 / (1 + ${fmt(e, 2)} cos θ)   —   ${kind}`, padL, 16);
+
+        // Readoutlar
+        out('kind').textContent = kind;
+        out('kind').style.color = strokeColor;
+        out('ratio').textContent = fmt(e, 2);
+        out('dir').textContent = e > 0.01 ? `x = ${fmt(l / e, 2)}` : 'Sonsuzda (∞)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-conic')) customElements.define('am-conic', AmConic);
+</script>
+
+<style>
+  am-conic { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

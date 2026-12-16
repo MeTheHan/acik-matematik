@@ -1,0 +1,299 @@
+---
+// Analizin Temel Teoremi Simülasyonu: A(x) = ∫₀ˣ f(t) dt ve A'(x) = f(x)
+---
+
+<am-ftc class="widget">
+  <div class="widget-header">📐 Simülasyon: Analizin Temel Teoremi — Alan Biriktirme A(x) = ∫₀ˣ f(t) dt</div>
+  <div class="widget-body">
+    <canvas aria-label="Sol panelde f(t) eğrisi altında biriken alan, sağ panelde A(x) ters türev fonksiyonu ve teğet eğimi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Fonksiyon seçimi">
+        <button type="button" class="btn-secondary active" data-fn="0">f(t) = t</button>
+        <button type="button" class="btn-secondary" data-fn="1">f(t) = t²</button>
+        <button type="button" class="btn-secondary" data-fn="2">f(t) = cos(t)</button>
+      </div>
+      <div class="control">
+        <label>Üst sınır x <output data-for="x" data-unit=""></output></label>
+        <input type="range" name="x" min="0" max="4" step="0.05" value="2" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">x = <b data-r="x">2,00</b></span>
+      <span class="readout">Yükseklik f(x) = <b data-r="fx">2,00</b></span>
+      <span class="readout">Biriken Alan A(x) = <b data-r="ax">2,00</b></span>
+      <span class="readout">Teğet Eğimi A'(x) = <b data-r="slope">2,00</b></span>
+    </div>
+    <p class="sim-note">
+      <b>x</b> sürgüsünü sağa kaydır: soldaki taralı alan <b>A(x)</b> büyürken sağdaki grafiğin <b>teğet eğimi</b> her an soldaki eğrinin yüksekliği <b>f(x)</b>'e tam eşittir!
+    </p>
+  </div>
+</am-ftc>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface FtcSpec {
+    fLabel: string;
+    ALabel: string;
+    f: (t: number) => number;
+    A: (x: number) => number;
+    xMax: number;
+    fMin: number;
+    fMax: number;
+    AMin: number;
+    AMax: number;
+  }
+
+  const SPECS: FtcSpec[] = [
+    {
+      fLabel: 'f(t) = t',
+      ALabel: 'A(x) = ½x²',
+      f: (t) => t,
+      A: (x) => 0.5 * x * x,
+      xMax: 4,
+      fMin: -0.5,
+      fMax: 4.5,
+      AMin: -1,
+      AMax: 9,
+    },
+    {
+      fLabel: 'f(t) = t²',
+      ALabel: 'A(x) = ⅓x³',
+      f: (t) => t * t,
+      A: (x) => (x * x * x) / 3,
+      xMax: 3,
+      fMin: -0.5,
+      fMax: 9.8,
+      AMin: -1,
+      AMax: 10,
+    },
+    {
+      fLabel: 'f(t) = cos(t)',
+      ALabel: 'A(x) = sin(x)',
+      f: (t) => Math.cos(t),
+      A: (x) => Math.sin(x),
+      xMax: 6.28,
+      fMin: -1.35,
+      fMax: 1.35,
+      AMin: -1.35,
+      AMax: 1.35,
+    },
+  ];
+
+  class AmFtc extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-fn]'));
+      const xRange = this.querySelector<HTMLInputElement>('input[name="x"]')!;
+      const xOut = this.querySelector<HTMLOutputElement>('output[data-for="x"]')!;
+
+      let fnIdx = 0;
+      const xIn = bindRange(this, 'x', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.5);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          fnIdx = Number(b.dataset.fn);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          const sp = SPECS[fnIdx];
+          xRange.max = String(sp.xMax);
+          const nextVal = Math.min(Number(xRange.value), sp.xMax);
+          xRange.value = String(nextVal);
+          xOut.textContent = nextVal.toFixed(2);
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const sp = SPECS[fnIdx];
+        const x = Math.min(xIn(), sp.xMax);
+        const fx = sp.f(x);
+        const ax = sp.A(x);
+
+        const gap = 28;
+        const padL = 40, padR = 16, padT = 34, padB = 28;
+        const panelW = (W - padL - padR - gap) / 2;
+        const panelH = H - padT - padB;
+
+        const drawPanel = (
+          ox: number,
+          title: string,
+          yMin: number,
+          yMax: number,
+          xAxisLabel: string,
+          drawContent: (sx: (v: number) => number, sy: (v: number) => number) => void,
+        ) => {
+          const sx = (v: number) => ox + (v / sp.xMax) * panelW;
+          const sy = (v: number) => padT + panelH - ((v - yMin) / (yMax - yMin)) * panelH;
+
+          ctx.fillStyle = c.surface;
+          ctx.fillRect(ox, padT, panelW, panelH);
+
+          // Sıfır ekseni
+          const y0 = sy(0);
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(ox, y0);
+          ctx.lineTo(ox + panelW, y0);
+          ctx.moveTo(ox, padT);
+          ctx.lineTo(ox, padT + panelH);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(ox, padT, panelW, panelH);
+          ctx.clip();
+          drawContent(sx, sy);
+          ctx.restore();
+
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(ox, padT, panelW, panelH);
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(title, ox, 16);
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillText(xAxisLabel, ox + panelW, padT + panelH + 6);
+          ctx.textAlign = 'left';
+          ctx.fillText('0', ox, padT + panelH + 6);
+        };
+
+        // SOL PANEL: f(t) ve taralı alan
+        drawPanel(padL, `1) Hız / Yükseklik: ${sp.fLabel}`, sp.fMin, sp.fMax, 't', (sx, sy) => {
+          const y0 = sy(0);
+          const steps = 160;
+
+          // Taralı alan [0, x] (işaretli renk)
+          const subSteps = Math.max(2, Math.round((x / sp.xMax) * steps));
+          for (let i = 0; i < subSteps; i++) {
+            const t1 = (i / subSteps) * x;
+            const t2 = ((i + 1) / subSteps) * x;
+            const midVal = sp.f((t1 + t2) / 2);
+            ctx.fillStyle = midVal >= 0 ? 'rgba(59, 130, 246, 0.28)' : 'rgba(239, 68, 68, 0.28)';
+            ctx.beginPath();
+            ctx.moveTo(sx(t1), y0);
+            ctx.lineTo(sx(t1), sy(sp.f(t1)));
+            ctx.lineTo(sx(t2), sy(sp.f(t2)));
+            ctx.lineTo(sx(t2), y0);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // f(t) eğrisi
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * sp.xMax;
+            const px = sx(t), py = sy(sp.f(t));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // x sınırı ve f(x) yükseklik çubuğu
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(sx(x), y0);
+          ctx.lineTo(sx(x), sy(fx));
+          ctx.stroke();
+
+          ctx.fillStyle = c.accent;
+          ctx.beginPath();
+          ctx.arc(sx(x), sy(fx), 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // SAĞ PANEL: A(x) ve teğet doğrusu
+        const rightOx = padL + panelW + gap;
+        drawPanel(rightOx, `2) Biriken Alan: ${sp.ALabel}`, sp.AMin, sp.AMax, 'x', (sx, sy) => {
+          const steps = 160;
+          // Tam A(x) eğrisi (soluk)
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * sp.xMax;
+            const px = sx(t), py = sy(sp.A(t));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // [0, x] kısmı (canlı)
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          const sub = Math.max(1, Math.round((x / sp.xMax) * steps));
+          for (let i = 0; i <= sub; i++) {
+            const t = (i / sub) * x;
+            const px = sx(t), py = sy(sp.A(t));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Teğet doğrusu (eğim = f(x))
+          const span = sp.xMax * 0.2;
+          const tL = x - span;
+          const tR = x + span;
+          const yL = ax + fx * (tL - x);
+          const yR = ax + fx * (tR - x);
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(sx(tL), sy(yL));
+          ctx.lineTo(sx(tR), sy(yR));
+          ctx.stroke();
+
+          // (x, A(x)) noktası
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.arc(sx(x), sy(ax), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        });
+
+        out('x').textContent = fmt(x, 2);
+        out('fx').textContent = fmt(fx, 2);
+        out('ax').textContent = fmt(ax, 2);
+        out('slope').textContent = fmt(fx, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-ftc')) customElements.define('am-ftc', AmFtc);
+</script>
+
+<style>
+  am-ftc { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

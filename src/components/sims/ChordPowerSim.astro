@@ -1,0 +1,277 @@
+---
+// Noktanın Çembere Göre Kuvveti Simülasyonu: İç Kirişler (PA·PB = PC·PD) ve Teğet–Kesen (PT² = PA·PB)
+---
+
+<am-chordpow class="widget">
+  <div class="widget-header">📐 Simülasyon: Çemberde Kuvvet — İç Kirişler ve Teğet–Kesen</div>
+  <div class="widget-body">
+    <canvas aria-label="İç kirişler çarpımı ve teğet-kesen kuvvet teoremi etkileşimli görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Kuvvet modu">
+        <button type="button" class="btn-secondary active" data-mode="internal">İç Kirişler (PA·PB = PC·PD)</button>
+        <button type="button" class="btn-secondary" data-mode="tangent">Teğet–Kesen (PT² = PA·PB)</button>
+      </div>
+      <div class="control">
+        <label>P noktasının konumu d <output data-for="pos" data-unit=""></output></label>
+        <input type="range" name="pos" min="0" max="100" step="5" value="45" />
+      </div>
+      <div class="control">
+        <label>Kiriş / Kesen açısı <output data-for="ang" data-unit="°"></output></label>
+        <input type="range" name="ang" min="25" max="80" step="5" value="55" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout"><span data-r="lbl1">PA · PB</span> = <b data-r="val1">21,00</b></span>
+      <span class="readout"><span data-r="lbl2">PC · PD</span> = <b data-r="val2">21,00</b></span>
+      <span class="readout">Kuvvet |d² − R²| = <b data-r="pow">21,00</b></span>
+    </div>
+    <p class="sim-note">
+      Açıyı değiştirsen de çarpım hiç değişmez! Çünkü her iki durumda da çarpım, yalnızca <b>P</b>'nin merkeze uzaklığı <b>d</b> ve yarıçap <b>R</b>'ye bağlı olan <b>|d² − R²|</b> sabit kuvvetine eşittir.
+    </p>
+  </div>
+</am-chordpow>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmChordPow extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+      let mode: 'internal' | 'tangent' = 'internal';
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as 'internal' | 'tangent';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const posIn = bindRange(this, 'pos', () => draw(), 0);
+      const angIn = bindRange(this, 'ang', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const posPct = posIn() / 100;
+        const angDeg = angIn();
+
+        const dot = (x: number, y: number, col: string, r = 5) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        };
+
+        if (mode === 'internal') {
+          // R = 5 br, P = (d, 0) içeride, d in [0, 3.8]
+          const R = 5;
+          const d = posPct * 3.8;
+          const theta = (angDeg * Math.PI) / 180;
+
+          const cx = W / 2;
+          const cy = H / 2;
+          const scale = Math.min(W, H) * 0.082;
+          const sx = (x: number) => cx + x * scale;
+          const sy = (y: number) => cy - y * scale;
+
+          // Çember
+          ctx.strokeStyle = c.text;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * scale, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Yatay kiriş AB: (-R, 0) -> (R, 0)
+          const PA = R + d;
+          const PB = R - d;
+
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx(-R), sy(0));
+          ctx.lineTo(sx(R), sy(0));
+          ctx.stroke();
+
+          // Eğik kiriş CD: P=(d,0) noktasından theta açısıyla
+          // t² + 2 d t cos(theta) + (d² - R²) = 0
+          const bCoef = 2 * d * Math.cos(theta);
+          const cCoef = d * d - R * R;
+          const disc = Math.sqrt(bCoef * bCoef - 4 * cCoef);
+          const t1 = (-bCoef + disc) / 2; // > 0 (C)
+          const t2 = (-bCoef - disc) / 2; // < 0 (D)
+
+          const Cx = d + t1 * Math.cos(theta), Cy = t1 * Math.sin(theta);
+          const Dx = d + t2 * Math.cos(theta), Dy = t2 * Math.sin(theta);
+          const PC = t1;
+          const PD = -t2;
+
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx(Dx), sy(Dy));
+          ctx.lineTo(sx(Cx), sy(Cy));
+          ctx.stroke();
+
+          // Noktalar
+          dot(cx, cy, c.muted, 3.5);
+          dot(sx(-R), sy(0), c.primary);
+          dot(sx(R), sy(0), c.primary);
+          dot(sx(Cx), sy(Cy), c.accent);
+          dot(sx(Dx), sy(Dy), c.accent);
+          dot(sx(d), sy(0), c.danger, 6);
+
+          // Etiketler
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = c.primary;
+          ctx.fillText('A', sx(-R) - 12, sy(0));
+          ctx.fillText('B', sx(R) + 12, sy(0));
+          ctx.fillText(`PA=${fmt(PA, 2)}`, sx((-R + d) / 2), sy(0) - 12);
+          ctx.fillText(`PB=${fmt(PB, 2)}`, sx((R + d) / 2), sy(0) + 14);
+
+          ctx.fillStyle = c.accent;
+          ctx.fillText('C', sx(Cx) + 12, sy(Cy) - 8);
+          ctx.fillText('D', sx(Dx) - 12, sy(Dy) + 8);
+          ctx.fillText(`PC=${fmt(PC, 2)}`, sx((d + Cx) / 2) + 28, sy(Cy / 2));
+          ctx.fillText(`PD=${fmt(PD, 2)}`, sx((d + Dx) / 2) - 28, sy(Dy / 2));
+
+          ctx.fillStyle = c.danger;
+          ctx.fillText('P', sx(d) - 10, sy(0) + 14);
+
+          const pow = R * R - d * d;
+          out('lbl1').textContent = 'PA · PB';
+          out('val1').textContent = `${fmt(PA, 2)} × ${fmt(PB, 2)} = ${fmt(PA * PB, 2)}`;
+          out('lbl2').textContent = 'PC · PD';
+          out('val2').textContent = `${fmt(PC, 2)} × ${fmt(PD, 2)} = ${fmt(PC * PD, 2)}`;
+          out('pow').textContent = fmt(pow, 2);
+        } else {
+          // Teğet–Kesen: R = 4 br, O=(2.2, 0), P=(-d + 2.2, 0) dışarıda, d in [5.2, 8.8]
+          const R = 4;
+          const d = 5.2 + posPct * 3.6;
+
+          const worldMinX = -7.4, worldMaxX = 6.8;
+          const worldMinY = -4.6, worldMaxY = 4.6;
+          const scale = Math.min((W - 24) / (worldMaxX - worldMinX), (H - 24) / (worldMaxY - worldMinY));
+          const ox = W * 0.62;
+          const oy = H / 2;
+          const sx = (x: number) => ox + x * scale;
+          const sy = (y: number) => oy - y * scale;
+
+          const Px = -d, Py = 0;
+
+          // Çember (O = (0,0))
+          ctx.strokeStyle = c.text;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(sx(0), sy(0), R * scale, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Teğet noktası T (üstte)
+          const PT = Math.sqrt(d * d - R * R);
+          const Tx = -(R * R) / d;
+          const Ty = (R * PT) / d;
+
+          // Yarıçap OT (dik!)
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(sx(0), sy(0));
+          ctx.lineTo(sx(Tx), sy(Ty));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Teğet doğrusu PT
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx(Px), sy(Py));
+          ctx.lineTo(sx(Tx), sy(Ty));
+          ctx.stroke();
+
+          // Kesen doğrusu P'den aşağı doğru (açıyı maksimum açının %0-%78'i arasında haritala)
+          const maxSin = R / d;
+          const maxAng = Math.asin(maxSin);
+          const frac = ((angDeg - 25) / 55) * 0.78;
+          const secAng = -frac * maxAng;
+
+          // (-d + t cos)^2 + (t sin)^2 = R^2  =>  t^2 - 2 d t cos + (d^2 - R^2) = 0
+          const bCoef = -2 * d * Math.cos(secAng);
+          const cCoef = d * d - R * R;
+          const disc = Math.sqrt(Math.max(0, bCoef * bCoef - 4 * cCoef));
+          const tA = (-bCoef - disc) / 2;
+          const tB = (-bCoef + disc) / 2;
+
+          const Ax = Px + tA * Math.cos(secAng), Ay = Py + tA * Math.sin(secAng);
+          const Bx = Px + tB * Math.cos(secAng), By = Py + tB * Math.sin(secAng);
+
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx(Px), sy(Py));
+          ctx.lineTo(sx(Bx), sy(By));
+          ctx.stroke();
+
+          // Noktalar
+          dot(sx(0), sy(0), c.muted, 4);
+          dot(sx(Tx), sy(Ty), c.primary, 5.5);
+          dot(sx(Ax), sy(Ay), c.accent, 5.5);
+          dot(sx(Bx), sy(By), c.accent, 5.5);
+          dot(sx(Px), sy(Py), c.danger, 6);
+
+          // Etiketler
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = c.danger;
+          ctx.fillText('P', sx(Px) - 12, sy(Py));
+          ctx.fillStyle = c.primary;
+          ctx.fillText('T', sx(Tx), sy(Ty) - 14);
+          ctx.fillText(`PT = ${fmt(PT, 2)}`, sx((Px + Tx) / 2) - 10, sy((Py + Ty) / 2) - 14);
+
+          ctx.fillStyle = c.accent;
+          ctx.fillText('A', sx(Ax) - 6, sy(Ay) + 14);
+          ctx.fillText('B', sx(Bx) + 12, sy(By) + 8);
+          ctx.fillText(`PA=${fmt(tA, 2)}`, sx((Px + Ax) / 2), sy((Py + Ay) / 2) + 16);
+
+          ctx.fillStyle = c.muted;
+          ctx.fillText('O', sx(0) + 10, sy(0) - 8);
+
+          const pow = d * d - R * R;
+          out('lbl1').textContent = 'PT²';
+          out('val1').textContent = `${fmt(PT, 2)}² = ${fmt(PT * PT, 2)}`;
+          out('lbl2').textContent = 'PA · PB';
+          out('val2').textContent = `${fmt(tA, 2)} × ${fmt(tB, 2)} = ${fmt(tA * tB, 2)}`;
+          out('pow').textContent = fmt(pow, 2);
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-chordpow')) customElements.define('am-chordpow', AmChordPow);
+</script>
+
+<style>
+  am-chordpow { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

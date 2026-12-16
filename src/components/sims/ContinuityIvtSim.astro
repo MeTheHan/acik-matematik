@@ -1,0 +1,323 @@
+---
+// Süreklilik Türleri ve Ara Değer Teoremi (İkiye Bölme / Bisection) Simülasyonu
+---
+
+<am-ivt class="widget">
+  <div class="widget-header">🔗 Simülasyon: Süreklilik Türleri ve Ara Değer Teoremi (Kök Avı)</div>
+  <div class="widget-body">
+    <canvas aria-label="Süreklilik türleri ve Ara Değer Teoremi ikiye bölme görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Süreklilik türü seçimi">
+        <button type="button" class="btn-secondary active" data-type="0">Sürekli (ADT Kök Avı)</button>
+        <button type="button" class="btn-secondary" data-type="1">Delik (Kaldırılabilir)</button>
+        <button type="button" class="btn-secondary" data-type="2">Sıçrama</button>
+        <button type="button" class="btn-secondary" data-type="3">Asimptot (Sonsuz)</button>
+      </div>
+      <div class="control">
+        <label>ADT ikiye bölme (bisection) adımı n <output data-for="step" data-unit=""></output></label>
+        <input type="range" name="step" min="0" max="7" step="1" value="0" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sol Limit: <b data-r="ll">0,00</b></span>
+      <span class="readout">Sağ Limit: <b data-r="rl">0,00</b></span>
+      <span class="readout">Kök Aralığı / f(1): <b data-r="info">[1,00 ; 2,50]</b></span>
+    </div>
+    <p class="sim-note">
+      <b>Sürekli</b> modda <b>n</b> sürgüsünü artırarak Ara Değer Teoremi'nin <b>f(x) = x³ − 3x − 1</b> kökünü her adımda yarıya daralan bir aralıkla nasıl kıstırdığını gör; diğer butonlarla 3 süreksizlik türünü karşılaştır!
+    </p>
+  </div>
+</am-ivt>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmIvt extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-type]'));
+      let mode = 0;
+
+      const stepIn = bindRange(this, 'step', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = Number(b.dataset.type);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const fCont = (x: number) => x * x * x - 3 * x - 1;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const nStep = Math.round(stepIn());
+        const padL = 46, padR = 20, padT = 36, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const xMin = mode === 0 ? -1.5 : -1.5;
+        const xMax = mode === 0 ? 3.0 : 3.5;
+        const yMin = -5, yMax = 5;
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = -1; gx <= 3; gx++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(gx), padT);
+          ctx.lineTo(sx(gx), padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = -4; gy <= 4; gy += 2) {
+          ctx.beginPath();
+          ctx.moveTo(padL, sy(gy));
+          ctx.lineTo(padL + plotW, sy(gy));
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, sy(0));
+        ctx.lineTo(padL + plotW, sy(0));
+        ctx.moveTo(sx(0), padT);
+        ctx.lineTo(sx(0), padT + plotH);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        if (mode === 0) {
+          // Sürekli fonksiyon: f(x) = x^3 - 3x - 1, kök ~ 1.8794 üzerinde [1, 2.5] bisection
+          let a = 1.0, b = 2.5;
+          for (let i = 0; i < nStep; i++) {
+            const m = 0.5 * (a + b);
+            if (fCont(a) * fCont(m) <= 0) b = m;
+            else a = m;
+          }
+          const mid = 0.5 * (a + b);
+
+          // Kök aralığı bandı
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+          ctx.fillRect(sx(a), padT, sx(b) - sx(a), plotH);
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(sx(a), padT);
+          ctx.lineTo(sx(a), padT + plotH);
+          ctx.moveTo(sx(b), padT);
+          ctx.lineTo(sx(b), padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Eğri
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          for (let i = 0; i <= 240; i++) {
+            const x = xMin + (i / 240) * (xMax - xMin);
+            const px = sx(x), py = sy(fCont(x));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Uç noktalar (a, f(a)) < 0 kırmızı, (b, f(b)) > 0 yeşil
+          const fa = fCont(a), fb = fCont(b);
+          ctx.fillStyle = c.danger;
+          ctx.beginPath();
+          ctx.arc(sx(a), sy(Math.max(yMin, Math.min(yMax, fa))), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.arc(sx(b), sy(Math.max(yMin, Math.min(yMax, fb))), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orta nokta tahmini
+          ctx.fillStyle = c.accent;
+          ctx.beginPath();
+          ctx.arc(sx(mid), sy(0), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          out('ll').textContent = `f(a) = ${fmt(fa, 2)} < 0`;
+          out('rl').textContent = `f(b) = ${fmt(fb, 2)} > 0`;
+          out('info').textContent = `[${fmt(a, 3)} ; ${fmt(b, 3)}] → c ≈ ${fmt(mid, 3)}`;
+        } else if (mode === 1) {
+          // Delik: f(x) = x + 1 (x != 1), f(1) = 3.5
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(sx(xMin), sy(xMin + 1));
+          ctx.lineTo(sx(xMax), sy(xMax + 1));
+          ctx.stroke();
+
+          // x = 1 kesikli rehber
+          ctx.strokeStyle = c.muted;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(sx(1), padT);
+          ctx.lineTo(sx(1), padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Boş delik (1, 2)
+          ctx.beginPath();
+          ctx.arc(sx(1), sy(2), 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = c.surface;
+          ctx.fill();
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          // Kopuk tanımlı nokta (1, 3.5)
+          ctx.beginPath();
+          ctx.arc(sx(1), sy(3.5), 6, 0, Math.PI * 2);
+          ctx.fillStyle = c.danger;
+          ctx.fill();
+
+          out('ll').textContent = '2,00';
+          out('rl').textContent = '2,00 (Limit var!)';
+          out('info').textContent = 'f(1) = 3,50 ≠ Limit ❌';
+        } else if (mode === 2) {
+          // Sıçrama: x < 1 => x + 1, x >= 1 => 0.5x - 1.5
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(sx(xMin), sy(xMin + 1));
+          ctx.lineTo(sx(1), sy(2));
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(sx(1), sy(-1));
+          ctx.lineTo(sx(xMax), sy(0.5 * xMax - 1.5));
+          ctx.stroke();
+
+          // Sıçrama oku
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(sx(1), sy(2));
+          ctx.lineTo(sx(1), sy(-1));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Sol açık (1, 2), sağ kapalı (1, -1)
+          ctx.beginPath();
+          ctx.arc(sx(1), sy(2), 6, 0, Math.PI * 2);
+          ctx.fillStyle = c.surface;
+          ctx.fill();
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sx(1), sy(-1), 6, 0, Math.PI * 2);
+          ctx.fillStyle = c.primary;
+          ctx.fill();
+
+          out('ll').textContent = '2,00';
+          out('rl').textContent = '−1,00 (Eşit değil!)';
+          out('info').textContent = 'Sıçrama: Limit yok ❌';
+        } else {
+          // Asimptot: f(x) = 1 / (x - 1)
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(sx(1), padT);
+          ctx.lineTo(sx(1), padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2.8;
+          for (const [start, end] of [[xMin, 0.96], [1.04, xMax]]) {
+            ctx.beginPath();
+            for (let i = 0; i <= 140; i++) {
+              const x = start + (i / 140) * (end - start);
+              const y = 1 / (x - 1);
+              const px = sx(x), py = sy(y);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+
+          out('ll').textContent = '−∞';
+          out('rl').textContent = '+∞';
+          out('info').textContent = 'x = 1 düşey asimptot ❌';
+        }
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Eksen sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = -1; gx <= 3; gx++) {
+          ctx.fillText(String(gx), sx(gx), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = -4; gy <= 4; gy += 2) {
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Başlık
+        const titles = [
+          'Sürekli: f(x) = x³ − 3x − 1 (ADT ile kök kıstırma)',
+          'Kaldırılabilir Süreksizlik (Delik): Limit = 2, f(1) = 3,5',
+          'Sıçrama Süreksizliği: Sol Limit (2) ≠ Sağ Limit (−1)',
+          'Sonsuz Süreksizlik: f(x) = 1/(x − 1) (Düşey Asimptot)',
+        ];
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(titles[mode], padL, 18);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-ivt')) customElements.define('am-ivt', AmIvt);
+</script>
+
+<style>
+  am-ivt { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

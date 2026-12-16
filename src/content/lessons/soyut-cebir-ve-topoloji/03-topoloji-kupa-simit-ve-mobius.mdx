@@ -1,0 +1,144 @@
+---
+title: "Topoloji: Kahve Kupası, Simit, Euler Karakteristiği ve Möbius Şeridi"
+description: "Lastik levha geometrisi olan topolojiye giriş: homeomorfizma, kahve kupası ile simitin eşdeğerliği, cins (genus), Euler karakteristiği χ = 2 − 2g ve tek yüzlü Möbius şeridi."
+unit: soyut-cebir-ve-topoloji
+order: 3
+duration: 16
+level: Temel
+objectives:
+  - "Topolojide sürekli dönüşüm (homeomorfizma) kurallarını — yırtmadan ve yapıştırmadan esnetme — kavramak"
+  - "Kapalı ve yönlendirilebilir yüzeyleri delik sayısı (cins g) ve Euler karakteristiği χ = V − E + F = 2 − 2g ile sınıflandırmak"
+  - "Möbius şeridinin tek yüzlü ve tek kenarlı yönlendirilemez yapısını görsel olarak keşfetmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TopologyGenusSim from '../../../components/sims/TopologyGenusSim.astro';
+
+## Bir topolog kahve kupasıyla simiti neden birbirinden ayıramaz?
+
+Matematiğin en ünlü şakası şöyle der: *"Bir topolog, kahvaltı masasında kahve kupasıyla simiti birbirinden ayıramaz!"* Bu şakanın arkasında modern matematiğin en derin dallarından biri olan **topoloji** yatar.
+
+Öklid geometrisi uzunlukları ve açıları ölçer; topoloji ise nesnelerin yumuşak bir **oyun hamurundan** yapıldığını hayal eder. Bir şekli **yırtmadan, delik açmadan ve ayrı parçaları yapıştırmadan** sürekli esneterek başka bir şekle dönüştürebiliyorsan, topoloji gözünde bu iki şekil **aynıdır (homeomorfiktir)**! Kahve kupasının içindeki kahve oyuğu aslında delik değil, düzlenebilen bir çukurdur; geriye yalnızca **kulpun tek deliği** kalır — tıpkı bir simitin ortasındaki tek delik gibi!
+
+### Topolojik Değişmezler: Cins ($g$) ve Euler Karakteristiği ($\chi$)
+
+İki yüzeyin topolojik olarak **farklı** olduğunu göstermek için sürekli dönüşüm altında asla değişmeyen **topolojik değişmezlere** bakarız. Kapalı ve yönlendirilebilir bir yüzeyin temel değişmezi delik sayısı olan **cins (genus, $g$)** değeridir: kürede $g = 0$, simit ve kahve kupasında $g = 1$, ikili simitte $g = 2$'dir.
+
+Leonhard Euler, bir yüzeyi çokgenlerle ($V$ köşe, $E$ ayrıt, $F$ yüz) kapladığımızda $V - E + F$ değerinin bölünme biçiminden bağımsız kaldığını keşfetti! Bu sayıya **Euler karakteristiği ($\chi$)** denir ve delik sayısıyla $\chi = 2 - 2g$ bağıntısını sağlar.
+
+| Yüzey | Delik / Cins ($g$) | Euler Karakteristiği ($\chi$) | Yönlendirilebilir mi? | Günlük Hayattan Örnek |
+| :--- | :---: | :---: | :---: | :--- |
+| **Küre ($S^2$)** | $0$ | $\chi = 2$ | Evet (2 yüz) | Futbol topu, küp, kulpsuz bardak |
+| **Simit / Torus ($T^2$)** | $1$ | $\chi = 0$ | Evet (2 yüz) | Simit, tek kulplu kahve kupası |
+| **İkili Simit** | $2$ | $\chi = -2$ | Evet (2 yüz) | İki kulplu vazo, sekiz şekilli halka |
+| **Möbius Şeridi** | Sınırlı yüzey | $\chi = 0$ | **Hayır (1 yüz, 1 kenar)** | Yarım bükümlü konveyör bandı |
+
+### Tek Yüzlü Mucize: Möbius Şeridi
+
+Bir kâğıt şeridin iki ucunu düzce birleştirirsen 2 yüzlü ve 2 kenarlı bir silindir elde edersin. Ama bir ucunu **yarım tur ($180^\circ$) büküp** yapıştırırsan **Möbius şeridi** oluşur! Bu şeritte yürüyen bir karınca $360^\circ$ sonunda başlangıç noktasının "öbür tarafına" geçer; aynı yüze dönmek için **$720^\circ$ (iki tam tur)** yürümek zorundadır. Yani Möbius şeridinin yalnızca **tek bir yüzü** ve **tek bir kenarı** vardır!
+
+<Callout type="formul" title="Euler Karakteristiği ve Kapalı Yüzeylerin Sınıflandırması">
+$$
+\chi = V - E + F \qquad\qquad\text{ve}\qquad\qquad \chi = 2 - 2g
+$$
+Burada $V$ köşe, $E$ ayrıt, $F$ yüz sayısı; $g \in \{0, 1, 2, \dots\}$ ise delik sayısıdır (cins).
+</Callout>
+
+<Callout type="dikkat" title="Sığ bir çukur topolojik delik değildir!">
+Bir su bardağının içine su dolması onun delikli olduğu anlamına gelmez! Kulpsuz bir bardağı hamur gibi düzleyip küreye ($g = 0$) dönüştürebilirsin. Kahve kupasını simit ($g = 1$) yapan şey, içindeki boşluk değil **kulpudur**!
+</Callout>
+
+## Simülasyonla keşfet: Topolojik Dönüşüm, Cins ve Möbius Şeridi
+
+Aşağıdaki simülasyonda topolojik değişmezleri 3 adımda deneyimle:
+
+1. **Kupayı simite dönüştür:** **`Kupa ↔ Simit (g=1)`** modunda sürgüyü `%0`'dan `%100`'e kaydır; fincan oyuğunun kaybolduğunu, **`1 Delik`** işaretinin ise hiç kapanmadığını gör.
+2. **Delik sayısını karşılaştır:** **`Küre (g=0, χ=2)`** ve **`İkili Simit (g=2, χ=−2)`** butonlarına tıkla; her yeni delikte $\chi$'nin $2$ azaldığını ($\chi = 2 \to 0 \to -2$) gözlemle.
+3. **Möbius'te karıncayı yürüt:** **`Möbius Şeridi`** butonuna geçip sürgüyü `%0 → %100` (`0° → 720°`) kaydırarak karıncanın tek yüzü nasıl dolaştığını izle.
+
+<TopologyGenusSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Şekil ne kadar bükülürse bükülsün **delik sayısı ($g$)** ve **Euler karakteristiği ($\chi$)** değişmez! Topoloji şekillerin geçici ölçülerini değil, bu sarsılmaz öz kimliğini inceler.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Poincaré Varsayımı ve Cebirsel Topoloji">
+**Cebirsel topoloji**, her topolojik uzaya bir **temel grup ($\pi_1$)** atayarak geometriyi soyut cebire bağlar. 1904'te Henri Poincaré'nin sorduğu ve Milenyum Ödülü'ne konu olan 3 boyutlu küre sorusu (**Poincaré Varsayımı**), 2003'te Grigori Perelman tarafından Ricci akışıyla kanıtlanmıştır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Küpün Euler karakteristiği ve topolojik kimliği">
+Bir küpün $V = 8$ köşesi, $E = 12$ ayrıtı ve $F = 6$ yüzü vardır. Küpün Euler karakteristiğini ($\chi$) hesapla ve topolojik olarak hangi temel yüzeye eşdeğer olduğunu göster.
+
+<Fragment slot="cozum">
+**1. Adım — Euler formülünü uygula:**
+$$
+\chi = V - E + F = 8 - 12 + 6 = 2
+$$
+
+**2. Adım — Cins ($g$) değerini bul:**
+$$
+\chi = 2 - 2g \implies 2 = 2 - 2g \implies g = 0
+$$
+
+**Sonuç:** $g = 0$ olduğundan bir küp, topolojik olarak bir **küre ($S^2$)** ile homeomorfiktir. Gerçekten de esnek bir küpü içinden hava üfleyerek şişirdiğinde kusursuz bir küre elde edersin! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Üç delikli yüzeyde ayrıt sayısı">
+Üç delikli ($g = 3$) kapalı ve yönlendirilebilir bir yüzey üçgenlerle kaplanıyor. $V = 20$ köşe ve $F = 48$ üçgen yüz varsa kaç ayrıt ($E$) vardır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Küre formülü $V - E + F = 2$'yi ezbere kullanma! Önce $g = 3$ için $\chi$ değerini bulmalısın.
+
+**1. Adım — Euler karakteristiği:**
+$$
+\chi = 2 - 2(3) = -4
+$$
+
+**2. Adım — $E$'yi çöz:**
+$$
+20 - E + 48 = -4 \implies 68 - E = -4 \implies E = 72
+$$
+
+**Kontrol:** Her ayrıt 2 üçgen tarafından paylaşılır: $E = 3F / 2 = 3 \cdot 48 / 2 = 72$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki nesnelerden hangisi topolojik olarak bir küre (g = 0) ile homeomorfik DEĞİLDİR?"
+  options={[
+    "Dolu bir oyun hamuru küpü",
+    "Kulpsuz bir su bardağı",
+    "Tek kulplu bir kahve kupası",
+    "Kapalı bir futbol topu"
+  ]}
+  answer={2}
+  explanation="Küp, kulpsuz su bardağı ve futbol topu deliksizdir (g = 0) ve yırtılmadan küreye dönüştürülebilir. Tek kulplu kahve kupasının ise kulpundan geçen 1 deliği vardır (g = 1), bu yüzden küreyle değil simitle homeomorfiktir."
+/>
+
+<NumericQuestion
+  question="4 delikli (g = 4) kapalı ve yönlendirilebilir bir yüzeyin Euler karakteristiği χ = 2 − 2g kaçtır?"
+  answer={-6}
+  tolerance={0.01}
+  unit=""
+  hint="χ = 2 − 2g formülünde g = 4 yaz."
+  explanation="χ = 2 − 2(4) = 2 − 8 = −6."
+/>
+
+<NumericQuestion
+  question="Küreyle homeomorfik bir dışbükey çokyüzlünün (düzgün yirmiyüzlü) V = 12 köşesi ve F = 20 yüzü olduğuna göre kaç ayrıtı (E) vardır?"
+  answer={30}
+  tolerance={0.01}
+  unit=""
+  hint="Küreyle homeomorfik yüzeyler için V − E + F = 2 eşitliğini kullan."
+  explanation="12 − E + 20 = 2 ⇒ 32 − E = 2 ⇒ E = 30 ayrıt bulunur."
+/>
+
+## Özet
+
+- **Topoloji**, şekilleri yırtmadan ve yapıştırmadan esneterek korunan özellikleri (homeomorfizma) inceleyen "lastik levha geometrisidir".
+- Kapalı ve yönlendirilebilir yüzeyler delik sayısı **cins ($g$)** ve **Euler karakteristiği** $\chi = V - E + F = 2 - 2g$ ile sınıflandırılır; bu yüzden kahve kupası ile simit ($g = 1, \chi = 0$) topolojik olarak özdeştir.
+- **Möbius şeridi**, yalnızca **1 yüzü ve 1 kenarı** bulunan yönlendirilemez bir yüzeydir; başlangıç noktasına aynı yüzden dönmek için iki tam tur ($720^\circ$) gerekir.

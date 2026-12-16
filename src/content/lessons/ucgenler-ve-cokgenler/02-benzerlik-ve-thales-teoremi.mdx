@@ -1,0 +1,154 @@
+---
+title: "Üçgenlerde Benzerlik, Thales Teoremi ve Alan Oranı"
+description: Açı-Açı (AA), Kenar-Açı-Kenar (KAK) ve Kenar-Kenar-Kenar (KKK) benzerlik kriterleri; Thales paralel kesme teoremi ve benzer şekillerde alan oranının k kare olması.
+unit: ucgenler-ve-cokgenler
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - "Eşlik ile benzerlik arasındaki farkı kavramak ve AA, KAK, KKK benzerlik kurallarını uygulamak"
+  - "Thales Teoremi ve temel orantı (paralel kesme) ile bilinmeyen uzunlukları hesaplamak"
+  - "Benzerlik oranı $k$ iken çevre oranının $k$, alan oranının ise $k^2$ olduğunu problemlere aktarmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ThalesSim from '../../../components/sims/ThalesSim.astro';
+
+## Piramidin yüksekliğini tırmanmadan nasıl ölçersin?
+
+MÖ 6. yüzyılda Miletli **Thales**, kimsenin tepesine metre uzatamadığı Büyük Keops Piramidi'nin yüksekliğini yalnızca bir değnekle ölçtü! Güneş ışınları paralel geldiği için değnek ile gölgesi ve piramit ile gölgesi **tıpatıp aynı açılara** sahip iki dik üçgen oluşturur. Thales gölge oranını kullanarak piramidin yüksekliğini tırmanmadan buldu.
+
+Bu fikrin adı **benzerliktir**. Fotoğrafını telefonda iki parmağınla büyüttüğünde açılar bozulmaz; yalnızca tüm uzunluklar aynı **$k$ ölçek katsayısıyla** çarpılır. Karşılıklı açıları eşit ve kenarları orantılı iki üçgen **benzerdir** ($\triangle ABC \sim \triangle DEF$).
+
+### Üçgenlerde Benzerlik Kriterleri
+
+İki üçgenin benzer olduğunu kanıtlamak için tüm kenar ve açıları tek tek kontrol etmene gerek yoktur; şu üç kriterden herhangi biri yeterlidir:
+
+| Benzerlik Kriteri | Gereken Şart | Ne Zaman Kullanılır? |
+| :--- | :--- | :--- |
+| **Açı–Açı (AA)** | İkişer açısı eşit (üçüncüsü zaten eşit olur) | Paralel doğrular, kelebek şekli, ortak açılı ve dik üçgenler |
+| **Kenar–Açı–Kenar (KAK)** | İki kenar çifti orantılı ve **aralarındaki** açı eşit | Ortak köşeli ama paralel olmayan üçgenler |
+| **Kenar–Kenar–Kenar (KKK)** | Üç kenar çifti de aynı $k$ oranında orantılı | Sadece kenar uzunlukları verildiğinde açı eşitliği bulmak için |
+
+Benzerlik yazarken **köşe sırası kutsaldır**: $\triangle ABC \sim \triangle DEF$ ifadesi, $\widehat{A} = \widehat{D}$, $\widehat{B} = \widehat{E}$, $\widehat{C} = \widehat{F}$ ve şu oran zinciri anlamına gelir:
+
+$$
+\frac{|AB|}{|DE|} = \frac{|BC|}{|EF|} = \frac{|AC|}{|DF|} = k
+$$
+
+Buradaki $k$ sayısına **benzerlik oranı** denir. Eğer $k = 1$ ise üçgenler sadece benzer değil, bire bir **eştir** ($\triangle ABC \cong \triangle DEF$).
+
+### Thales Teoremi, Kelebek Benzerliği ve $k^2$ Yasası
+
+Bir $ABC$ üçgeninde $[BC]$ tabanına paralel bir $[DE]$ doğru parçası çizdiğinde, yöndeş açılar birbirine eşit olacağından (**AA** kriteri) $\triangle ADE \sim \triangle ABC$ benzerliği doğar. Bu durumun iki sonucu vardır:
+1. **Temel Orantı (Paralel Tabanlar):** $\dfrac{|AD|}{|AB|} = \dfrac{|AE|}{|AC|} = \dfrac{|DE|}{|BC|} = k$
+2. **Thales Yan Parça Oranı:** Paralel doğrular, kestikleri iki doğruyu orantılı parçalara böler: $\dfrac{|AD|}{|DB|} = \dfrac{|AE|}{|EC|}$.
+
+Peki kenarlar $k$ katına çıktığında **alan** ne olur? Bir üçgenin alanı $\frac{1}{2} \cdot \text{taban} \cdot \text{yükseklik}$ ile hesaplanır. Hem taban $k$ katına hem yükseklik $k$ katına çıktığına göre alan $k \cdot k = k^2$ katına çıkar! Yani kenarları yarıya ($k = 1/2$) indirdiğinde çevre yarıya iner ama alan **dörtte birine** ($1/4$) düşer. Pizzanın çapı $2$ katına çıktığında alanının $4$ katına çıkması da tam olarak aynı $k^2$ yasasıdır!
+
+<Callout type="formul" title="Benzerlik Oranı (k) ve Alan Oranı (k²) Kuralları">
+$\triangle ADE \sim \triangle ABC$ ve benzerlik oranı $k$ ise:
+$$
+\frac{\text{Çevre}(ADE)}{\text{Çevre}(ABC)} = \frac{h_1}{h_2} = \frac{v_1}{v_2} = k \qquad\qquad \frac{\text{Alan}(ADE)}{\text{Alan}(ABC)} = k^2
+$$
+**Eşit aralıklı paraleller kuralı:** Bir üçgenin kenarları eşit aralıklarla paralellerle bölünürse üstten alta doğru oluşan şerit alanları **$S, 3S, 5S, 7S, \dots$** (ardışık tek sayılar) oranında artar!
+</Callout>
+
+<Callout type="dikkat" title="Thales'te en tehlikeli tuzak: Parça / Parça ile Taban Oranını Karıştırmak!">
+$[DE] \parallel [BC]$ iken yan kenarlarda $|AD|/|DB| = |AE|/|EC|$ yazabilirsin; ama iş **paralel tabanlara ($|DE|/|BC|$)** geldiğinde asla parça/parça yazma! Taban oranı her zaman **tepeden parça / tepeden tamamı** olmalıdır:
+$$
+\frac{|DE|}{|BC|} = \frac{|AD|}{|AB|} = \frac{|AD|}{|AD| + |DB|}
+$$
+Örneğin $|AD| = 2$ ve $|DB| = 3$ ise $|DE|/|BC|$ oranı $2/3$ değil, **$2/5$** olur!
+</Callout>
+
+## Simülasyonla keşfet: Thales Paraleli — Kenar ($k$) vs Alan ($k^2$)
+
+Aşağıdaki simülasyonda $DE \parallel BC$ paralelini yukarı aşağı kaydırarak kenar oranı $k$ ile alan oranı $k^2$ arasındaki dramatik farkı 3 adımda keşfet:
+
+1. **Orta taban testi ($k = 0{,}50$):** Sürgüyü tam $k = 0{,}50$'de incele; taban $|DE|$ yarıya ($6$) inmişken üstteki üçgenin alanı büyük üçgenin sadece **$\%25$'i ($12/48$)**, alttaki yamuğun alanı ise **$\%75$'i ($36/48$)** olur ($S$ ve $3S$ kuralı!).
+2. **Alanı yarıya böl ($k \approx 0{,}70$):** Sürgüyü $k = 0{,}70$'e getir; kenar oranı $\%70$ iken alan oranının $\%49$'a (neredeyse tam yarıya, çünkü $\frac{1}{\sqrt{2}} \approx 0{,}707$) ulaştığını sağdaki çubuklardan gör.
+3. **Küçük oranlarda farkın açılması:** Sürgüyü $k = 0{,}30$'a çek; kenar hâlâ $\%30$ iken alanın sadece **$\%9$'a** küçüldüğünü gözlemle.
+
+<ThalesSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Sağdaki iki çubuğa baktığında alan çubuğunun ($k^2$) her zaman kenar çubuğunun ($k$) gerisinde kaldığını görürsün (çünkü $0 < k < 1$ iken $k^2 < k$). Üçgenin alanını tam ikiye bölmek için paraleli yarı yoldan ($0{,}5$) değil, tepeden yaklaşık $\%70{,}7$ aşağıdan kesmek gerekir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Homoteti ve determinant">
+Doğrusal cebirde orijin merkezli $k$ oranlı benzerlik $T(\mathbf{v}) = k\mathbf{v}$ dönüşümüdür ve matrisi $k I_n$'dir. Doğrusal dönüşümler alan ve hacimleri determinantın mutlak değeri kadar ölçekler: $\det(k I_2) = k^2$ (alan) ve $\det(k I_3) = k^3$ (hacim). Biyolojideki kare-küp yasası bu gerçeğin sonucudur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Paralel taban ve Thales oranı">
+Bir $ABC$ üçgeninde $D \in [AB]$, $E \in [AC]$ ve $[DE] \parallel [BC]$'dir. $|AD| = 4\text{ cm}$, $|DB| = 6\text{ cm}$ ve $|DE| = 8\text{ cm}$ olduğuna göre $|BC|$ kenarı kaç santimetredir?
+
+<Fragment slot="cozum">
+**1. Adım — Benzerlik oranını "tepeden parça / tepeden tamamı" diye kur:**
+$[DE] \parallel [BC]$ olduğundan $\triangle ADE \sim \triangle ABC$'dir. $|AB| = |AD| + |DB| = 4 + 6 = 10\text{ cm}$ olur.
+
+**2. Adım — Orantıyı çöz:**
+$$
+\frac{|AD|}{|AB|} = \frac{|DE|}{|BC|} \implies \frac{4}{10} = \frac{8}{|BC|}
+$$
+İçler dışlar çarpımıyla $4 \cdot |BC| = 80 \implies |BC| = 20\text{ cm}$ bulunur.
+
+**Kontrol:** Oran $4/10 = 2/5$ ve $8/20 = 2/5$, bire bir tutuyor. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Benzerlikte alan parçalaması">
+Bir $ABC$ üçgeninde $[DE] \parallel [BC]$ çiziliyor. $|AD| = 3\text{ cm}$ ve $|DB| = 2\text{ cm}$ iken $DBCE$ yamuğunun alanı $32\text{ cm}^2$ olduğuna göre $\triangle ADE$'nin alanı kaç santimetrekaredir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $32\text{ cm}^2$ büyük üçgenin değil, alttaki **$DBCE$ yamuğunun** alanıdır! Ayrıca benzerlik oranı $3/2$ değil, $3/(3+2) = 3/5$'tir.
+
+**1. Adım — Benzerlik oranı $k$ ve alan oranı $k^2$'yi bul:**
+$$
+k = \frac{|AD|}{|AB|} = \frac{3}{3 + 2} = \frac{3}{5} \implies \frac{\text{Alan}(ADE)}{\text{Alan}(ABC)} = k^2 = \left(\frac{3}{5}\right)^2 = \frac{9}{25}
+$$
+
+**2. Adım — Alanları $S$ cinsinden dağıt:**
+$\text{Alan}(ADE) = 9S$ ve $\text{Alan}(ABC) = 25S$ dersek alttaki yamuğun alanı:
+$$
+\text{Alan}(DBCE) = 25S - 9S = 16S
+$$
+
+**3. Adım — $S$'yi bulup $\text{Alan}(ADE)$'ye geç:**
+$16S = 32 \implies S = 2$. O halde $\text{Alan}(ADE) = 9S = 9 \cdot 2 = 18\text{ cm}^2$ olur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Benzer iki üçgenin çevreleri oranı $2/5$ olduğuna göre, küçük üçgenin alanı $12\text{ cm}^2$ ise büyük üçgenin alanı kaç santimetrekaredir?"
+  options={["30", "48", "60", "75"]}
+  answer={3}
+  explanation="Çevre oranı benzerlik oranına eşittir ($k = 2/5$). Alan oranı $k^2 = 4/25$ olur: $12 / A = 4 / 25 \implies A = 75\text{ cm}^2$."
+/>
+
+<NumericQuestion
+  question="Bir $ABC$ üçgeninde $[DE] \parallel [BC]$, $|AD| = 6\text{ cm}$, $|DB| = 3\text{ cm}$ ve $|BC| = 15\text{ cm}$ olduğuna göre $|DE|$ kaç santimetredir?"
+  answer={10}
+  tolerance={0.05}
+  unit="cm"
+  hint="Taban oranı tepeden parça / tepeden tamamıdır: $|AD| / (|AD| + |DB|) = |DE| / |BC|$."
+  explanation="$6 / (6 + 3) = |DE| / 15 \implies 6 / 9 = |DE| / 15 \implies |DE| = 10\text{ cm}$."
+/>
+
+<NumericQuestion
+  question="Bir üçgenin kenarları orta noktalarından paralel bir doğru parçasıyla kesiliyor ($k = 1/2$). Büyük üçgenin alanı $64\text{ cm}^2$ ise alttaki yamuğun alanı kaç santimetrekaredir?"
+  answer={48}
+  tolerance={0.05}
+  unit="cm²"
+  hint="Üstteki küçük üçgenin alanı $k^2 = 1/4$ kadardır; yamuğa kalan pay $3/4$'tür."
+  explanation="Üst üçgen $64 \cdot (1/4) = 16\text{ cm}^2$; alttaki yamuk $64 - 16 = 48\text{ cm}^2$."
+/>
+
+## Özet
+
+- İki üçgenin benzerliği **AA**, **KAK** veya **KKK** kriterleriyle kanıtlanır; köşe sırası eş açıların sırasını gösterir.
+- $[DE] \parallel [BC]$ iken taban oranı her zaman tepeden parça bölü tepeden tamamıdır: $|DE|/|BC| = |AD|/|AB|$.
+- Benzerlik oranı $k$ iken tüm uzunluklar (çevre, yükseklik, kenarortay) $k$ ile, **alanlar ise $k^2$** ile orantılıdır.

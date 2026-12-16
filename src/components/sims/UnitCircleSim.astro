@@ -1,0 +1,317 @@
+---
+// Etkileşimli Birim Çember ve sin(θ) / cos(θ) Dalga Senkronizasyon Simülasyonu
+---
+
+<am-unitcirc class="widget">
+  <div class="widget-header">⭕ Simülasyon: Birim Çember ve sin θ / cos θ Dalgaları</div>
+  <div class="widget-body">
+    <canvas aria-label="Birim çember üzerindeki nokta ile eşzamanlı sinüs ve kosinüs dalga grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Açı θ (derece) <output data-for="deg" data-unit="°"></output></label>
+        <input type="range" name="deg" min="0" max="360" step="1" value="30" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Özel açılar">
+        <span class="btn-label">Özel açılar:</span>
+        <button type="button" class="btn-secondary active" data-ang="30">30°</button>
+        <button type="button" class="btn-secondary" data-ang="45">45°</button>
+        <button type="button" class="btn-secondary" data-ang="60">60°</button>
+        <button type="button" class="btn-secondary" data-ang="90">90°</button>
+        <button type="button" class="btn-secondary" data-ang="135">135°</button>
+        <button type="button" class="btn-secondary" data-ang="210">210°</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Radyan: <b data-r="rad">π/6 (0,52)</b></span>
+      <span class="readout">cos θ (x): <b data-r="cos">0,866</b></span>
+      <span class="readout">sin θ (y): <b data-r="sin">0,500</b></span>
+      <span class="readout">tan θ: <b data-r="tan">0,577</b></span>
+      <span class="readout">Bölge: <b data-r="quad">I. Bölge (+, +)</b></span>
+    </div>
+    <p class="sim-note">
+      Sol tarafta birim çember üzerindeki noktanın <b>dikey yüksekliği sin θ</b> (turuncu), <b>yatay uzaklığı cos θ</b> (mavi) değeridir. Açı döndükçe yüksekliğin sağdaki dalga grafiğini nasıl çizdiğini izle!
+    </p>
+  </div>
+</am-unitcirc>
+
+<script>
+  import { fitCanvas, fmt, themeColors } from '../../scripts/canvas';
+
+  const SPECIAL_RAD: Record<number, string> = {
+    0: '0', 30: 'π/6', 45: 'π/4', 60: 'π/3', 90: 'π/2',
+    120: '2π/3', 135: '3π/4', 150: '5π/6', 180: 'π',
+    210: '7π/6', 225: '5π/4', 240: '4π/3', 270: '3π/2',
+    300: '5π/3', 315: '7π/4', 330: '11π/6', 360: '2π',
+  };
+
+  class AmUnitCirc extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const degInput = this.querySelector<HTMLInputElement>('input[name="deg"]')!;
+      const degOut = this.querySelector<HTMLOutputElement>('output[data-for="deg"]')!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-ang]'));
+
+      let cv = fitCanvas(canvas, 0.48);
+
+      const syncButtons = (d: number) => {
+        btns.forEach((b) => b.classList.toggle('active', Number(b.dataset.ang) === d));
+      };
+
+      degInput.addEventListener('input', () => {
+        const d = Number(degInput.value);
+        degOut.textContent = `${d}°`;
+        syncButtons(d);
+        draw();
+      });
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const d = Number(b.dataset.ang);
+          degInput.value = String(d);
+          degOut.textContent = `${d}°`;
+          syncButtons(d);
+          draw();
+        });
+      });
+
+      degOut.textContent = `${degInput.value}°`;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const deg = Number(degInput.value);
+        const rad = (deg * Math.PI) / 180;
+        const cosV = Math.cos(rad);
+        const sinV = Math.sin(rad);
+
+        // Sol: Birim çember (%42), Sağ: Dalga grafiği (%58)
+        const padT = 30, padB = 26, padL = 16, padR = 16, gap = 22;
+        const plotH = H - padT - padB;
+        const leftW = Math.min(plotH, Math.round((W - padL - padR - gap) * 0.44));
+        const cx = padL + leftW / 2;
+        const cy = padT + plotH / 2;
+        const R = Math.max(40, Math.min(leftW, plotH) * 0.42);
+
+        const waveX = padL + leftW + gap;
+        const waveW = W - waveX - padR;
+
+        // --- SOL PANEL: Birim Çember ---
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, leftW, plotH);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, leftW, plotH);
+
+        // Eksenler
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL + 8, cy); ctx.lineTo(padL + leftW - 8, cy);
+        ctx.moveTo(cx, padT + 8); ctx.lineTo(cx, padT + plotH - 8);
+        ctx.stroke();
+
+        // Birim çember
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Açı yayı
+        ctx.fillStyle = c.primary + '22';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R * 0.28, 0, -rad, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.28, 0, -rad, true);
+        ctx.stroke();
+
+        const px = cx + R * cosV;
+        const py = cy - R * sinV;
+
+        // cos θ yatay çizgi (mavi)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+
+        // sin θ dikey çizgi (turuncu)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Yarıçap vektörü
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Nokta P(cos θ, sin θ)
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Sol başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Birim Çember (r = 1)`, padL, 16);
+
+        // --- SAĞ PANEL: sin θ ve cos θ dalgası ---
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(waveX, padT, waveW, plotH);
+
+        const wy = (v: number) => cy - v * R;
+        const wx = (d: number) => waveX + (d / 360) * waveW;
+
+        // Izgara (90°, 180°, 270°)
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (const gd of [90, 180, 270]) {
+          const gx = wx(gd);
+          ctx.beginPath();
+          ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH);
+          ctx.stroke();
+        }
+        for (const gv of [-1, 0, 1]) {
+          const gy = wy(gv);
+          ctx.beginPath();
+          ctx.moveTo(waveX, gy); ctx.lineTo(waveX + waveW, gy);
+          ctx.stroke();
+        }
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (const [gd, lbl] of [[0, '0°'], [90, '90°'], [180, '180°'], [270, '270°'], [360, '360°']] as [number, string][]) {
+          ctx.fillText(lbl, wx(gd), padT + plotH + 5);
+        }
+
+        // cos θ dalgası (mavi, hafif kesikli)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let d = 0; d <= 360; d += 3) {
+          const x = wx(d), y = wy(Math.cos((d * Math.PI) / 180));
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // sin θ dalgası (turuncu, düz)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let d = 0; d <= 360; d += 3) {
+          const x = wx(d), y = wy(Math.sin((d * Math.PI) / 180));
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Yatay senkronizasyon köprüsü: çemberdeki sin yüksekliği -> dalgadaki nokta
+        const curWx = wx(deg);
+        const curSinY = wy(sinV);
+        const curCosY = wy(cosV);
+
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(curWx, curSinY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dalgadaki sin ve cos noktaları
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(curWx, curCosY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(curWx, curSinY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(waveX, padT, waveW, plotH);
+
+        // Sağ başlık lejantı
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = c.accent;
+        ctx.fillText('● sin θ', waveX, 16);
+        ctx.fillStyle = c.primary;
+        ctx.fillText('--- cos θ', waveX + 64, 16);
+
+        // Readout güncelleme
+        const sym = SPECIAL_RAD[deg];
+        out('rad').textContent = sym ? `${sym} (${fmt(rad, 2)})` : `${fmt(rad, 3)} rad`;
+        out('cos').textContent = fmt(cosV, 3);
+        out('sin').textContent = fmt(sinV, 3);
+        const tanEl = out('tan');
+        if (Math.abs(cosV) < 1e-6) {
+          tanEl.textContent = 'Tanımsız (∞)';
+          tanEl.style.color = 'var(--danger)';
+        } else {
+          tanEl.textContent = fmt(sinV / cosV, 3);
+          tanEl.style.color = '';
+        }
+
+        let quad = 'Eksen Üzerinde';
+        if (deg > 0 && deg < 90) quad = 'I. Bölge (cos+, sin+)';
+        else if (deg > 90 && deg < 180) quad = 'II. Bölge (cos−, sin+)';
+        else if (deg > 180 && deg < 270) quad = 'III. Bölge (cos−, sin−)';
+        else if (deg > 270 && deg < 360) quad = 'IV. Bölge (cos+, sin−)';
+        out('quad').textContent = quad;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-unitcirc')) customElements.define('am-unitcirc', AmUnitCirc);
+</script>
+
+<style>
+  am-unitcirc { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .btn-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-right: 0.2rem; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

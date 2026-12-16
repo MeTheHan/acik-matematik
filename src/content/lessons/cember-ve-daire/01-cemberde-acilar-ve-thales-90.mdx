@@ -1,0 +1,151 @@
+---
+title: "Çemberde Açılar, Çevre Açı ve Thales 90° Teoremi"
+description: Çemberde merkez açı, çevre açı, teğet-kiriş açı, iç ve dış açı formülleri; çapı gören çevre açının 90 derece olması (Thales Teoremi) ve kirişler dörtgeni.
+unit: cember-ve-daire
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - "Merkez açı, çevre açı ($\\alpha = \\beta/2$) ve teğet-kiriş açıyı gördükleri yay cinsinden hesaplamak"
+  - "Çapı gören çevre açının daima $90^\\circ$ olduğunu (Thales Yarım Çember Teoremi) problemlerde kullanmak"
+  - "İç açı, dış açı ve kirişler dörtgeninde karşılıklı açıların toplamının $180^\\circ$ olması kuralını uygulamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CircleAnglesSim from '../../../components/sims/CircleAnglesSim.astro';
+
+## Stadyumda nereden izlersen izle aynı görüş açısı!
+
+Bir stadyumda kale direklerine ($A$ ve $B$) bakıyorsun. Tribünler kale çizgisinden geçen bir **çember yayı** boyunca tasarlandıysa, yay üzerindeki hangi koltuğa oturursan otur, iki kale direğini gördüğün açı **tıpatıp aynı** kalır!
+
+Bu kuralın adı **Çevre Açı Teoremi**'dir. Köşe merkezdeyken açı gördüğü yaya eşittir; köşeyi çemberin üzerine oturttuğunda ise açı **yarıya iner** ve yay boyunca kaydırılsa da hiç değişmez!
+
+### Çemberdeki Tüm Açı Türleri Tek Tabloda
+
+Çemberin etrafındaki tüm açılar aslında tek bir ortak dille konuşur: **gördükleri yayın derecesi**. Çemberin tamamı $360^\circ$'dir ve her açı türü, gördüğü yay (veya yaylar) üzerinden saniyeler içinde bulunur:
+
+| Açı Türü | Köşesi Nerede? | Gördüğü Yay(lar) ile Formülü | Temel Özellik |
+| :--- | :--- | :---: | :--- |
+| **Merkez Açı** | Çemberin merkezi $O$ | $\beta = m(\widehat{AB})$ | Gördüğü yayın ölçüsüne bire bir eşittir |
+| **Çevre Açı** | Çemberin **üzerinde** | $\alpha = \dfrac{m(\widehat{AB})}{2}$ | Aynı yayı gören tüm çevre açılar eşittir |
+| **Teğet–Kiriş Açı** | Çemberin **üzerinde** (teğet + kiriş) | $\alpha = \dfrac{m(\widehat{AB})}{2}$ | Çevre açı gibi gördüğü yayın yarısıdır |
+| **İç Açı** | Çemberin **içinde** (iki kiriş kesişimi) | $\theta = \dfrac{m(\widehat{AB}) + m(\widehat{CD})}{2}$ | Gördüğü iki yayın **toplamının yarısı** |
+| **Dış Açı** | Çemberin **dışında** (iki kesen / teğet) | $\theta = \dfrac{m(\widehat{AB}) - m(\widehat{CD})}{2}$ | Büyük yaydan küçük yayın **farkının yarısı** |
+
+### Thales 90° Teoremi ve Kirişler Dörtgeni
+
+Çevre Açı Teoremi'nin en ünlü ve sınavlarda en sık gizlenen özel durumu **Thales'in Yarım Çember Teoremi**'dir. Eğer $[AB]$ çemberin **çapı** ise, $AB$ yayı tam yarım çember yani **$180^\circ$** olur. Bu durumda çapı gören herhangi bir $P$ çevre açısı:
+
+$$
+m(\widehat{APB}) = \frac{180^\circ}{2} = 90^\circ
+$$
+
+Yani çemberde bir **çap** gördüğün anda, o çapın uçlarını çember üzerindeki herhangi bir noktayla birleştirdiğinde anında bir **dik üçgen** elde edersin! Çoğu geometri sorusunda görünmeyen o tek bir yardımcı çizgi, işte bu çapı gören $90^\circ$'lik açıdır.
+
+İkinci harika sonuç **Kirişler Dörtgeni**'dir: dört köşesi de aynı çemberin üzerinde olan $ABCD$ dörtgeninde, karşılıklı $A$ ve $C$ çevre açılarının gördüğü yaylar birleşip çemberin tamamını ($360^\circ$) kapatır. Bu yüzden karşılıklı açıların toplamı daima $360^\circ / 2 = \mathbf{180^\circ}$ olur:
+
+$$
+m(\widehat{A}) + m(\widehat{C}) = 180^\circ \qquad\text{ve}\qquad m(\widehat{B}) + m(\widehat{D}) = 180^\circ
+$$
+
+<Callout type="formul" title="Çemberde Açıların Altın Kuralları">
+- **Merkez / Çevre ilişkisi:** $\beta = 2\alpha$ (aynı yayı gören merkez açı, çevre açının $2$ katıdır).
+- **Thales 90°:** Çapı gören çevre açı daima **$90^\circ$**'dir.
+- **Kirişler Dörtgeni:** Karşılıklı açılar bütünlerdir ($\widehat{A} + \widehat{C} = 180^\circ$).
+- **İki Teğet Dış Açısı:** Dışarıdaki bir $P$ noktasından çembere çizilen iki teğet arasındaki açı $\theta$ ile yakın yay $\widehat{AB}$'nin toplamı daima **$180^\circ$**'dir ($\theta + m(\widehat{AB}) = 180^\circ$).
+</Callout>
+
+<Callout type="dikkat" title="Sınavların gizli tuzağı: Yarıçapların kurduğu ikizkenar üçgenler!">
+Çemberde açı sorularında takılıp kaldığında kendine şu soruyu sor: **"Merkezi çember üzerindeki köşelere birleştirdim mi?"** $O$ merkezinden çember üzerindeki $A, B, C$ noktalarına çizilen tüm doğru parçaları **yarıçap ($r$)** olduğu için birbirine eşittir! Bu tek hamle, şeklin içine gizlenmiş ikizkenar üçgenleri anında ortaya çıkarır.
+</Callout>
+
+## Simülasyonla keşfet: Çevre Açı, Merkez Açı ve Thales 90°
+
+Aşağıdaki simülasyonda $AB$ yayını ve $P$ köşesini hareket ettirerek çevre açının sırlarını 3 adımda kendin test et:
+
+1. **Sabit görüş açısı testi:** Merkez açı $\beta = 100^\circ$ sabitken **P'nin konumu** sürgüsünü $-55^\circ$'den $+55^\circ$'ye kaydır; üçgenin şekli tamamen değişse de çevre açının hep $\alpha = 50{,}0^\circ$ kaldığını gör.
+2. **Thales 90° anını yakala:** **Merkez açı $\beta$** sürgüsünü tam **$180^\circ$** yap; $AB$'nin çapa dönüştüğünü, $P$'de yeşil dik açı karesinin belirdiğini ve **`THALES 90°`** rozetinin yandığını gözlemle.
+3. **Geniş çevre açıyı dene:** $\beta = 220^\circ$ yap; büyük yayı gören çevre açının $\alpha = 110^\circ$ (geniş açı) olduğunu ve bu kez $O$ merkezinin üçgenin dışına çıktığını fark et.
+
+<CircleAnglesSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$P$ noktası çember üzerinde gezindikçe $\alpha$ açısı yalnızca $A$ ve $B$ arasındaki **yayın ölçüsüne** bağlıdır; $P$'nin nerede durduğu sonucu hiç değiştirmez. $\beta = 180^\circ$ olduğunda yarım çemberdeki her $P$ noktası bir dik üçgen kurar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sinüs Teoremi ve çevrel çember yarıçapı">
+**Genelleştirilmiş Sinüs Teoremi** ($\frac{a}{\sin A} = 2R$) doğrudan Çevre Açı ve Thales Teoremi'nin sonucudur! $BC = a$ kirişini gören $A$ köşesini $B$'nin çap karşıtı $A'$ noktasına kaydır; yeni $A'BC$ üçgeni Thales gereği dik ve hipotenüsü $2R$ olduğundan $\sin A = \sin A' = \frac{a}{2R}$ anında ispatlanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Çevre açı ve merkez açı">
+$O$ merkezli bir çemberde $A, B, C$ noktaları çember üzerindedir. $m(\widehat{ACB}) = 38^\circ$ olduğuna göre $OAB$ üçgeninde $m(\widehat{OAB})$ açısı kaç derecedir?
+
+<Fragment slot="cozum">
+**1. Adım — Merkez açıyı bul:**
+$\widehat{ACB}$ çevre açısı $AB$ yayını gördüğüne göre $m(\widehat{AB}) = 2 \cdot 38^\circ = 76^\circ$'dir. Aynı yayı gören merkez açı da $m(\widehat{AOB}) = 76^\circ$ olur.
+
+**2. Adım — İkizkenar $OAB$ üçgenini kullan:**
+$|OA| = |OB| = r$ (yarıçap) olduğundan $\triangle OAB$ ikizkenardır ve taban açıları eşittir:
+$$
+m(\widehat{OAB}) = m(\widehat{OBA}) = \frac{180^\circ - 76^\circ}{2} = \frac{104^\circ}{2} = 52^\circ
+$$
+
+**Kontrol:** $52^\circ + 52^\circ + 76^\circ = 180^\circ$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Kirişler dörtgeni ve dış açı bir arada">
+Bir çember üzerinde sırasıyla $A, B, C, D$ noktaları alınıyor. $AB$ ve $DC$ doğruları çemberin dışındaki bir $P$ noktasında kesişiyor. $m(\widehat{ABC}) = 112^\circ$ ve $m(\widehat{APD}) = 24^\circ$ olduğuna göre $m(\widehat{BAD})$ açısı kaç derecedir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler $P$'deki dış açıdan yaylara geçmeye çalışıp gereksiz yere uzun denklem kurar; oysa **$ABCD$ kirişler dörtgeninde** bir dış açı, iç karşıt açıya eşittir!
+
+**1. Adım — Kirişler dörtgeni kuralını uygula:**
+$ABCD$ kirişler dörtgeni olduğundan karşılıklı açılar bütünlerdir:
+$$
+m(\widehat{ABC}) + m(\widehat{ADC}) = 180^\circ \implies m(\widehat{ADC}) = 180^\circ - 112^\circ = 68^\circ
+$$
+
+**2. Adım — $\triangle PAD$ üçgeninde iç açıları topla:**
+$A, B, P$ ve $D, C, P$ doğrusal olduğundan $P, A, D$ bir üçgendir! $D$ köşesindeki açı $m(\widehat{ADP}) = m(\widehat{ADC}) = 68^\circ$ ve $m(\widehat{APD}) = 24^\circ$ ise:
+$$
+m(\widehat{BAD}) = m(\widehat{PAD}) = 180^\circ - (68^\circ + 24^\circ) = 180^\circ - 92^\circ = 88^\circ
+$$
+
+**Kontrol:** $\triangle PBC$'de $m(\widehat{PBC}) = 180^\circ - 112^\circ = 68^\circ$, $m(\widehat{PCB}) = 180^\circ - 68^\circ - 24^\circ = 88^\circ$, ki bu da kirişler dörtgeninin dış açısı olarak $m(\widehat{BAD}) = 88^\circ$'ye eşittir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Çapı $[AB]$ olan bir çember üzerinde bir $C$ noktası alınıyor. $m(\widehat{CAB}) = 34^\circ$ olduğuna göre $m(\widehat{CBA})$ kaç derecedir?"
+  options={["34°", "56°", "68°", "146°"]}
+  answer={1}
+  explanation="Thales Teoremi gereği çapı gören $m(\widehat{ACB}) = 90^\circ$'dir. O halde $m(\widehat{CBA}) = 90^\circ - 34^\circ = 56^\circ$."
+/>
+
+<NumericQuestion
+  question="Bir çemberin içinde kesişen iki kirişin karşılıklı olarak gördüğü yaylar $84^\circ$ ve $42^\circ$ olduğuna göre, kirişler arasındaki bu yayları gören iç açı kaç derecedir?"
+  answer={63}
+  tolerance={0.1}
+  unit="°"
+  hint="İç açı, gördüğü iki yayın ölçüleri toplamının yarısına eşittir."
+  explanation="$(84^\circ + 42^\circ) / 2 = 126^\circ / 2 = 63^\circ$."
+/>
+
+<NumericQuestion
+  question="Dışarıdaki bir $P$ noktasından bir çembere çizilen iki teğetin değme noktaları $A$ ve $B$'dir. Küçük $AB$ yayının ölçüsü $115^\circ$ olduğuna göre $m(\widehat{APB})$ dış açısı kaç derecedir?"
+  answer={65}
+  tolerance={0.1}
+  unit="°"
+  hint="İki teğet arasındaki dış açı ile yakın yayın toplamı $180^\circ$'dir."
+  explanation="Büyük yay $360^\circ - 115^\circ = 245^\circ$; dış açı $(245^\circ - 115^\circ)/2 = 65^\circ$ (kısayol: $180^\circ - 115^\circ = 65^\circ$)."
+/>
+
+## Özet
+
+- **Merkez açı** gördüğü yaya, **çevre açı** ve **teğet–kiriş açı** ise gördüğü yayın yarısına eşittir.
+- **Thales Teoremi** gereği çapı gören her çevre açı **$90^\circ$**'dir; çemberde çap görünce dik üçgeni yakala.
+- **İç açı** yayların toplamının yarısı, **dış açı** yayların farkının yarısıdır; **kirişler dörtgeninde** karşılıklı açılar toplamı $180^\circ$'dir.

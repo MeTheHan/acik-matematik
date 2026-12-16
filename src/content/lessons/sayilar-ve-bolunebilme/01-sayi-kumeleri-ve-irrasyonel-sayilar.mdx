@@ -1,0 +1,156 @@
+---
+title: "Sayı Kümeleri ve İrrasyonel Sayılar"
+description: Doğal sayılardan reel sayılara uzanan sayı kümeleri hiyerarşisini, devirli ondalıkların kesre dönüşümünü, Pisagorcuların kök 2 krizini ve reel sayıların tamlığını keşfet.
+unit: sayilar-ve-bolunebilme
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$ sayı kümeleri hiyerarşisini ve rasyonel-irrasyonel ayrımını açıklamak
+  - Devirli ondalık açılımları cebirsel olarak kesin kesirlere ($\frac{a}{b}$) çevirmek
+  - $\sqrt{2}$'nin sayı doğrusundaki geometrik yerini ve rasyonel olmamasının sayı doğrusu için anlamını kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import NumberLineSim from '../../../components/sims/NumberLineSim.astro';
+
+## Antik Yunan'da bir karenin köşegeni nasıl matematik krizine yol açtı?
+
+Milattan önce 5. yüzyılda Pisagor ve öğrencileri, evrenin tamamının tam sayılar ve onların oranlarıyla (kesirlerle) açıklanabileceğine inanıyordu. Onlara göre hangi iki uzunluğu alırsan al, mutlaka yeterince küçük bir ortak cetvel birimiyle ikisi de tam sayı olarak ölçülebilirdi. Derken bir gün kendi okullarından Hippasus çok masum bir soru sordu: **Kenar uzunluğu $1$ birim olan bir karenin köşegeni hangi kesre eşittir?**
+
+Pisagor teoremine göre bu köşegenin karesi $1^2 + 1^2 = 2$, yani kendisi $\sqrt{2}$ olmalıydı. Ama Hippasus — bir önceki ünitede çelişkiyle ispatını gördüğümüz gibi — $\sqrt{2}$'nin **hiçbir tam sayı kesri ($\frac{a}{b}$) olarak yazılamayacağını** kanıtladı! Efsaneye göre bu keşif Pisagorcuların dünya görüşünü öylesine sarstı ki, yeni sayı türüne "akıl dışı / oransız" anlamında **irrasyonel** adı verildi. Bugün biliyoruz ki sayı doğrusunda boşluk bırakmayan asıl yapı, rasyonellerle irrasyonellerin birleşiminden doğar!
+
+### İç İçe Büyüyen Sayı Evrenleri: $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$
+
+İnsanlık, karşısına yeni bir denklem çıktıkça sayı kümelerini genişletti:
+- **Doğal Sayılar ($\mathbb{N} = \{0, 1, 2, 3, \dots\}$):** Sayma ve sıralama için doğdu. *(Sayma sayıları $\mathbb{N}^+ = \{1, 2, 3, \dots\}$ sıfırı içermez.)* Ama $x + 5 = 2$ denklemini çözemeyince negatif sayılara ihtiyaç duyuldu.
+- **Tam Sayılar ($\mathbb{Z} = \{\dots, -2, -1, 0, 1, 2, \dots\}$):** Borç, sıfırın altındaki sıcaklıklar ve çıkarma işlemi artık hep tanımlıydı. Ama $2x = 3$ denkleminin çözümü tam sayı değildi!
+- **Rasyonel Sayılar ($\mathbb{Q} = \{\frac{a}{b} \mid a, b \in \mathbb{Z},\ b \neq 0\}$):** Payı ve paydası tam sayı (payda sıfırdan farklı) olan tüm kesirler! Her tam sayı gizli paydası $1$ olduğundan ($-4 = \frac{-4}{1}$) aynı zamanda rasyoneldir. Ondalık yazıldığında rasyonel sayılar ya **sonlu** ($0{,}75$) ya da **devirli** ($0{,}\overline{3} = 0{,}333\dots$) olur.
+- **İrrasyonel Sayılar ($\mathbb{I}$ veya $\mathbb{R} \setminus \mathbb{Q}$):** İki tam sayının oranı olarak **yazılamayan** sayılar ($\sqrt{2}, \sqrt{3}, \pi, e$). Ondalık açılımları hiçbir zaman düzenli tekrar etmeden sonsuza dek sürer!
+- **Reel (Gerçek) Sayılar ($\mathbb{R} = \mathbb{Q} \cup \mathbb{I}$):** Rasyoneller ile irrasyonellerin ayrık birleşimidir ($\mathbb{Q} \cap \mathbb{I} = \emptyset$) ve sayı doğrusundaki **her tek noktayı** eksiksiz doldurur.
+
+| Sayı Kümesi | Sembol | Örnek Elemanlar | Ondalık Karakteri | Çözdüğü Temel İhtiyaç |
+| :--- | :---: | :--- | :--- | :--- |
+| **Doğal Sayılar** | $\mathbb{N}$ | $0, 1, 2, 15$ | Tam değer | Nesneleri sayma |
+| **Tam Sayılar** | $\mathbb{Z}$ | $-7, -1, 0, 4$ | İşaretli tam değer | Çıkarma ($a - b$) |
+| **Rasyonel Sayılar** | $\mathbb{Q}$ | $-\frac{3}{2},\ 0{,}75,\ 0{,}\overline{6}$ | Sonlu veya devirli | Bölme ($b \neq 0$) |
+| **İrrasyonel Sayılar** | $\mathbb{I}$ | $\sqrt{2},\ -\sqrt{5},\ \pi,\ e$ | Sonsuz ve devirsiz | Köşegen, çember, üstel büyüme |
+| **Reel Sayılar** | $\mathbb{R}$ | Yukarıdakilerin tamamı | Sayı doğrusunun tümü | Sürekli uzunluk ve ölçüm |
+
+### Devirli Ondalıkları Kesre Çevirmenin Mantığı
+
+$x = 0{,}\overline{3} = 0{,}333\dots$ sayısını $10$ ile çarparsan $10x = 3{,}333\dots$ olur. İki denklemi taraf tarafa çıkardığında sonsuz üçler birbirini sihir gibi yok eder: $9x = 3 \implies x = \frac{1}{3}$! İşte ezberlenen o pratik devirli ondalık formülü tam olarak bu $10^k$ çarpıp çıkarma yönteminin kısayoludur.
+
+<Callout type="formul" title="Devirli Ondalık Formülü ve Sayı Kümeleri İlişkisi">
+$$
+\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R} \qquad\text{ve}\qquad \mathbb{Q} \cup \mathbb{I} = \mathbb{R},\quad \mathbb{Q} \cap \mathbb{I} = \emptyset
+$$
+**Devirli ondalık sayıyı kesre çevirme:**
+$$
+\text{Sayı} = \frac{\text{Tüm sayı (virgülsüz)} - \text{Devretmeyen kısım}}{\text{Virgülden sonra devreden kadar } 9,\ \text{devretmeyen kadar } 0}
+$$
+**Örnek:** $1{,}2\overline{3} = \dfrac{123 - 12}{90} = \dfrac{111}{90} = \dfrac{37}{30}$.
+</Callout>
+
+<Callout type="dikkat" title="Üç klasik sınav yanılgısı: 22/7, 0,(9) ve kök içi!">
+Birincisi, $\pi$ sayısı **kesinlikle $\frac{22}{7}$ veya $3{,}14$ değildir!** Bunlar yalnızca rasyonel yaklaşımlardır; $\pi$ irrasyoneldir. İkincisi, her köklü ifade irrasyonel değildir: $\sqrt{9} = 3 \in \mathbb{N}$ ve $\sqrt{0{,}25} = 0{,}5 \in \mathbb{Q}$ rasyoneldir! Üçüncüsü, $0{,}\overline{9} = 0{,}999\dots$ sayısı $1$'e "çok yakın" değil, **kesin olarak $1$'e eşittir!** ($x = 0{,}999\dots \implies 10x - x = 9 \implies 9x = 9 \implies x = 1$.)
+</Callout>
+
+## Simülasyonla keşfet: Sayı kümeleri ve $\sqrt{2}$'nin geometrik inşası
+
+Aşağıdaki laboratuvarda sayıları seçerek 3 adımlı deneyi yap:
+
+1. **İç içe kümeleri takip et:** Sırasıyla **3**, **−4** ve **3/4** butonlarına tıkla. $3$'ün en içteki $\mathbb{N}$ kutusundan başlayarak $\mathbb{Z}, \mathbb{Q}, \mathbb{R}$'nin tamamını aydınlattığını; $-4$'te $\mathbb{N}$'nin, $3/4$'te ise $\mathbb{Z}$'nin söndüğünü gör.
+2. **$\sqrt{2}$'yi pergelle yakala:** **$\sqrt{2}$** butonuna tıkla. Üstte $\mathbb{Q}$ tamamen sönüp $\mathbb{I}$ yanarken, altta sayı doğrusu üzerinde $1 \times 1$ dik üçgenin hipotenüsünün pergel yayıyla $1{,}414\dots$ noktasına nasıl indirildiğini izle.
+3. **Aşkın irrasyonelleri gör:** **$\pi$** ve **$e$** butonlarını seçerek onların da sayı doğrusunda kesin birer konuma sahip ($3{,}141\dots$ ve $2{,}718\dots$), ancak $\mathbb{I}$ bölgesinde yer alan sayılar olduğunu doğrula.
+
+<NumberLineSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$\sqrt{2}$ kesir olarak yazılamaz ama uydurma ya da hayalî bir sayı da değildir: kenarı $1$ olan karenin köşegeni kadar somut bir uzunluğa ve sayı doğrusunda tek bir kesin noktaya sahiptir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Yoğunluk ve Tamlık (Dedekind) Aksiyomu">
+Hem rasyonel sayılar $\mathbb{Q}$ hem de irrasyonel sayılar $\mathbb{I}$ sayı doğrusunda **yoğundur**: hangi iki farklı reel sayıyı alırsan al, aralarında sonsuz tane rasyonel ve sonsuz tane irrasyonel sayı bulunur. Buna rağmen $\mathbb{Q}$ deliklerle doludur ($\{x \in \mathbb{Q} \mid x^2 < 2\}$ kümesinin $\mathbb{Q}$ içinde en küçük üst sınırı yoktur!). Reel sayılar $\mathbb{R}$'yi analizin temeli yapan şey **Tamlık Aksiyomu**dur (*Completeness Axiom*): üstten sınırlı boş olmayan her reel sayı kümesinin $\mathbb{R}$ içinde bir en küçük üst sınırı ($\sup$) vardır; yani sayı doğrusunda tek bir mikroskobik boşluk bile kalmaz!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Devirli ondalıklarla işlem">
+$$
+A = 0{,}\overline{4} + 1{,}2\overline{6}
+$$
+toplamını en sade rasyonel sayı ($\frac{a}{b}$) biçiminde bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — İlk sayıyı kesre çevir:**
+$$
+0{,}\overline{4} = \frac{4 - 0}{9} = \frac{4}{9}
+$$
+
+**2. Adım — İkinci sayıyı kesre çevir:**
+Virgülden sonra $1$ rakam devrediyor ($6$), $1$ rakam devretmiyor ($2$); dolayısıyla payda $90$ olur:
+$$
+1{,}2\overline{6} = \frac{126 - 12}{90} = \frac{114}{90} = \frac{19}{15}
+$$
+
+**3. Adım — Payda eşitle ve topla:**
+$9$ ve $15$'in ortak katı $45$'tir:
+$$
+A = \frac{4}{9} + \frac{19}{15} = \frac{20}{45} + \frac{57}{45} = \frac{77}{45}
+$$
+
+**Kontrol:** $0{,}444\dots + 1{,}266\dots = 1{,}711\dots$; gerçekten $77 / 45 = 1{,}7\overline{1}$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Rasyonel ve irrasyonel sayıların işlemleri">
+$a \in \mathbb{Q} \setminus \{0\}$ (sıfırdan farklı rasyonel) ve $b \in \mathbb{I}$ (irrasyonel) olduğuna göre, $a + b$, $a \cdot b$ ve $b^2$ ifadelerinden hangileri **her zaman** irrasyoneldir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** İki irrasyonelin toplamı veya çarpımı rasyonel çıkabilir (örneğin $\sqrt{2} + (-\sqrt{2}) = 0$ veya $\sqrt{2} \cdot \sqrt{2} = 2$). Ama biri rasyonel diğeri irrasyonel olunca durum değişir!
+
+**1. Adım — $a + b$ ifadesini çelişkiyle test et:**
+Diyelim ki $a + b = r \in \mathbb{Q}$ rasyonel olsun. O hâlde $b = r - a$ olur. İki rasyonel sayının farkı her zaman rasyonel olduğundan $b \in \mathbb{Q}$ çıkar — çelişki! Demek ki **$a + b$ her zaman irrasyoneldir.**
+
+**2. Adım — $a \cdot b$ ifadesini test et:**
+$a \neq 0$ olduğu özellikle verilmiş! Eğer $a \cdot b = r \in \mathbb{Q}$ olsaydı, $b = \frac{r}{a} \in \mathbb{Q}$ çıkardı (çelişki!). Dolayısıyla **$a \cdot b$ her zaman irrasyoneldir.** *(Not: $a = 0$ olsaydı $0 \cdot b = 0 \in \mathbb{Q}$ olurdu!)*
+
+**3. Adım — $b^2$ ifadesini karşı örnekle test et:**
+$b = \sqrt{2} \in \mathbb{I}$ seçersek $b^2 = 2 \in \mathbb{Q}$ rasyonel çıkar! Yani $b^2$ her zaman irrasyonel değildir.
+
+**Kontrol:** Her zaman irrasyonel olanlar yalnızca **$a + b$ ve $a \cdot b$** ifadeleridir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki sayılardan hangisi **irrasyonel** bir sayıdır?"
+  options={["$0{,}\\overline{7}$", "$\\sqrt{1{,}44}$", "$\\dfrac{22}{7}$", "$\\sqrt{12}$"]}
+  answer={3}
+  explanation="$0{,}\\overline{7} = 7/9 \\in \\mathbb{Q}$, $\\sqrt{1{,}44} = 1{,}2 \\in \\mathbb{Q}$ ve $22/7 \\in \\mathbb{Q}$ rasyoneldir. Ancak $\\sqrt{12} = 2\\sqrt{3}$ kesir olarak yazılamadığı için irrasyoneldir."
+/>
+
+<NumericQuestion
+  question="$0{,}\overline{6} + 0{,}\overline{3} + 0{,}\overline{9}$ toplamının değeri kaçtır?"
+  answer={2}
+  tolerance={0.01}
+  unit=""
+  hint="$0{,}\overline{6} = \frac{6}{9}$, $0{,}\overline{3} = \frac{3}{9}$ ve $0{,}\overline{9} = \frac{9}{9} = 1$."
+  explanation="$\frac{6}{9} + \frac{3}{9} + \frac{9}{9} = \frac{18}{9} = 2$."
+/>
+
+<NumericQuestion
+  question="$2{,}\overline{7}$ devirli ondalık sayısı en sade $\frac{a}{b}$ kesri olarak yazıldığında $a + b$ toplamı kaç olur?"
+  answer={34}
+  tolerance={0.01}
+  unit=""
+  hint="$2{,}\overline{7} = \frac{27 - 2}{9} = \frac{25}{9}$ kesri daha fazla sadeleşir mi?"
+  explanation="$2{,}\overline{7} = \frac{25}{9}$. $\text{EBOB}(25, 9) = 1$ olduğundan en sade hâldedir: $a + b = 25 + 9 = 34$."
+/>
+
+## Özet
+
+- Sayı kümeleri iç içe büyür ($\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$) ve reel sayılar, rasyonellerle irrasyonellerin ayrık birleşimidir ($\mathbb{R} = \mathbb{Q} \cup \mathbb{I}$).
+- Ondalık açılımı **sonlu veya devirli** olan her sayı rasyoneldir ($\mathbb{Q}$); **sonsuz ve devirsiz** olanlar irrasyoneldir ($\mathbb{I}$).
+- Sıfırdan farklı bir rasyonel sayı ile bir irrasyonel sayının toplamı ve çarpımı daima irrasyoneldir.

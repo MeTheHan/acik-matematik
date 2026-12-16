@@ -1,0 +1,289 @@
+---
+// Ağırlıklı Graf ve Dijkstra En Kısa Yol Adım Adım Simülasyonu (A -> F)
+---
+
+<am-dijkstra class="widget">
+  <div class="widget-header">🧭 Simülasyon: Dijkstra En Kısa Yol Adım Adım Gezgini (A → F)</div>
+  <div class="widget-body">
+    <canvas aria-label="Ağırlıklı grafta Dijkstra algoritması gevşetme adımları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Algoritma adımı <output data-for="step" data-unit=""></output></label>
+        <input type="range" name="step" min="0" max="6" step="1" value="0" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Adım kontrolleri">
+        <button type="button" class="btn-secondary" data-nav="-1">← Önceki</button>
+        <button type="button" class="btn-secondary" data-nav="1">Sonraki →</button>
+        <button type="button" class="btn-secondary" data-nav="reset">Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">İşlenen Düğüm: <b data-r="cur">—</b></span>
+      <span class="readout">A → F En Kısa Mesafe: <b data-r="dist">∞</b></span>
+      <span class="readout">Güncelleme: <b data-r="note">Başlangıç durumu</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgüyü <b>Adım 0 → 6</b> boyunca ilerlet: her adımda henüz kesinleşmemiş en küçük mesafeli düğüm seçilir, komşularının kenarları <b>gevşetilir (relax)</b>. Adım 6'da <b>A → C → B → D → E → F</b> optimal rotası yeşil yanar!
+    </p>
+  </div>
+</am-dijkstra>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface NodePos { id: string; x: number; y: number; }
+  interface WEdge { u: number; v: number; w: number; }
+  interface StepState {
+    cur: number | null;
+    visited: number[];
+    dist: (number | null)[]; // null = ∞
+    parent: (number | null)[];
+    relaxed: [number, number][];
+    note: string;
+  }
+
+  const NODES: NodePos[] = [
+    { id: 'A', x: 0.10, y: 0.50 }, // 0
+    { id: 'B', x: 0.34, y: 0.22 }, // 1
+    { id: 'C', x: 0.34, y: 0.78 }, // 2
+    { id: 'D', x: 0.64, y: 0.26 }, // 3
+    { id: 'E', x: 0.64, y: 0.76 }, // 4
+    { id: 'F', x: 0.90, y: 0.50 }, // 5
+  ];
+
+  const EDGES: WEdge[] = [
+    { u: 0, v: 1, w: 4 },  // A-B
+    { u: 0, v: 2, w: 2 },  // A-C
+    { u: 2, v: 1, w: 1 },  // C-B
+    { u: 1, v: 3, w: 5 },  // B-D
+    { u: 2, v: 3, w: 8 },  // C-D
+    { u: 2, v: 4, w: 10 }, // C-E
+    { u: 3, v: 4, w: 2 },  // D-E
+    { u: 3, v: 5, w: 6 },  // D-F
+    { u: 4, v: 5, w: 3 },  // E-F
+  ];
+
+  const STEPS: StepState[] = [
+    {
+      cur: null,
+      visited: [],
+      dist: [0, null, null, null, null, null],
+      parent: [null, null, null, null, null, null],
+      relaxed: [],
+      note: 'Başlangıç: d(A)=0, diğerleri ∞',
+    },
+    {
+      cur: 0,
+      visited: [0],
+      dist: [0, 4, 2, null, null, null],
+      parent: [null, 0, 0, null, null, null],
+      relaxed: [[0, 1], [0, 2]],
+      note: 'A seçildi: B=4, C=2 olarak gevşetildi',
+    },
+    {
+      cur: 2,
+      visited: [0, 2],
+      dist: [0, 3, 2, 10, 12, null],
+      parent: [null, 2, 0, 2, 2, null],
+      relaxed: [[2, 1], [2, 3], [2, 4]],
+      note: 'C seçildi: B (4→3) kısaldı! D=10, E=12',
+    },
+    {
+      cur: 1,
+      visited: [0, 2, 1],
+      dist: [0, 3, 2, 8, 12, null],
+      parent: [null, 2, 0, 1, 2, null],
+      relaxed: [[1, 3]],
+      note: 'B seçildi: D (10→8) daha kısa rota bulundu!',
+    },
+    {
+      cur: 3,
+      visited: [0, 2, 1, 3],
+      dist: [0, 3, 2, 8, 10, 14],
+      parent: [null, 2, 0, 1, 3, 3],
+      relaxed: [[3, 4], [3, 5]],
+      note: 'D seçildi: E (12→10) kısaldı, F=14 oldu',
+    },
+    {
+      cur: 4,
+      visited: [0, 2, 1, 3, 4],
+      dist: [0, 3, 2, 8, 10, 13],
+      parent: [null, 2, 0, 1, 3, 4],
+      relaxed: [[4, 5]],
+      note: 'E seçildi: F (14→13) son saniyede kısaldı!',
+    },
+    {
+      cur: 5,
+      visited: [0, 2, 1, 3, 4, 5],
+      dist: [0, 3, 2, 8, 10, 13],
+      parent: [null, 2, 0, 1, 3, 4],
+      relaxed: [],
+      note: 'Bitti! Optimal yol: A → C → B → D → E → F = 13',
+    },
+  ];
+
+  const FINAL_PATH_EDGES: [number, number][] = [
+    [0, 2], [2, 1], [1, 3], [3, 4], [4, 5],
+  ];
+
+  class AmDijkstra extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const stepInput = this.querySelector<HTMLInputElement>('input[name="step"]')!;
+      const stepOut = this.querySelector<HTMLOutputElement>('output[data-for="step"]')!;
+      const navBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-nav]'));
+
+      const stepIn = bindRange(this, 'step', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      navBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const act = b.dataset.nav!;
+          let v = Number(stepInput.value);
+          if (act === 'reset') v = 0;
+          else v = Math.max(0, Math.min(6, v + Number(act)));
+          stepInput.value = String(v);
+          stepOut.textContent = String(v);
+          draw();
+        });
+      });
+
+      const hasEdge = (list: [number, number][], u: number, v: number) =>
+        list.some(([a, b]) => (a === u && b === v) || (a === v && b === u));
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const stepIdx = Math.round(stepIn());
+        const st = STEPS[stepIdx];
+        const isDone = stepIdx === 6;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const padX = 28, padT = 34, padB = 26;
+        const areaW = W - 2 * padX;
+        const areaH = H - padT - padB;
+        const pos = NODES.map((n) => ({
+          x: padX + n.x * areaW,
+          y: padT + n.y * areaH,
+        }));
+
+        // Kenarları çiz
+        EDGES.forEach((e) => {
+          const p1 = pos[e.u];
+          const p2 = pos[e.v];
+          const onFinal = isDone && hasEdge(FINAL_PATH_EDGES, e.u, e.v);
+          const isRelaxed = hasEdge(st.relaxed, e.u, e.v);
+          const isTree = st.parent[e.v] === e.u || st.parent[e.u] === e.v;
+
+          ctx.save();
+          if (onFinal) {
+            ctx.strokeStyle = c.success;
+            ctx.lineWidth = 4.5;
+          } else if (isRelaxed) {
+            ctx.strokeStyle = c.accent;
+            ctx.lineWidth = 3.8;
+          } else if (isTree) {
+            ctx.strokeStyle = c.primary;
+            ctx.lineWidth = 2.8;
+          } else {
+            ctx.strokeStyle = c.border;
+            ctx.lineWidth = 2;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          // Ağırlık etiketi
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2;
+          ctx.fillStyle = onFinal ? c.success : isRelaxed ? c.accent : c.bg;
+          ctx.strokeStyle = onFinal ? c.success : isRelaxed ? c.accent : c.border;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(mx - 12, my - 10, 24, 20, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = onFinal || isRelaxed ? '#ffffff' : c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(e.w), mx, my);
+          ctx.restore();
+        });
+
+        // Düğümleri çiz
+        NODES.forEach((n, i) => {
+          const p = pos[i];
+          const isCur = st.cur === i;
+          const isVis = st.visited.includes(i);
+          const d = st.dist[i];
+
+          ctx.save();
+          ctx.fillStyle = isDone ? c.success : isCur ? c.accent : isVis ? c.primary : c.bg;
+          ctx.strokeStyle = isDone ? c.success : isCur ? c.accent : isVis ? c.primary : c.muted;
+          ctx.lineWidth = isCur ? 4 : 2.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 21, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isVis || isCur || isDone ? '#ffffff' : c.text;
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.id, p.x, p.y);
+
+          // Mesafe etiketi
+          const dStr = d === null ? '∞' : fmt(d, 0);
+          const dy = n.y < 0.5 ? -30 : 30;
+          ctx.fillStyle = c.bg;
+          ctx.strokeStyle = isVis ? c.primary : c.border;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(p.x - 18, p.y + dy - 10, 36, 20, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = d === null ? c.muted : c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.fillText(`d=${dStr}`, p.x, p.y + dy);
+          ctx.restore();
+        });
+
+        // Üst başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Adım ${stepIdx}/6 — ${st.note}`, 14, 10);
+
+        // Readout güncelleme
+        out('cur').textContent = st.cur === null ? '—' : NODES[st.cur].id;
+        out('dist').textContent = st.dist[5] === null ? '∞' : `${fmt(st.dist[5], 0)} birim`;
+        const noteEl = out('note');
+        noteEl.textContent = st.note;
+        noteEl.style.color = isDone ? 'var(--success)' : 'var(--text)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-dijkstra')) customElements.define('am-dijkstra', AmDijkstra);
+</script>
+
+<style>
+  am-dijkstra { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

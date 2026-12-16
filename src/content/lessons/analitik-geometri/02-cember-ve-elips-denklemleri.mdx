@@ -1,0 +1,161 @@
+---
+title: "Çember ve Elips Denklemleri: Merkez, Yarıçap ve Odaklar"
+description: Çemberin standart ve genel denklemi, tam kareye tamamlama yöntemi, elipsin standart denklemi, odak noktaları ve ip özelliği (PF1 + PF2 = 2a).
+unit: analitik-geometri
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Çemberin standart $(x-h)^2 + (y-k)^2 = r^2$ ve genel $x^2 + y^2 + Dx + Ey + F = 0$ denklemleri arasında geçiş yapmak"
+  - "Elipsin standart denkleminden büyük eksen, küçük eksen ve odak noktalarını ($c^2 = a^2 - b^2$) okumak"
+  - "Elipsin geometrik tanımı olan $PF_1 + PF_2 = 2a$ özelliğini ve dışmerkezliği ($e = c/a$) kullanmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EllipseFociSim from '../../../components/sims/EllipseFociSim.astro';
+
+## Gezegenlerin yörüngesi neden kusursuz bir çember değildir?
+
+Tahtaya iki çivi çakıp aralarına bir ip bağla; kalemle ipi hep gergin tutarak etrafında bir tur atarsan ne çizmiş olursun? Çiviler üst üsteyse kusursuz bir **çember**, ayrıysa **elips** çıkar! Johannes Kepler 1609'da gezegenlerin Güneş etrafında elips çizdiğini ve Güneş'in odaklardan birinde durduğunu keşfetti. Bu odak özelliği bugün böbrek taşı kırma cihazlarından mimarideki fısıltı galerilerine kadar pek çok yerde kullanılır.
+
+### Çemberin Standart ve Genel Denklemi
+
+Düzlemde sabit bir $M(h, k)$ merkezine eşit $r$ uzaklıktaki noktaların kümesine **çember** denir. İki nokta arasındaki uzaklık formülünün karesini aldığımızda çemberin **standart denklemi** kendiliğinden ortaya çıkar:
+
+$$
+(x - h)^2 + (y - k)^2 = r^2
+$$
+
+Bu parantezler açıldığında çemberin **genel denklemi** elde edilir:
+
+$$
+x^2 + y^2 + Dx + Ey + F = 0
+$$
+
+Genel denklemden merkeze ve yarıçapa dönmek için **tam kareye tamamlama** yapılır: $M\!\left(-\frac{D}{2}, -\frac{E}{2}\right)$ ve $r = \frac{1}{2}\sqrt{D^2 + E^2 - 4F}$. Kök içi pozitifse gerçek çember, sıfırsa tek nokta, negatifse boş küme belirtir; ayrıca $x^2$ ile $y^2$ katsayıları eşit olmalı ve $xy$ terimi bulunmamalıdır.
+
+### Elipsin Standart Denklemi ve İp Özelliği
+
+Bir çemberi yatay veya dikey yönde esnetirsen elips elde edersin. Merkezi orijinde olan bir elipsin standart denklemi şöyledir:
+
+$$
+\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1 \qquad (a > 0,\; b > 0)
+$$
+
+Burada $a > b$ ise elips **yatay** (odaklar $x$-ekseni üzerinde $F_1(-c, 0)$ ve $F_2(c, 0)$), $b > a$ ise elips **dikey** (odaklar $y$-ekseni üzerinde $F_1(0, -c)$ ve $F_2(0, c)$) konumdadır. Elips üzerindeki her $P$ noktası için odaklara olan uzaklıkların toplamı sabittir ve büyük eksen uzunluğuna eşittir: yatay elipste $PF_1 + PF_2 = 2a$.
+
+| Özellik | Çember | Yatay Elips ($a > b$) | Dikey Elips ($b > a$) |
+| :--- | :---: | :---: | :---: |
+| Standart denklem | $(x-h)^2 + (y-k)^2 = r^2$ | $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$ | $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$ |
+| Büyük / Küçük yarı eksen | $r$ / $r$ | $a$ / $b$ | $b$ / $a$ |
+| Odak bağıntısı | $c = 0$ (odaklar merkezde) | $c^2 = a^2 - b^2$ | $c^2 = b^2 - a^2$ |
+| Sabit uzaklık toplamı | $2r$ | $PF_1 + PF_2 = 2a$ | $PF_1 + PF_2 = 2b$ |
+| Dışmerkezlik ($e$) | $e = 0$ | $e = c/a \in (0, 1)$ | $e = c/b \in (0, 1)$ |
+
+<Callout type="formul" title="Çember ve Elipsin Temel Bağıntıları">
+$$
+(x - h)^2 + (y - k)^2 = r^2 \qquad\qquad M = \left(-\frac{D}{2},\; -\frac{E}{2}\right),\;\; r = \frac{1}{2}\sqrt{D^2 + E^2 - 4F}
+$$
+$$
+\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1 \qquad (a > b) \implies c = \sqrt{a^2 - b^2}, \qquad PF_1 + PF_2 = 2a, \qquad e = \frac{c}{a}
+$$
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan hata: Elipste c² = a² + b² değil, a² − b²!">
+Pisagor teoremi alışkanlığıyla elipste $c^2 = a^2 + b^2$ yazmak çok yaygın bir hatadır! Unutma: elipsin odakları her zaman eğrinin **içinde** kalır, yani $c < a$ olmak zorundadır. İp özelliğini küçük eksen ucuna $(0, b)$ uyguladığında iki odak uzaklığı da $a$ çıkar ve dik üçgenin hipotenüsü $a$ olur: $b^2 + c^2 = a^2 \implies c^2 = a^2 - b^2$. ($a^2 + b^2$ formülü bir sonraki dersteki **hiperbol** içindir!)
+</Callout>
+
+## Simülasyonla keşfet: Elipsin İp Özelliği
+
+Aşağıdaki simülasyonda elipsin odaklarını ve ip toplamını 3 adımda gözlemle:
+
+1. **İp toplamının sabitliğini gör:** $a = 4$ ve $b = 2{,}5$ sabitken $\theta$ açısını $0^\circ$'den $360^\circ$'ye kaydır. $PF_1$ ve $PF_2$ uzunlukları sürekli değişse de toplamlarının daima $2a = 8{,}00$ kaldığını doğrula.
+2. **Elipsi çembere dönüştür:** $a = 3{,}0$ ve $b = 3{,}0$ yap. $F_1$ ve $F_2$ odaklarının tam orijinde birleştiğini, $c = 0$ ve dışmerkezliğin $e = 0$ olduğunu gör.
+3. **Yataydan dikeye geç:** $a = 2{,}0$ ve $b = 4{,}0$ seç. Odakların $x$-ekseninden $y$-eksenine geçtiğini ve artık sabit toplamın $2b = 8{,}00$ olduğunu fark et.
+
+<EllipseFociSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$a$ ile $b$ birbirine yaklaştıkça dışmerkezlik $e = c/a$ sıfıra iner ve elips yuvarlaklaşır; aradaki fark açıldıkça $e$ bire yaklaşır ve elips iyice basıklaşır. Yani çember, dışmerkezliği $0$ olan özel bir elipstir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Elipsin yansıma özelliği ve Kepler Yasası">
+Diferansiyel geometride elipsin her $P$ noktasındaki normali $\widehat{F_1 P F_2}$ açısının **açıortayıdır**; bu yüzden bir odaktan çıkan ışık diğer odakta toplanır. Klasik mekanikte ters kare yasası ($F \propto 1/r^2$) altındaki bağlı yörüngeler elipstir ve alanı $\pi a b$'dir; Dünya yörüngesinin dışmerkezliği yalnızca $e \approx 0{,}0167$'dir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Genel çember denkleminden merkez ve yarıçap bulma">
+$x^2 + y^2 - 6x + 8y - 11 = 0$ çemberinin merkez koordinatlarını ve yarıçapını bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — $x$ ve $y$ terimlerini grupla ve tam kareye tamamla:**
+$$
+(x^2 - 6x) + (y^2 + 8y) = 11
+$$
+$x$'li paranteze $(-6/2)^2 = 9$, $y$'li paranteze $(8/2)^2 = 16$ ekleyelim (sağ tarafa da $9 + 16 = 25$ eklenir):
+$$
+(x - 3)^2 + (y + 4)^2 = 11 + 9 + 16 = 36
+$$
+
+**2. Adım — Standart denklemden oku:**
+Merkez **$M(3, -4)$** ve yarıçap $r = \sqrt{36} = \mathbf{6}$ birimdir.
+
+**Kontrol:** Formülle de $M = (6/2, -8/2) = (3, -4)$ ve $r = \frac{1}{2}\sqrt{36 + 64 - 4(-11)} = \frac{1}{2}\sqrt{144} = 6$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Elipsin eksenlerini standart forma getirme">
+$9x^2 + 25y^2 = 225$ elipsinin odakları arasındaki uzaklık kaç birimdir ve elips üzerindeki bir $P$ noktasının odaklara uzaklıkları toplamı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $9$ ve $25$ doğrudan $a^2$ ve $b^2$ değildir! Standart elips denkleminde sağ taraf mutlaka **$1$** olmalıdır.
+
+**1. Adım — Her iki tarafı $225$'e böl:**
+$$
+\frac{9x^2}{225} + \frac{25y^2}{225} = 1 \implies \frac{x^2}{25} + \frac{y^2}{9} = 1
+$$
+
+**2. Adım — $a$, $b$ ve $c$ değerlerini bul:**
+$a^2 = 25 \implies a = 5$ ve $b^2 = 9 \implies b = 3$. Büyük sayı $x^2$'nin altında olduğundan elips yataydır:
+$$
+c = \sqrt{a^2 - b^2} = \sqrt{25 - 9} = \sqrt{16} = 4
+$$
+
+**3. Adım — Sorulan uzunlukları yaz:**
+- Odaklar $F_1(-4, 0)$ ve $F_2(4, 0)$ olduğundan odak uzaklığı $|F_1 F_2| = 2c = \mathbf{8}$ birimdir.
+- İp özelliğinden $PF_1 + PF_2 = 2a = \mathbf{10}$ birimdir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\frac{x^2}{16} + \frac{y^2}{25} = 1$ elipsinin odak noktaları aşağıdakilerden hangisidir?"
+  options={["(−3, 0) ve (3, 0)", "(0, −3) ve (0, 3)", "(−√41, 0) ve (√41, 0)", "(0, −4) ve (0, 4)"]}
+  answer={1}
+  explanation="Büyük payda $y^2$'nin altında ($b^2 = 25, a^2 = 16$) olduğu için elips dikeydir ve odaklar $y$-eksenindedir. $c = \sqrt{25 - 16} = 3$ olduğundan odaklar $(0, -3)$ ve $(0, 3)$ olur."
+/>
+
+<NumericQuestion
+  question="$x^2 + y^2 + 4x - 10y + 13 = 0$ çemberinin yarıçapı kaç birimdir?"
+  answer={4}
+  tolerance={0.02}
+  unit="br"
+  hint="Tam kareye tamamla: $(x+2)^2 + (y-5)^2 = 4 + 25 - 13$."
+  explanation="$(x + 2)^2 + (y - 5)^2 = 4 + 25 - 13 = 16 \implies r = \sqrt{16} = 4$ br."
+/>
+
+<NumericQuestion
+  question="$\frac{x^2}{169} + \frac{y^2}{25} = 1$ elipsinin odakları arasındaki uzaklık $|F_1 F_2|$ kaç birimdir?"
+  answer={24}
+  tolerance={0.02}
+  unit="br"
+  hint="Önce $c = \sqrt{a^2 - b^2}$ değerini bul, sonra odaklar arası mesafe $2c$'yi hesapla."
+  explanation="$a^2 = 169, b^2 = 25 \implies c = \sqrt{169 - 25} = \sqrt{144} = 12$. Odaklar arası mesafe $2c = 24$ br."
+/>
+
+## Özet
+
+- Çemberin standart denklemi $(x - h)^2 + (y - k)^2 = r^2$'dir; genel denklemde tam kareye tamamlayarak merkez ve yarıçap okunur.
+- Elipsin standart denkleminde ($\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$) büyük payda büyük ekseni belirler ve odak mesafesi $c = \sqrt{a^2 - b^2}$ (yatay) bağıntısıyla bulunur.
+- Elips üzerindeki her $P$ noktası için $PF_1 + PF_2 = 2a$ (sabit) olup dışmerkezlik $e = c/a$ daima $0 \le e < 1$ aralığındadır.

@@ -1,0 +1,153 @@
+---
+title: "Fourier Dönüşümü, Frekans Uzayı ve Spektrum Analizi"
+description: "Periyodik olmayan sinyaller için sürekli Fourier Dönüşümü, zaman uzayı ile frekans spektrumu arasındaki ikilik, Parseval teoremi ve FFT."
+unit: fourier-analizi
+order: 2
+duration: 18
+level: İleri
+objectives:
+  - "Fourier serisinden periyodu sonsuza göndererek sürekli Fourier Dönüşümüne geçişi kavramak"
+  - "Bir sinyali zaman uzayı x(t) ile frekans uzayı X(f) arasındaki eşdeğer iki bakış açısıyla okumak"
+  - "Zaman–frekans belirsizlik ilkesi ve Hızlı Fourier Dönüşümü (FFT) algoritmasının pratik gücünü açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FreqSpectrumSim from '../../../components/sims/FreqSpectrumSim.astro';
+
+## Bir smoothie'nin içindeki meyveleri geri ayırabilir misin?
+
+Çilek, muz ve kiviyi blender'dan geçirdiğinde meyveleri geri ayıramazsın. Ama ses, ışık ve elektrik sinyalleri dünyasında bunu kusursuz yapan matematiksel bir "ters blender" vardır: **Fourier Dönüşümü**!
+
+Bir orkestranın mikrofon kaydı zaman ekseninde kaotik tek bir voltaj eğrisidir ($x(t)$). Sinyali **Fourier Dönüşümü**nden geçirdiğinde bu zikzak bir anda **frekans uzayına** ($X(f)$) açılır ve her enstrümanın hangi notayı hangi şiddette çaldığını keskin bir **frekans spektrumu** olarak gösterir! Shazam'dan MRI taramalarına, Wi-Fi'dan gürültü engelleyici kulaklıklara kadar her yerde bu ikilik çalışır.
+
+### Periyodu Sonsuza Göndermek: Seriden Dönüşüme
+
+Önceki derste periyodu $T$ olan sinyalleri $f_0 = 1/T$ aralıklarla dizilmiş **ayrık harmonikler** (çubuklar) olarak yazdık. Peki ya sinyal periyodik değilse — örneğin kısa bir alkış sesi, bir şimşek çakması ya da tek bir radyo darbesi ise?
+
+Bunu periyodu $T \to \infty$ olan bir sinyal gibi düşünebilirsin! $T$ büyüdükçe frekans çubukları arasındaki boşluk $\Delta f = 1/T$ sıfıra yaklaşır; ayrık toplam ($\sum$) yerini **sürekli integrale** ($\int$) bırakır. İşte karşında **Sürekli Fourier Dönüşümü** ve onun tersi:
+
+$$
+X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-i 2\pi f t}\,dt \qquad\Longleftrightarrow\qquad x(t) = \int_{-\infty}^{\infty} X(f)\,e^{i 2\pi f t}\,df
+$$
+
+Buradaki $e^{-i 2\pi f t} = \cos(2\pi f t) - i\sin(2\pi f t)$ çarpanı (Euler özdeşliği!), sinyali $f$ frekansında karmaşık düzlemde bir çemberin etrafına sarar. Eğer $f$ frekansı sinyalin içinde gerçekten mevcutsa sarılan eğrinin kütle merkezi orijinden uzaklaşır ve $|X(f)|$ büyük bir tepe verir; mevcut değilse sarım simetrik dağılır ve integral sıfırlanır!
+
+| Özellik | Zaman Uzayı $x(t)$ | Frekans Uzayı $X(f)$ | Sezgisel Anlam |
+| :--- | :--- | :--- | :--- |
+| **Saf sinüs** $\sin(2\pi f_0 t)$ | Sonsuza dek salınan dalga | $\pm f_0$'da iki keskin iğne (Dirac) | Tek bir frekansta toplanmış enerji |
+| **Kısa darbe** (dikdörtgen) | Zamanda çok dar darbe | Geniş $\text{sinc}(f)$ spektrumu | Kısa darbe üretmek için çok geniş frekans gerekir |
+| **Gauss çanı** $e^{-\pi t^2}$ | Çan eğrisi | Yine bir Gauss çanı $e^{-\pi f^2}$ | Kendi Fourier dönüşümü olan eşsiz şekil |
+| **Zaman ölçekleme** $x(at)$ | Zamanı $a$ kat sıkıştır ($a > 1$) | Frekansı $a$ kat genişlet: $\frac{1}{\lvert a \rvert}X(f/a)$ | Sesi 2 kat hızlandırırsan incelir (frekans 2 katına çıkar) |
+| **Konvolüsyon** $(x * h)(t)$ | Zorlu kaydırma integrali | Basit çarpma: $X(f) \cdot H(f)$ | Filtre tasarımı frekans uzayında tek çarpmadır! |
+
+### Zaman–Frekans Belirsizlik İlkesi ve Enerji Korunumu
+
+Bir sinyali zamanda ne kadar dar bir aralığa ($\Delta t$) sıkıştırırsan frekans spektrumu ($\Delta f$) o kadar genişler ($\Delta t \cdot \Delta f \ge \frac{1}{4\pi}$). Kuantum mekaniğindeki **Heisenberg Belirsizlik İlkesi** de tam bu Fourier ikiliğinden doğar! Ayrıca **Parseval Teoremi**, dönüşümde enerjinin korunduğunu söyler.
+
+<Callout type="formul" title="Fourier Dönüşümü, Ölçekleme ve Parseval Teoremi">
+$$
+X(f) = \int_{-\infty}^{\infty} x(t)\,e^{-i 2\pi f t}\,dt
+$$
+Ölçekleme ve Enerji Korunumu (Parseval):
+$$
+\mathcal{F}\{x(at)\} = \frac{1}{|a|} X\!\left(\frac{f}{a}\right) \qquad\qquad \int_{-\infty}^{\infty} |x(t)|^2\,dt = \int_{-\infty}^{\infty} |X(f)|^2\,df
+$$
+</Callout>
+
+<Callout type="dikkat" title="Genlik spektrumu tek başına yetmez: Faz bilgisi önemlidir!">
+$X(f)$ karmaşık bir sayıdır; yani her frekansta hem bir **genliği** ($|X(f)|$) hem de bir **faz açısı** ($\arg X(f)$) vardır. İki farklı sinyal aynı genlik spektrumuna sahip olup fazları farklı olduğu için zaman uzayında bambaşka şekiller alabilir (örneğin bir görselin Fourier fazını karıştırırsan görüntü tamamen tanınmaz hâle gelir, oysa genliği değiştirsen bile ana hatlar seçilebilir!).
+</Callout>
+
+## Simülasyonla keşfet: Zaman Uzayı ve Frekans Spektrumu
+
+Aşağıdaki çift görüntüleyicide zaman uzayındaki karmaşık dalganın frekans uzayında ne kadar sade göründüğünü 3 adımda keşfet:
+
+1. **Saf sinüsü incele:** **Saf 1 Hz Sinüs** butonuna tıkla; üstte pürüzsüz tek bir dalga, altta ise yalnızca **1 Hz** konumunda tek bir mavi çubuk olduğunu gör.
+2. **Üst frekansları karıştır:** **Kare Yaklaşımı** ve **Eşit Üçlü** butonlarını dene; üstteki dalga hızla karmaşıklaşırken alttaki spektrumun hâlâ tertemiz üç çubuktan ($1, 3, 5\text{ Hz}$) oluştuğunu fark et.
+3. **Kendi akorunu kur ve enerjiyi izle:** $A_1, A_3, A_5$ sürgülerini tek tek değiştirerek **Baskın Frekans**ın ve **Toplam Enerji**nin ($\sum A_i^2/2$, Parseval!) anlık nasıl güncellendiğini gözlemle.
+
+<FreqSpectrumSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Üst grafikte $A_1, A_3, A_5$ birbirine karışıp gözle ayrılması imkânsız bir dalga oluşturduğunda bile, alt grafikteki **frekans spektrumu** her bileşenin tam genliğini tek bakışta okutur! İşte mühendislerin gürültü temizlemek için zaman uzayından frekans uzayına geçmesinin sebebi budur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Ayrık Fourier Dönüşümü (DFT) ve FFT devrimi">
+Bilgisayarlar $N$ ayrık örnekte **DFT** hesaplar: $X[k] = \sum_{n=0}^{N-1} x[n]\,e^{-i 2\pi k n / N}$. Doğrudan tanım $O(N^2)$ işlem gerektirir; 1965'te Cooley–Tukey'in popülerleştirdiği **Hızlı Fourier Dönüşümü (FFT)** ise maliyeti **$O(N \log N)$**'e indirerek 1 milyon örnekte 50.000 kat hızlanma sağlar!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Birleşik sinyalin frekans bileşenleri ve enerjisi">
+$x(t) = 3\sin(2\pi \cdot 2t) + 4\cos(2\pi \cdot 7t)$ sinyalinin frekans spektrumunda hangi pozitif frekanslarda tepeler görülür? Sinyalin bir periyottaki ortalama gücü (Parseval enerjisi $\sum A_i^2/2$) kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Frekansları $2\pi f t$ biçiminden oku:**
+- İlk terim $\sin(2\pi \cdot 2t)$: frekansı **$f_1 = 2\text{ Hz}$**, genliği $A_1 = 3$.
+- İkinci terim $\cos(2\pi \cdot 7t)$: frekansı **$f_2 = 7\text{ Hz}$**, genliği $A_2 = 4$.
+
+**2. Adım — Parseval ortalama gücünü hesapla:**
+Farklı frekanslı sinüs ve kosinüsler birbirine dik olduğundan güçler doğrudan toplanır:
+$$
+P = \frac{A_1^2}{2} + \frac{A_2^2}{2} = \frac{3^2}{2} + \frac{4^2}{2} = \frac{9 + 16}{2} = 12,5
+$$
+Spektrumda yalnızca $2\text{ Hz}$ ve $7\text{ Hz}$'te tepeler vardır ve toplam güç **$12,5$**'tir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Zaman ölçekleme ve sesin hızlandırılması">
+$x(t)$ ses kaydının Fourier spektrumu en fazla $f_{\max} = 4\text{ kHz}$ frekansına kadar enerji içeriyor. Bu kaydı zamanda 3 kat hızlandırarak $y(t) = x(3t)$ biçiminde çalarsak yeni sinyalin maksimum frekansı ne olur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $x(3t)$ ifadesi zamanı 3'e böler (sinyal 3 kat *kısalır*); ama frekans ters orantılı davrandığı için frekans ekseni 3 kat **genişler**!
+
+**1. Adım — Ölçekleme özelliğini yaz:**
+$$
+Y(f) = \mathcal{F}\{x(3t)\} = \frac{1}{3} X\!\left(\frac{f}{3}\right)
+$$
+
+**2. Adım — Yeni sınır frekansını bul:**
+$X(u)$ yalnızca $|u| \le 4\text{ kHz}$ iken sıfırdan farklıdır. Burada $u = f/3$ olduğundan:
+$$
+\left|\frac{f}{3}\right| \le 4\text{ kHz} \implies |f| \le 12\text{ kHz}
+$$
+Yeni maksimum frekans **$12\text{ kHz}$** olur (ses belirgin şekilde incelir, tıpkı hızlandırılmış bir videodaki "sincap sesi" gibi!). ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Zaman uzayında iki sinyalin konvolüsyonu (x * h)(t) alındığında, frekans uzayında bunun karşılığı nedir?"
+  options={[
+    "Spektrumların toplamı: X(f) + H(f)",
+    "Spektrumların çarpımı: X(f) · H(f)",
+    "Spektrumların farkı: X(f) − H(f)",
+    "Spektrumların türevi: X'(f) · H'(f)"
+  ]}
+  answer={1}
+  explanation="Konvolüsyon Teoremi gereği zaman uzayındaki karmaşık konvolüsyon işlemi, frekans uzayında doğrudan noktasal çarpmaya (X(f) · H(f)) dönüşür."
+/>
+
+<NumericQuestion
+  question="x(t) = 2 sin(6πt) + 6 sin(10πt) sinyalinin içerdiği en yüksek frekans kaç Hz'dir?"
+  answer={5}
+  tolerance={0.01}
+  unit="Hz"
+  hint="2πft biçimiyle karşılaştır: 10πt = 2π(5)t."
+  explanation="6πt = 2π(3)t olduğundan 3 Hz, 10πt = 2π(5)t olduğundan 5 Hz bileşenleri vardır. En yüksek frekans 5 Hz'dir."
+/>
+
+<NumericQuestion
+  question="A₁ = 1, A₃ = 1 ve A₅ = 1 genliklerine sahip üç sinüs dalgasının toplam ortalama gücü (∑Aᵢ²/2) kaçtır?"
+  answer={1.5}
+  tolerance={0.01}
+  unit=""
+  hint="(1² + 1² + 1²) / 2 işlemini hesapla."
+  explanation="Her bir sinüs bileşeni Aᵢ²/2 = 0,5 güç taşır. Üç dik bileşenin toplam gücü 0,5 + 0,5 + 0,5 = 1,5 olur."
+/>
+
+## Özet
+
+- **Fourier Dönüşümü**, periyodik olmayan sinyalleri zaman uzayından ($x(t)$) sürekli **frekans spektrumuna** ($X(f)$) taşır.
+- Zamanı sıkıştırmak frekans spektrumunu genişletir (**belirsizlik ilkesi**); zaman uzayındaki **konvolüsyon** frekans uzayında basit **çarpmaya** dönüşür.
+- **Parseval Teoremi** toplam enerjinin her iki uzayda eşit olduğunu garanti eder; **FFT** algoritması ise bu dönüşümü $O(N \log N)$ hızında çalıştırır.

@@ -1,0 +1,245 @@
+---
+// Düşey ve Yatay Doğru Testi Stüdyosu: Fonksiyon mu? Birebir mi?
+---
+
+<am-funcmach class="widget">
+  <div class="widget-header">⚙️ Simülasyon: Düşey ve Yatay Doğru Testi Stüdyosu</div>
+  <div class="widget-body">
+    <canvas aria-label="Eğriler üzerinde düşey doğru testi ve yatay doğru testi kesişim sayacı"></canvas>
+    <div class="controls">
+      <div class="control btn-row" style="grid-column: 1 / -1;">
+        <button type="button" class="btn-secondary active" data-curve="sq">y = x²</button>
+        <button type="button" class="btn-secondary" data-curve="cube">y = x³</button>
+        <button type="button" class="btn-secondary" data-curve="sqrt">y = √x</button>
+        <button type="button" class="btn-secondary" data-curve="circle">x² + y² = 9</button>
+        <button type="button" class="btn-secondary" data-curve="sin">y = sin(x)</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-test="v">Düşey Doğru (x = x₀)</button>
+        <button type="button" class="btn-secondary" data-test="h">Yatay Doğru (y = y₀)</button>
+      </div>
+      <div class="control">
+        <label>Test doğrusu konumu <output data-for="pos"></output></label>
+        <input type="range" name="pos" min="-4" max="4" step="0.2" value="1.6" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kesişim Sayısı: <b data-r="hits">1</b></span>
+      <span class="readout">Fonksiyon mu?: <b data-r="isfunc">Evet ✓</b></span>
+      <span class="readout">Birebir mi?: <b data-r="is1to1">Hayır ✗</b></span>
+    </div>
+    <p class="sim-note"><b>Düşey doğru testi:</b> Her <i>x = x₀</i> doğrusu eğriyi <b>en fazla 1 kez</b> kesiyorsa bu bir fonksiyondur. <b>Yatay doğru testi:</b> Fonksiyon olan bir eğriyi her <i>y = y₀</i> doğrusu <b>en fazla 1 kez</b> kesiyorsa fonksiyon <b>birebirdir</b>.</p>
+  </div>
+</am-funcmach>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type CurveId = 'sq' | 'cube' | 'sqrt' | 'circle' | 'sin';
+
+  const CURVE_META: Record<CurveId, { isFunc: boolean; is1to1: boolean; label: string }> = {
+    sq: { isFunc: true, is1to1: false, label: 'y = x²' },
+    cube: { isFunc: true, is1to1: true, label: 'y = x³' },
+    sqrt: { isFunc: true, is1to1: true, label: 'y = √x' },
+    circle: { isFunc: false, is1to1: false, label: 'x² + y² = 9' },
+    sin: { isFunc: true, is1to1: false, label: 'y = sin(x)' },
+  };
+
+  class AmFuncmach extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let curve: CurveId = 'sq';
+      let testMode: 'v' | 'h' = 'v';
+      const posIn = bindRange(this, 'pos', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const curveBtns = this.querySelectorAll<HTMLButtonElement>('[data-curve]');
+      curveBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curve = btn.dataset.curve as CurveId;
+          curveBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          draw();
+        });
+      });
+
+      const testBtns = this.querySelectorAll<HTMLButtonElement>('[data-test]');
+      testBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          testMode = btn.dataset.test as 'v' | 'h';
+          testBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const pos = posIn();
+        const xRange = 5.5;
+        const yRange = 5.5 * (H / W);
+        const toX = (x: number) => W / 2 + (x / xRange) * (W / 2);
+        const toY = (y: number) => H / 2 - (y / yRange) * (H / 2);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let g = -5; g <= 5; g++) {
+          ctx.beginPath(); ctx.moveTo(toX(g), 0); ctx.lineTo(toX(g), H); ctx.stroke();
+        }
+        for (let g = -4; g <= 4; g++) {
+          ctx.beginPath(); ctx.moveTo(0, toY(g)); ctx.lineTo(W, toY(g)); ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0));
+        ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H);
+        ctx.stroke();
+
+        // Eğri çizimi
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        if (curve === 'circle') {
+          ctx.beginPath();
+          const rx = (3 / xRange) * (W / 2);
+          const ry = (3 / yRange) * (H / 2);
+          ctx.ellipse(toX(0), toY(0), rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          let started = false;
+          for (let px = 0; px <= W; px += 2) {
+            const x = ((px - W / 2) / (W / 2)) * xRange;
+            let y = NaN;
+            if (curve === 'sq') y = 0.5 * x * x;
+            else if (curve === 'cube') y = 0.25 * x * x * x;
+            else if (curve === 'sqrt') y = x >= 0 ? Math.sqrt(x) : NaN;
+            else if (curve === 'sin') y = 1.8 * Math.sin(x);
+            if (!Number.isNaN(y) && toY(y) >= -30 && toY(y) <= H + 30) {
+              if (!started) { ctx.moveTo(px, toY(y)); started = true; }
+              else ctx.lineTo(px, toY(y));
+            } else {
+              started = false;
+            }
+          }
+          ctx.stroke();
+        }
+
+        // Kesişim noktalarını hesapla (ekrandaki ölçekli eğri ile)
+        const pts: [number, number][] = [];
+        if (testMode === 'v') {
+          const x0 = pos;
+          if (curve === 'sq') pts.push([x0, 0.5 * x0 * x0]);
+          else if (curve === 'cube') pts.push([x0, 0.25 * x0 * x0 * x0]);
+          else if (curve === 'sqrt') { if (x0 >= 0) pts.push([x0, Math.sqrt(x0)]); }
+          else if (curve === 'sin') pts.push([x0, 1.8 * Math.sin(x0)]);
+          else if (curve === 'circle') {
+            const r2 = 9 - x0 * x0;
+            if (r2 > 1e-6) {
+              const s = Math.sqrt(r2);
+              pts.push([x0, s], [x0, -s]);
+            } else if (Math.abs(r2) <= 1e-6) {
+              pts.push([x0, 0]);
+            }
+          }
+        } else {
+          const y0 = pos;
+          if (curve === 'sq') {
+            if (y0 > 1e-6) {
+              const s = Math.sqrt(2 * y0);
+              pts.push([-s, y0], [s, y0]);
+            } else if (Math.abs(y0) <= 1e-6) {
+              pts.push([0, 0]);
+            }
+          } else if (curve === 'cube') {
+            const xr = Math.cbrt(4 * y0);
+            pts.push([xr, y0]);
+          } else if (curve === 'sqrt') {
+            if (y0 >= 0) pts.push([y0 * y0, y0]);
+          } else if (curve === 'sin') {
+            if (Math.abs(y0) <= 1.8) {
+              const base = Math.asin(Math.max(-1, Math.min(1, y0 / 1.8)));
+              for (let k = -3; k <= 3; k++) {
+                const cand = k % 2 === 0 ? base + k * Math.PI : Math.PI - base + (k - 1) * Math.PI;
+                if (cand >= -xRange && cand <= xRange) {
+                  if (!pts.some(([px]) => Math.abs(px - cand) < 0.05)) pts.push([cand, y0]);
+                }
+              }
+            }
+          } else if (curve === 'circle') {
+            const r2 = 9 - y0 * y0;
+            if (r2 > 1e-6) {
+              const s = Math.sqrt(r2);
+              pts.push([-s, y0], [s, y0]);
+            } else if (Math.abs(r2) <= 1e-6) {
+              pts.push([0, y0]);
+            }
+          }
+        }
+
+        // Test doğrusu
+        const fail = pts.length > 1;
+        ctx.save();
+        ctx.strokeStyle = fail ? c.danger : c.accent;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        if (testMode === 'v') {
+          ctx.moveTo(toX(pos), 0); ctx.lineTo(toX(pos), H);
+        } else {
+          ctx.moveTo(0, toY(pos)); ctx.lineTo(W, toY(pos));
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Kesişim noktalarını vurgula
+        pts.forEach(([x, y]) => {
+          const px = toX(x), py = toY(y);
+          if (px < -10 || px > W + 10 || py < -10 || py > H + 10) return;
+          ctx.save();
+          ctx.fillStyle = fail ? c.danger : c.success;
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        // Etiket
+        ctx.fillStyle = fail ? c.danger : c.success;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        const lineName = testMode === 'v' ? `x = ${fmt(pos, 1)}` : `y = ${fmt(pos, 1)}`;
+        ctx.fillText(`${CURVE_META[curve].label} · Test: ${lineName} (${pts.length} kesişim)`, 12, 12);
+
+        const meta = CURVE_META[curve];
+        out('hits').textContent = `${pts.length} nokta${fail ? ' (Test başarısız!)' : ''}`;
+        out('isfunc').textContent = meta.isFunc ? 'Evet ✓' : 'Hayır ✗ (Düşey doğru 2 kez keser)';
+        out('is1to1').textContent = !meta.isFunc
+          ? 'Fonksiyon değil'
+          : meta.is1to1
+            ? 'Evet ✓ (Yatay doğru en fazla 1 kez keser)'
+            : 'Hayır ✗ (Yatay doğru birden fazla keser)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-funcmach')) customElements.define('am-funcmach', AmFuncmach);
+</script>
+
+<style>
+  am-funcmach { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

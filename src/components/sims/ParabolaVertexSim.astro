@@ -1,0 +1,276 @@
+---
+// Parabol Tepe Noktası Formu y = a(x - r)² + k ve Çit Alanı Optimizasyonu
+---
+
+<am-parabola class="widget">
+  <div class="widget-header">📈 Simülasyon: Parabol Tepe Noktası T(r, k) ve Çit Alanı Optimizasyonu</div>
+  <div class="widget-body">
+    <canvas aria-label="Parabol grafiği, simetri ekseni ve tepe noktası T(r, k)"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Başkatsayı a <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="-3" max="3" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>Tepe apsisi r <output data-for="r" data-unit=""></output></label>
+        <input type="range" name="r" min="-4" max="6" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>Tepe ordinatı k <output data-for="k" data-unit=""></output></label>
+        <input type="range" name="k" min="-10" max="50" step="1" value="-4" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="std">📐 Standart (a=1, T(1, −4))</button>
+        <button type="button" class="btn-secondary" data-preset="fence">🏡 Çit Optimizasyonu: A(x) = x(20 − 2x)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Denklem: <b data-r="eq">y = (x − 1)² − 4</b></span>
+      <span class="readout">Tepe: <b data-r="vertex">T(1,0; −4,0)</b> · Simetri: <b data-r="sym">x = 1,0</b></span>
+      <span class="readout">Ekstremum: <b data-r="ext">En küçük = −4,0</b></span>
+    </div>
+    <p class="sim-note">
+      <b>a &gt; 0</b> iken kollar yukarı bakar ve tepe noktası <b>en küçük (minimum)</b> değerdir. <b>a &lt; 0</b> iken kollar aşağı bakar ve tepe noktası <b>en büyük (maksimum)</b> değerdir! Çit optimizasyonu butonuna basıp <b>20 m</b> telle en büyük alanın <b>x = 5 m</b>'de <b>50 m²</b> olduğunu gör.
+    </p>
+  </div>
+</am-parabola>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmParabola extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slA = this.querySelector<HTMLInputElement>('input[name="a"]')!;
+      const slR = this.querySelector<HTMLInputElement>('input[name="r"]')!;
+      const slK = this.querySelector<HTMLInputElement>('input[name="k"]')!;
+
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      const rIn = bindRange(this, 'r', () => draw(), 1);
+      const kIn = bindRange(this, 'k', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.preset === 'fence') {
+            slA.value = '-2';
+            slR.value = '5';
+            slK.value = '50';
+          } else {
+            slA.value = '1';
+            slR.value = '1';
+            slK.value = '-4';
+          }
+          slA.dispatchEvent(new Event('input'));
+          slR.dispatchEvent(new Event('input'));
+          slK.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn();
+        const r = rIn();
+        const k = kIn();
+        const fn = (x: number) => a * (x - r) * (x - r) + k;
+        const isFence = Math.abs(a + 2) < 1e-6 && Math.abs(r - 5) < 1e-6 && Math.abs(k - 50) < 1e-6;
+
+        const padL = 44, padR = 20, padT = 36, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const xMin = isFence ? -1 : -6;
+        const xMax = isFence ? 11 : 10;
+        const yMax = Math.max(12, Math.ceil((Math.max(k, 0) + 10) / 5) * 5);
+        const yMin = isFence ? -8 : Math.min(-12, Math.floor((Math.min(k, 0) - 8) / 5) * 5);
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        // Arka plan & ızgara
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        const xStep = isFence ? 1 : 2;
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx += xStep) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        const yRange = yMax - yMin;
+        const yStep = yRange > 45 ? 10 : yRange > 24 ? 5 : 4;
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        const x0 = sx(0), y0 = sy(0);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(padL + plotW, y0);
+        ctx.moveTo(x0, padT);
+        ctx.lineTo(x0, padT + plotH);
+        ctx.stroke();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx += xStep) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), sx(gx), Math.min(y0 + 5, padT + plotH + 6));
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          if (gy === 0) continue;
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Kırpılmış çizim alanı
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Simetri ekseni x = r
+        const rx = sx(r);
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(rx, padT);
+        ctx.lineTo(rx, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Parabol eğrisi
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const steps = 220;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const y = fn(x);
+          const px = sx(x), py = sy(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Reel kökler varsa işaretle
+        if (a !== 0 && -k / a >= 0) {
+          const d = Math.sqrt(-k / a);
+          const roots = d === 0 ? [r] : [r - d, r + d];
+          roots.forEach((rt) => {
+            if (rt >= xMin && rt <= xMax) {
+              ctx.fillStyle = c.success;
+              ctx.beginPath();
+              ctx.arc(sx(rt), y0, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        }
+
+        // Tepe noktası T(r, k)
+        const ty = sy(k);
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(rx, ty, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Tepe etiketi
+        const vLabel = `T(${fmt(r, 1)}; ${fmt(k, 0)})`;
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = rx > padL + plotW * 0.65 ? 'right' : 'left';
+        const lx = rx > padL + plotW * 0.65 ? rx - 10 : rx + 10;
+        const ly = a < 0 ? Math.max(ty - 12, padT + 14) : Math.min(ty + 16, padT + plotH - 12);
+        ctx.fillText(vLabel, lx, ly);
+
+        // Simetri ekseni etiketi
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`x = ${fmt(r, 1)}`, rx + 5, padT + 14);
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst başlık ve Max/Min rozeti
+        const rPart = r === 0 ? 'x²' : r > 0 ? `(x − ${fmt(r, 1)})²` : `(x + ${fmt(-r, 1)})²`;
+        const aPart = a === 1 ? '' : a === -1 ? '−' : `${fmt(a, 1)}`;
+        const kPart = k === 0 ? '' : k > 0 ? ` + ${fmt(k, 0)}` : ` − ${fmt(-k, 0)}`;
+        const eqStr = a === 0 ? `y = ${fmt(k, 0)} (Sabit Doğru)` : `y = ${aPart}${rPart}${kPart}`;
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isFence ? 'A(x) = x(20 − 2x) = −2(x − 5)² + 50' : eqStr, padL, 18);
+
+        if (a !== 0) {
+          const badge = a > 0 ? `MIN = ${fmt(k, 0)}` : `MAX = ${fmt(k, 0)}`;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 18;
+          const bx = padL + plotW - tw;
+          ctx.fillStyle = a > 0 ? c.primary : c.success;
+          ctx.beginPath();
+          ctx.roundRect(bx, 6, tw, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badge, bx + tw / 2, 18);
+        }
+
+        // Readouts
+        out('eq').textContent = eqStr;
+        out('vertex').textContent = `T(${fmt(r, 1)}; ${fmt(k, 0)})`;
+        out('sym').textContent = `x = ${fmt(r, 1)}`;
+        const extEl = out('ext');
+        if (a === 0) {
+          extEl.textContent = 'Parabol değil (a = 0)';
+        } else if (a > 0) {
+          extEl.textContent = `En küçük (Min) = ${fmt(k, 0)}`;
+        } else {
+          extEl.textContent = `En büyük (Max) = ${fmt(k, 0)}`;
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-parabola')) customElements.define('am-parabola', AmParabola);
+</script>
+
+<style>
+  am-parabola { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

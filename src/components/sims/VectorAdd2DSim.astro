@@ -1,0 +1,274 @@
+---
+// 2B Vektör Toplama (Paralelkenar ve Uç Uca) + Birim Vektör Simülasyonu
+---
+
+<am-vec2d class="widget">
+  <div class="widget-header">📐 Simülasyon: 2B Vektör Toplama ve Birim Vektör û</div>
+  <div class="widget-body">
+    <canvas aria-label="2 boyutlu koordinat düzleminde u ve v vektörlerinin toplamı ve birim vektör görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Toplama yöntemi ve birim vektör">
+        <button type="button" class="btn-secondary active" data-mode="para">Paralelkenar Yöntemi</button>
+        <button type="button" class="btn-secondary" data-mode="tip">Uç Uca Ekleme</button>
+        <button type="button" class="btn-secondary active" data-unit-toggle="1">Birim Vektör û: Açık</button>
+      </div>
+      <div class="control">
+        <label>uₓ bileşeni <output data-for="ux" data-unit=""></output></label>
+        <input type="range" name="ux" min="-5" max="5" step="0.5" value="3" />
+      </div>
+      <div class="control">
+        <label>uᵧ bileşeni <output data-for="uy" data-unit=""></output></label>
+        <input type="range" name="uy" min="-5" max="5" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>vₓ bileşeni <output data-for="vx" data-unit=""></output></label>
+        <input type="range" name="vx" min="-5" max="5" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>vᵧ bileşeni <output data-for="vy" data-unit=""></output></label>
+        <input type="range" name="vy" min="-5" max="5" step="0.5" value="3" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">u + v = <b data-r="sum">(4,0; 4,0)</b></span>
+      <span class="readout">‖u‖ = <b data-r="lenu">3,16</b></span>
+      <span class="readout">‖u + v‖ = <b data-r="lensum">5,66</b></span>
+      <span class="readout">û = <b data-r="uhat">(0,95; 0,32)</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgülerle <b>u</b> ve <b>v</b> vektörlerinin bileşenlerini değiştir. Paralelkenar ve uç uca ekleme yöntemlerinin her zaman aynı <b>u + v</b> bileşke vektörünü verdiğini, <b>û</b> birim vektörünün ise daima yarıçapı 1 olan kesikli çember üzerinde kaldığını gözlemle!
+    </p>
+  </div>
+</am-vec2d>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  class AmVec2D extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const modeBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+      const unitBtn = this.querySelector<HTMLButtonElement>('[data-unit-toggle]')!;
+
+      let mode: 'para' | 'tip' = 'para';
+      let showUnit = true;
+
+      const uxIn = bindRange(this, 'ux', () => draw(), 1);
+      const uyIn = bindRange(this, 'uy', () => draw(), 1);
+      const vxIn = bindRange(this, 'vx', () => draw(), 1);
+      const vyIn = bindRange(this, 'vy', () => draw(), 1);
+
+      let cv = fitCanvas(canvas, 0.56);
+
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode === 'tip' ? 'tip' : 'para';
+          modeBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      unitBtn.addEventListener('click', () => {
+        showUnit = !showUnit;
+        unitBtn.classList.toggle('active', showUnit);
+        unitBtn.textContent = showUnit ? 'Birim Vektör û: Açık' : 'Birim Vektör û: Kapalı';
+        draw();
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const ux = uxIn();
+        const uy = uyIn();
+        const vx = vxIn();
+        const vy = vyIn();
+        const sxVal = ux + vx;
+        const syVal = uy + vy;
+
+        const lenU = Math.hypot(ux, uy);
+        const lenV = Math.hypot(vx, vy);
+        const lenSum = Math.hypot(sxVal, syVal);
+
+        const padL = 36, padR = 20, padT = 32, padB = 24;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const cx = padL + plotW / 2;
+        const cy = padT + plotH / 2;
+        const scale = Math.min(plotW / 18, plotH / 14);
+
+        const px = (x: number) => cx + x * scale;
+        const py = (y: number) => cy - y * scale;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        const xLimit = Math.ceil(plotW / (2 * scale));
+        const yLimit = Math.ceil(plotH / (2 * scale));
+        for (let gx = -xLimit; gx <= xLimit; gx++) {
+          ctx.beginPath();
+          ctx.moveTo(px(gx), padT);
+          ctx.lineTo(px(gx), padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = -yLimit; gy <= yLimit; gy++) {
+          ctx.beginPath();
+          ctx.moveTo(padL, py(gy));
+          ctx.lineTo(padL + plotW, py(gy));
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(padL + plotW, cy);
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+
+        // Eksen sayıları (2'şer adım)
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = -8; gx <= 8; gx += 2) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), px(gx), cy + 4);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = -6; gy <= 6; gy += 2) {
+          if (gy === 0) continue;
+          ctx.fillText(String(gy), cx - 5, py(gy));
+        }
+
+        // Birim çember (r = 1)
+        if (showUnit) {
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Yardımcı paralelkenar veya uç uca çizgiler
+        if (mode === 'para') {
+          // Hafif dolgulu paralelkenar
+          ctx.fillStyle = c.success + '18';
+          ctx.beginPath();
+          ctx.moveTo(px(0), py(0));
+          ctx.lineTo(px(ux), py(uy));
+          ctx.lineTo(px(sxVal), py(syVal));
+          ctx.lineTo(px(vx), py(vy));
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(px(ux), py(uy));
+          ctx.lineTo(px(sxVal), py(syVal));
+          ctx.moveTo(px(vx), py(vy));
+          ctx.lineTo(px(sxVal), py(syVal));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Orijinden u ve v
+          if (lenU > 0.01) arrow(ctx, px(0), py(0), px(ux), py(uy), c.primary, 'u', 2.8);
+          if (lenV > 0.01) arrow(ctx, px(0), py(0), px(vx), py(vy), c.accent, 'v', 2.8);
+        } else {
+          // Uç uca ekleme: önce u, sonra u'nun ucundan v
+          if (lenU > 0.01) arrow(ctx, px(0), py(0), px(ux), py(uy), c.primary, 'u', 2.8);
+          if (lenV > 0.01) arrow(ctx, px(ux), py(uy), px(sxVal), py(syVal), c.accent, 'v', 2.8);
+        }
+
+        // Bileşke vektör u + v
+        if (lenSum > 0.01) {
+          arrow(ctx, px(0), py(0), px(sxVal), py(syVal), c.success, 'u+v', 3.4);
+        } else {
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Birim vektör û
+        if (showUnit && lenU > 0.01) {
+          const uhx = ux / lenU;
+          const uhy = uy / lenU;
+          arrow(ctx, px(0), py(0), px(uhx), py(uhy), c.danger, 'û', 3);
+        }
+
+        // Orijin noktası
+        ctx.fillStyle = c.text;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst özet başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          `u = (${fmt(ux, 1)}; ${fmt(uy, 1)})   v = (${fmt(vx, 1)}; ${fmt(vy, 1)})`,
+          padL,
+          16,
+        );
+
+        // Readout'lar
+        out('sum').textContent = `(${fmt(sxVal, 1)}; ${fmt(syVal, 1)})`;
+        out('lenu').textContent = fmt(lenU, 2);
+        out('lensum').textContent = fmt(lenSum, 2);
+        if (lenU > 0.01) {
+          out('uhat').textContent = `(${fmt(ux / lenU, 2)}; ${fmt(uy / lenU, 2)})`;
+        } else {
+          out('uhat').textContent = 'Tanımsız (u = 0)';
+        }
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.56);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-vec2d')) customElements.define('am-vec2d', AmVec2D);
+</script>
+
+<style>
+  am-vec2d { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; grid-column: 1 / -1; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

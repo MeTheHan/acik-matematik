@@ -1,0 +1,184 @@
+---
+title: "Aritmetik ve Geometrik Diziler"
+description: Dizi kavramı, genel terim, aritmetik dizilerde ortak fark ve Gauss toplamı, geometrik dizilerde ortak çarpan, toplam formülü ve bileşik büyüme.
+unit: diziler-ve-seriler
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - Dizi kavramını tanım kümesi $\mathbb{Z}^+$ olan özel bir fonksiyon olarak kavramak
+  - Aritmetik ve geometrik dizilerin genel terim ($a_n$) ve ilk $n$ terim toplamı ($S_n$) formüllerini uygulamak
+  - Doğrusal artış (aritmetik) ile üstel artış (geometrik) arasındaki büyüme hızı farkını grafik ve örneklerle yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SeqCompareSim from '../../../components/sims/SeqCompareSim.astro';
+
+## Merdiven basamakları mı, kartopu etkisi mi?
+
+İki farklı birikim planı hayal et. Birinci planda kumbarana ilk gün $2$ TL koyuyor, sonraki her gün bir önceki günden tam $3$ TL daha fazla atıyorsun: $2, 5, 8, 11, 14, \dots$ İkinci planda ise yine $2$ TL ile başlıyorsun ama bu kez her gün bir önceki günün $1{,}5$ katını koyuyorsun: $2, 3, 4{,}5, 6{,}75, 10{,}125, \dots$ İlk birkaç günde birinci plan öndeymiş gibi görünür. Peki onuncu günde ya da yirminci günde hangisi kazanır?
+
+İşte bu soru, matematikte **diziler** dünyasının en temel ayrımına kapı açar: sabit bir adımla tırmanan **aritmetik diziler** ve her adımda kendi üzerine katlanarak büyüyen **geometrik diziler**.
+
+### Dizi Nedir?
+
+Matematikte **gerçel sayı dizisi**, tanım kümesi pozitif tam sayılar ($\mathbb{Z}^+ = \{1, 2, 3, \dots\}$) olan özel bir fonksiyondur:
+
+$$
+a: \mathbb{Z}^+ \to \mathbb{R}, \qquad n \mapsto a_n
+$$
+
+Burada $a_1$ ilk terim, $a_2$ ikinci terim, $a_n$ ise dizinin **genel terimidir**. Sürekli fonksiyonlardan farklı olarak dizilerde $a_{2{,}5}$ diye bir terim yoktur; indeks daima sayma sayısıdır. Bu yüzden bir dizinin grafiği kesintisiz bir eğri değil, düzlemde sıralanmış **ayrık noktalar** kümesidir.
+
+### Aritmetik Diziler: Sabit Adımlı Büyüme
+
+Ardışık her iki terimi arasındaki fark sabit olan diziye **aritmetik dizi** denir. Bu sabit farka **ortak fark** ($d$) adı verilir:
+
+$$
+a_{n+1} - a_n = d \implies a_n = a_1 + (n - 1)d
+$$
+
+Genel olarak herhangi iki terim arasında $a_n = a_p + (n - p)d$ ilişkisi vardır. Ayrıca bir terim, kendisine eşit uzaklıktaki iki terimin **aritmetik ortalamasıdır**: $a_n = \frac{a_{n-k} + a_{n+k}}{2}$.
+
+Aritmetik dizinin ilk $n$ terim toplamı $S_n$'i bulmak için küçük Gauss'un ünlü numarasını kullanırız: toplamı bir düzden bir tersten yazıp alt alta topladığımızda her çift $a_1 + a_n$ verir. Bu $n$ çifti ikiye bölünce toplam formülü kendiliğinden çıkar:
+
+$$
+S_n = \frac{n}{2}(a_1 + a_n) = \frac{n}{2}\bigl[2a_1 + (n - 1)d\bigr]
+$$
+
+### Geometrik Diziler: Sabit Oranlı Katlanma
+
+Ardışık her iki teriminin oranı sıfırdan farklı sabit bir sayı olan diziye **geometrik dizi** denir. Bu sabit orana **ortak çarpan** ($r$) denir:
+
+$$
+\frac{a_{n+1}}{a_n} = r \implies a_n = a_1 \cdot r^{n-1}
+$$
+
+Benzer biçimde herhangi iki terim $a_n = a_p \cdot r^{n-p}$ bağıntısıyla bağlanır ve bir terimin karesi, kendisine eşit uzaklıktaki iki terimin çarpımına eşittir: $a_n^2 = a_{n-k} \cdot a_{n+k}$ (**geometrik ortalama** özelliği).
+
+İlk $n$ terim toplamı $S_n = a_1 + a_1 r + \dots + a_1 r^{n-1}$ ifadesini $r$ ile çarpıp kendisinden çıkarırsan aradaki tüm terimler birbirini götürür (teleskopik sadeleşme) ve $r \neq 1$ için şu zarif formül kalır:
+
+$$
+S_n = a_1 \cdot \frac{1 - r^n}{1 - r} = a_1 \cdot \frac{r^n - 1}{r - 1}
+$$
+
+| Özellik | Aritmetik Dizi | Geometrik Dizi |
+| :--- | :--- | :--- |
+| **Kural** | Her adımda $+d$ eklenir | Her adımda $\times r$ ile çarpılır |
+| **Genel Terim ($a_n$)** | $a_1 + (n-1)d$ | $a_1 \cdot r^{n-1}$ |
+| **İki Terim Arası Bağ** | $a_n = a_p + (n-p)d$ | $a_n = a_p \cdot r^{n-p}$ |
+| **Orta Terim Özelliği** | $a_n = \frac{a_{n-k} + a_{n+k}}{2}$ | $a_n^2 = a_{n-k} \cdot a_{n+k}$ |
+| **İlk $n$ Terim Toplamı ($S_n$)** | $\frac{n}{2}(a_1 + a_n)$ | $a_1 \frac{r^n - 1}{r - 1}$ ($r \neq 1$) |
+| **Grafik Karakteri** | Doğrusal (aynı doğru üzerindeki noktalar) | Üstel (büyüyen veya sönümlenen eğri) |
+
+<Callout type="formul" title="Dizilerin Altın Özeti">
+**Aritmetik Dizi:** $a_n = a_1 + (n-1)d$, $\qquad S_n = \frac{n}{2}(a_1 + a_n)$
+
+**Geometrik Dizi:** $a_n = a_1 \cdot r^{n-1}$, $\qquad S_n = a_1 \cdot \frac{r^n - 1}{r - 1} \quad (r \neq 1)$
+
+**Her Dizi İçin Evrensel İlişki:** $n \ge 2$ iken $a_n = S_n - S_{n-1}$ ve $a_1 = S_1$.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan iki klasik hata: İndeks kayması ve negatif r!">
+Birincisi, genel terimde üssün $n$ değil **$(n - 1)$** olduğunu unutma! $a_1$'den $a_n$'e giderken $n$ değil $n-1$ adım atarsın. İkincisi, geometrik dizide $a_n^2 = a_{n-1}a_{n+1}$ formülünden $a_n$'i çekerken kökün **pozitif mi negatif mi** olduğuna mutlaka bak: soru "pozitif terimli" demiyorsa ortak çarpan $r$ negatif olabilir ve terimler bir artı bir eksi işaret değiştirebilir!
+</Callout>
+
+## Simülasyonla keşfet: Aritmetik ve Geometrik Dizi Yarışı
+
+Aşağıdaki simülasyonda iki dizinin terimlerini yan yana izleyerek doğrusal büyüme ile üstel büyümenin yarışını 3 adımda keşfet:
+
+1. **Geometrik dizinin geçiş anını yakala:** Varsayılan ayarlarda ($a_1 = 2$, $d = 3$, $r = 1{,}5$) ilk $6$ terimde mavi (aritmetik) noktaların önde olduğunu, ancak $n = 7$'de turuncu (geometrik) noktanın öne geçtiğini gözlemle. Şimdi $n$'i $10$'a çıkar ve farkın nasıl uçtuğuna bak!
+2. **Azalan geometrik dizi:** Ortak çarpanı $r = 0{,}6$ yap. Turuncu noktaların sıfıra doğru yumuşakça sönümlendiğini, buna karşın $d > 0$ olduğu için mavi noktaların durmadan yükseldiğini gör.
+3. **Sabit ve azalan aritmetik dizi:** $d = -1{,}5$ ve $a_1 = 4$ seç. Aritmetik dizinin sıfır eksenini kesip negatif bölgeye indiğini, kısmi toplam $S_n$'in önce artıp sonra nasıl düşmeye başladığını incele.
+
+<SeqCompareSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$r > 1$ olan herhangi bir pozitif geometrik dizi, ortak farkı $d$ ne kadar büyük olursa olsun bir aritmetik diziyi eninde sonunda yakalar ve açık ara geride bırakır. Bileşik faizin, salgın yayılımının ve bilgisayar çip kapasitesinin (Moore Yasası) arkasındaki matematik tam olarak budur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Rekürans ilişkileri ve fark denklemleri">
+Aritmetik dizi birinci mertebeden doğrusal homojen olmayan fark denklemi $a_{n+1} - a_n = d$'nin, geometrik dizi ise homojen fark denklemi $a_{n+1} - r a_n = 0$'ın çözümüdür. Diferansiyel denklemlerdeki $y' = k$ (doğrusal) ve $y' = r y$ (üstel $e^{rt}$) çözümlerinin ayrık zamanlı karşılıklarıdır. Bilgisayar bilimlerinde algoritma karmaşıklığı analizinde (Master Teoremi) ve finansal matematikte anüite/kredi taksit hesaplarında doğrudan bu kapalı toplam formülleri kullanılır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Aritmetik dizide terim ve toplam bulma">
+Bir aritmetik dizide $a_4 = 14$ ve $a_{10} = 32$'dir. Bu dizinin ilk $12$ teriminin toplamı ($S_{12}$) kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Ortak farkı ($d$) bul:**
+$$
+a_{10} - a_4 = 6d \implies 32 - 14 = 6d \implies 6d = 18 \implies d = 3
+$$
+
+**2. Adım — İlk terimi ($a_1$) ve $a_{12}$'yi bul:**
+$$
+a_4 = a_1 + 3d \implies 14 = a_1 + 9 \implies a_1 = 5
+$$
+$$
+a_{12} = a_{10} + 2d = 32 + 6 = 38
+$$
+
+**3. Adım — Gauss toplam formülünü uygula:**
+$$
+S_{12} = \frac{12}{2}(a_1 + a_{12}) = 6 \cdot (5 + 38) = 6 \cdot 43 = 258
+$$
+
+**Kontrol:** Ortalama terim $21{,}5$; $12 \times 21{,}5 = 258$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İlk n terim toplamından genel terime geçiş">
+Bir $(a_n)$ dizisinin ilk $n$ teriminin toplamı $S_n = 2n^2 + 3n$ formülüyle veriliyor. Bu dizi aritmetik midir? Öyleyse ortak farkı $d$ ve $a_8$ terimi kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $S_n$'i görünce hemen $n$ yerine $8$ yazıp $S_8$'i $a_8$ sanmak çok sık düşülen bir tuzaktır! $S_8$ ilk $8$ terimin toplamıdır; tek başına $a_8$ için **$a_n = S_n - S_{n-1}$** bağıntısı şarttır.
+
+**1. Adım — $a_n = S_n - S_{n-1}$ ile genel terimi bul:**
+$$
+S_{n-1} = 2(n-1)^2 + 3(n-1) = 2(n^2 - 2n + 1) + 3n - 3 = 2n^2 - n - 1
+$$
+$$
+a_n = S_n - S_{n-1} = (2n^2 + 3n) - (2n^2 - n - 1) = 4n + 1
+$$
+
+**2. Adım — $n = 1$ kontrolü yap:**
+$S_1 = 2(1)^2 + 3(1) = 5$ ve formülden $a_1 = 4(1) + 1 = 5$. Eşleşiyor! (Not: Eğer $S_n$'de sabit terim olsaydı, örneğin $+7$, o zaman $a_1$ bu kuralı bozardı.)
+
+**3. Adım — Sonucu oku:**
+$a_n = 4n + 1$ doğrusal olduğundan dizi aritmetiktir, ortak fark **$d = 4$** ve **$a_8 = 4(8) + 1 = 33$** bulunur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Pozitif terimli bir geometrik dizide $a_2 = 6$ ve $a_5 = 48$ olduğuna göre bu dizinin ilk $4$ teriminin toplamı ($S_4$) kaçtır?"
+  options={["30", "45", "48", "60"]}
+  answer={1}
+  explanation="$a_5 / a_2 = r^3 = 48 / 6 = 8 \implies r = 2$. Buradan $a_1 = a_2 / r = 3$ bulunur. İlk $4$ terim $3, 6, 12, 24$ olup toplamları $S_4 = 3 \cdot \frac{2^4 - 1}{2 - 1} = 3 \cdot 15 = 45$'tir."
+/>
+
+<NumericQuestion
+  question="İlk terimi $a_1 = 7$ ve ortak farkı $d = 4$ olan aritmetik dizinin $15$. terimi ($a_{15}$) kaçtır?"
+  answer={63}
+  tolerance={0.02}
+  unit=""
+  hint="Genel terim formülü $a_n = a_1 + (n-1)d$ bağıntısında $n = 15$ yaz."
+  explanation="$a_{15} = 7 + (15 - 1) \cdot 4 = 7 + 56 = 63$."
+/>
+
+<NumericQuestion
+  question="İlk terimi $a_1 = 2$ ve ortak çarpanı $r = 3$ olan geometrik dizinin ilk $5$ teriminin toplamı ($S_5$) kaçtır?"
+  answer={242}
+  tolerance={0.02}
+  unit=""
+  hint="$S_n = a_1 \cdot \frac{r^n - 1}{r - 1}$ formülünde $n = 5$ kullan."
+  explanation="$S_5 = 2 \cdot \frac{3^5 - 1}{3 - 1} = 2 \cdot \frac{243 - 1}{2} = 242$."
+/>
+
+## Özet
+
+- **Dizi**, tanım kümesi $\mathbb{Z}^+$ olan ve grafiği ayrık noktalardan oluşan özel bir fonksiyondur.
+- **Aritmetik dizide** ardışık fark sabittir ($a_n = a_1 + (n-1)d$); ilk $n$ terim toplamı $S_n = \frac{n}{2}(a_1 + a_n)$ ile bulunur.
+- **Geometrik dizide** ardışık oran sabittir ($a_n = a_1 r^{n-1}$); $r \neq 1$ için $S_n = a_1 \frac{r^n - 1}{r - 1}$ ve $r > 1$ iken üstel büyüme her doğrusal büyümeyi er geç geçer.

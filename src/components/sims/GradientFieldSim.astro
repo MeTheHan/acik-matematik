@@ -1,0 +1,362 @@
+---
+// Gradyan Vektörü ve Eşyükselti Eğrileri (Kontur Haritası) Simülasyonu
+---
+
+<am-grad class="widget">
+  <div class="widget-header">📐 Simülasyon: Eşyükselti Haritası, Gradyan (∇f) ve En Dik Yükseliş</div>
+  <div class="widget-body">
+    <canvas aria-label="Eşyükselti eğrileri üzerinde gradyan vektörü ve yönlü türev görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Skaler alan seçimi">
+        <button type="button" class="btn-secondary active" data-field="0">Eliptik Tepe: f(x,y) = 4 − 0,5x² − y²</button>
+        <button type="button" class="btn-secondary" data-field="1">Eyer Alanı: f(x,y) = x² − y²</button>
+      </div>
+      <div class="control">
+        <label>x koordinatı <output data-for="x" data-unit=""></output></label>
+        <input type="range" name="x" min="-2.4" max="2.4" step="0.2" value="1.2" />
+      </div>
+      <div class="control">
+        <label>y koordinatı <output data-for="y" data-unit=""></output></label>
+        <input type="range" name="y" min="-1.8" max="1.8" step="0.2" value="0.8" />
+      </div>
+      <div class="control">
+        <label>Yürüyüş yönü u (açı θ) <output data-for="ang" data-unit="°"></output></label>
+        <input type="range" name="ang" min="0" max="360" step="15" value="225" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">f(x, y) = <b data-r="val">2,64</b></span>
+      <span class="readout">∇f = <b data-r="grad">(−1,20; −1,60)</b></span>
+      <span class="readout">|∇f| (Maks. Eğim) = <b data-r="mag">2,00</b></span>
+      <span class="readout">Dᵤf = ∇f · u = <b data-r="du">1,98</b></span>
+    </div>
+    <p class="sim-note">
+      <b>Kırmızı ok</b> gradyan vektörü <b>∇f</b>'yi, kesikli çizgi ise eşyükselti eğrisine teğet doğruyu gösterir: <b>∇f</b> her noktada eşyükselti eğrisine tam <b>90° diktir</b>! Turuncu <b>u</b> yönünü <b>∇f</b> ile çakıştırdığında yönlü türev <b>Dᵤf</b> maksimum değerine (|∇f|) ulaşır.
+    </p>
+  </div>
+</am-grad>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  interface FieldPreset {
+    label: string;
+    f: (x: number, y: number) => number;
+    fx: (x: number, y: number) => number;
+    fy: (x: number, y: number) => number;
+    levels: number[];
+    kind: 'ellipse' | 'saddle';
+  }
+
+  const FIELDS: FieldPreset[] = [
+    {
+      label: 'f(x, y) = 4 − 0,5x² − y²',
+      f: (x, y) => 4 - 0.5 * x * x - y * y,
+      fx: (x) => -x,
+      fy: (_x, y) => -2 * y,
+      levels: [-2, -1, 0, 1, 2, 3, 3.5],
+      kind: 'ellipse',
+    },
+    {
+      label: 'f(x, y) = x² − y²',
+      f: (x, y) => x * x - y * y,
+      fx: (x) => 2 * x,
+      fy: (_x, y) => -2 * y,
+      levels: [-4, -2.5, -1.2, -0.4, 0, 0.4, 1.2, 2.5, 4],
+      kind: 'saddle',
+    },
+  ];
+
+  class AmGrad extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-field]'));
+      let fieldIdx = 0;
+
+      const xIn = bindRange(this, 'x', () => draw(), 1);
+      const yIn = bindRange(this, 'y', () => draw(), 1);
+      const angIn = bindRange(this, 'ang', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          fieldIdx = Number(b.dataset.field);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const fld = FIELDS[fieldIdx];
+        const px0 = xIn();
+        const py0 = yIn();
+        const theta = (angIn() * Math.PI) / 180;
+
+        const padL = 42, padR = 18, padT = 34, padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        // Eşit ölçekli (izotropik) koordinat sistemi ki 90° diklik görsel olarak tam dik görünsün!
+        const xSpan = 6.4; // [-3.2, 3.2]
+        const scale = Math.min(plotW / xSpan, plotH / 4.6);
+        const cx = padL + plotW / 2;
+        const cy = padT + plotH / 2;
+
+        const sx = (x: number) => cx + x * scale;
+        const sy = (y: number) => cy - y * scale;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Eksenler
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = -3; gx <= 3; gx++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(gx), padT);
+          ctx.lineTo(sx(gx), padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = -2; gy <= 2; gy++) {
+          ctx.beginPath();
+          ctx.moveTo(padL, sy(gy));
+          ctx.lineTo(padL + plotW, sy(gy));
+          ctx.stroke();
+        }
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(padL + plotW, cy);
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+
+        // Kontur eğrisi çizici
+        const drawContour = (level: number, color: string, lw: number) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          if (fld.kind === 'ellipse') {
+            const rhs = 4 - level;
+            if (rhs <= 1e-4) return;
+            const rx = Math.sqrt(2 * rhs);
+            const ry = Math.sqrt(rhs);
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx * scale, ry * scale, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            if (Math.abs(level) < 1e-4) {
+              ctx.beginPath();
+              ctx.moveTo(sx(-3.5), sy(-3.5));
+              ctx.lineTo(sx(3.5), sy(3.5));
+              ctx.moveTo(sx(-3.5), sy(3.5));
+              ctx.lineTo(sx(3.5), sy(-3.5));
+              ctx.stroke();
+            } else if (level > 0) {
+              const a = Math.sqrt(level);
+              for (const sign of [-1, 1]) {
+                ctx.beginPath();
+                for (let k = 0; k <= 80; k++) {
+                  const t = -2.2 + (k / 80) * 4.4;
+                  const x = sign * a * Math.cosh(t);
+                  const y = a * Math.sinh(t);
+                  if (k === 0) ctx.moveTo(sx(x), sy(y));
+                  else ctx.lineTo(sx(x), sy(y));
+                }
+                ctx.stroke();
+              }
+            } else {
+              const b = Math.sqrt(-level);
+              for (const sign of [-1, 1]) {
+                ctx.beginPath();
+                for (let k = 0; k <= 80; k++) {
+                  const t = -2.2 + (k / 80) * 4.4;
+                  const x = b * Math.sinh(t);
+                  const y = sign * b * Math.cosh(t);
+                  if (k === 0) ctx.moveTo(sx(x), sy(y));
+                  else ctx.lineTo(sx(x), sy(y));
+                }
+                ctx.stroke();
+              }
+            }
+          }
+        };
+
+        // Arka plan konturları
+        for (const lv of fld.levels) {
+          drawContour(lv, c.border, 1.3);
+        }
+
+        // Arka plan gradyan alan okları (hafif)
+        for (let gx = -2.4; gx <= 2.41; gx += 0.8) {
+          for (let gy = -1.6; gy <= 1.61; gy += 0.8) {
+            const gxv = fld.fx(gx, gy);
+            const gyv = fld.fy(gx, gy);
+            const m = Math.hypot(gxv, gyv);
+            if (m < 0.1) continue;
+            const len = Math.min(0.32, m * 0.085);
+            const dx = (gxv / m) * len;
+            const dy = (gyv / m) * len;
+            arrow(ctx, sx(gx), sy(gy), sx(gx + dx), sy(gy + dy), c.muted + '66', undefined, 1.2);
+          }
+        }
+
+        // Seçili noktadan geçen aktif kontur eğrisi
+        const fVal = fld.f(px0, py0);
+        drawContour(fVal, c.primary, 2.8);
+
+        // Gradyan ve birim yön vektörü
+        const gx = fld.fx(px0, py0);
+        const gy = fld.fy(px0, py0);
+        const mag = Math.hypot(gx, gy);
+        const ux = Math.cos(theta);
+        const uy = Math.sin(theta);
+        const du = gx * ux + gy * uy;
+
+        const pSx = sx(px0);
+        const pSy = sy(py0);
+
+        // Eşyükselti eğrisine teğet doğru ve 90° dik açı işareti
+        if (mag > 0.05) {
+          const nx = gx / mag;
+          const ny = gy / mag;
+          const tx = -ny;
+          const ty = nx;
+
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(sx(px0 - tx * 1.15), sy(py0 - ty * 1.15));
+          ctx.lineTo(sx(px0 + tx * 1.15), sy(py0 + ty * 1.15));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 90° dik açı karesi
+          const sq = 11;
+          const v1x = nx * sq;
+          const v1y = -ny * sq;
+          const v2x = tx * sq;
+          const v2y = -ty * sq;
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(pSx + v1x, pSy + v1y);
+          ctx.lineTo(pSx + v1x + v2x, pSy + v1y + v2y);
+          ctx.lineTo(pSx + v2x, pSy + v2y);
+          ctx.stroke();
+
+          // Gradyan oku (ölçekli)
+          const gDraw = Math.min(1.35, 0.35 + mag * 0.25);
+          arrow(
+            ctx,
+            pSx,
+            pSy,
+            sx(px0 + nx * gDraw),
+            sy(py0 + ny * gDraw),
+            c.danger,
+            '∇f',
+            3,
+          );
+        }
+
+        // Birim yön vektörü u
+        arrow(ctx, pSx, pSy, sx(px0 + ux * 0.85), sy(py0 + uy * 0.85), c.accent, 'u', 2.4);
+
+        // Seçili nokta
+        ctx.fillStyle = c.text;
+        ctx.beginPath();
+        ctx.arc(pSx, pSy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Çerçeve ve eksen rakamları
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gxLabel = -3; gxLabel <= 3; gxLabel++) {
+          const lx = sx(gxLabel);
+          if (lx > padL + 8 && lx < padL + plotW - 8) {
+            ctx.fillText(String(gxLabel), lx, padT + plotH + 6);
+          }
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gyLabel = -2; gyLabel <= 2; gyLabel++) {
+          const ly = sy(gyLabel);
+          if (ly > padT + 8 && ly < padT + plotH - 8) {
+            ctx.fillText(String(gyLabel), padL - 6, ly);
+          }
+        }
+
+        // Başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fld.label, padL, 17);
+
+        // En dik yükseliş rozeti
+        if (mag > 0.05 && du / mag > 0.985) {
+          const badge = '✓ EN DİK YÜKSELİŞ (u ∥ ∇f)';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 18;
+          const bx = padL + plotW - tw;
+          const by = 5;
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badge, bx + tw / 2, by + 12);
+        }
+
+        // Readoutlar
+        out('val').textContent = fmt(fVal, 2);
+        out('grad').textContent = `(${fmt(gx, 2)}; ${fmt(gy, 2)})`;
+        out('mag').textContent = fmt(mag, 2);
+        const duEl = out('du');
+        duEl.textContent = fmt(du, 2);
+        duEl.style.color = du > 0.01 ? 'var(--success)' : du < -0.01 ? 'var(--danger)' : 'var(--text)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-grad')) customElements.define('am-grad', AmGrad);
+</script>
+
+<style>
+  am-grad { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

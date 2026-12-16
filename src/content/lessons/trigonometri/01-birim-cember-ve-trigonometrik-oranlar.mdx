@@ -1,0 +1,169 @@
+---
+title: "Birim Çember, Radyan ve Trigonometrik Oranlar"
+description: Derece-radyan dönüşümü, esas ölçü, birim çember üzerinde sinüs, kosinüs, tanjant ve kotanjant tanımları, bölge işaretleri ve indirgeme kuralları.
+unit: trigonometri
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - Derece ile radyan arasında akıcı dönüşüm yapmak ve herhangi bir açının esas ölçüsünü bulmak
+  - Birim çemberde bir noktanın koordinatlarını $(\cos\theta, \sin\theta)$ olarak okuyup temel Pisagor özdeşliğini kullanmak
+  - Dört bölgede trigonometrik işaretleri belirlemek ve eksenlerden indirgeme formüllerini ezbersiz uygulamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import UnitCircleSim from '../../../components/sims/UnitCircleSim.astro';
+
+## Bir dönme dolapta otururken neden trigonometri yaşıyorsun?
+
+Dev bir dönme dolabın en sağındaki kabine bindiğini düşün. Çark saat yönünün tersine sabit hızla dönerken yerden yüksekliğin önce artar, tepede bir an duraksar, sonra aşağı inip en altta dip yapar. Yüksekliğini zamana göre çizsen mükemmel bir **sinüs dalgası**, merkeze yatay konumunu çizsen bir **kosinüs dalgası** çıkar!
+
+Ortaokulda sinüs ve kosinüsü sadece dik üçgenlerin dar açıları ($0^\circ\text{–}90^\circ$) için tanımlamıştın. **Birim çember**, trigonometriyi dar üçgen kafesinden çıkarıp $135^\circ$, $210^\circ$ veya $-45^\circ$ gibi her açıya ve sonsuz dönme hareketine taşır.
+
+### Derece, Radyan ve Esas Ölçü
+
+Bir tam turu $360^\circ$ bölmek pratik bir alışkanlıktır; ama matematiğin doğal açı birimi **radyan**dır. Yarıçapı $r$ olan çemberde uzunluğu $r$ olan yayı gören merkez açı **$1\text{ radyan}$**dır. Tam tur **$2\pi\text{ rad}$** ($360^\circ$), yarım tur **$\pi\text{ rad}$** ($180^\circ$) olduğundan:
+
+$$
+\frac{D}{180^\circ} = \frac{R}{\pi}
+$$
+
+Herhangi bir açının $[0^\circ, 360^\circ)$ (veya $[0, 2\pi)$) aralığındaki en küçük pozitif eşdeğerine **esas ölçü** denir; $360^\circ$'nin (veya $2\pi$'nin) tam katları eklenip çıkarılarak bulunur.
+
+### Birim Çemberde Koordinatlar ve Özel Açılar
+
+Merkezi orijinde, yarıçapı $1$ olan $x^2 + y^2 = 1$ çemberine **birim çember** denir. Pozitif $x$-ekseninden saat yönünün tersine $\theta$ açısı kadar döndüğünde ulaştığın noktanın koordinatları doğrudan:
+
+$$
+P(\theta) = (\cos\theta,\; \sin\theta)
+$$
+
+olarak tanımlanır! Yani **kosinüs $x$-koordinatı (yatay)**, **sinüs $y$-koordinatı (dikey)** demektir. Nokta $x^2 + y^2 = 1$ çemberinin üzerinde olduğundan tüm trigonometrinin temel taşı olan **$\sin^2\theta + \cos^2\theta = 1$** özdeşliği kendiliğinden doğar; ayrıca her $\theta$ için $-1 \le \sin\theta \le 1$ ve $-1 \le \cos\theta \le 1$ olmak zorundadır. Diğer oranlar ise bunlardan türetilir: $\tan\theta = \frac{\sin\theta}{\cos\theta}$, $\cot\theta = \frac{\cos\theta}{\sin\theta}$, $\sec\theta = \frac{1}{\cos\theta}$, $\csc\theta = \frac{1}{\sin\theta}$.
+
+| Açı ($\theta$) | Radyan | $\sin\theta$ | $\cos\theta$ | $\tan\theta$ | $\cot\theta$ |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| $0^\circ$ | $0$ | $0$ | $1$ | $0$ | Tanımsız |
+| $30^\circ$ | $\pi/6$ | $1/2$ | $\sqrt{3}/2$ | $\sqrt{3}/3$ | $\sqrt{3}$ |
+| $45^\circ$ | $\pi/4$ | $\sqrt{2}/2$ | $\sqrt{2}/2$ | $1$ | $1$ |
+| $60^\circ$ | $\pi/3$ | $\sqrt{3}/2$ | $1/2$ | $\sqrt{3}$ | $\sqrt{3}/3$ |
+| $90^\circ$ | $\pi/2$ | $1$ | $0$ | Tanımsız | $0$ |
+| $180^\circ$ | $\pi$ | $0$ | $-1$ | $0$ | Tanımsız |
+| $270^\circ$ | $3\pi/2$ | $-1$ | $0$ | Tanımsız | $0$ |
+
+### Bölgelerde İşaret ve İndirgeme Kuralı
+
+Dört bölgede hangi fonksiyonun pozitif olduğunu ezberlemek yerine eksenlerin işaretine bak: $x$ (kosinüs) sağda pozitif, solda negatiftir; $y$ (sinüs) yukarıda pozitif, aşağıda negatiftir. Herhangi bir açıyı dar açıya indirgerken iki soruluk altın algoritmayı uygula:
+
+1. **İsim değişir mi?** Yatay eksenlerden ($180^\circ \pm \alpha$, $360^\circ \pm \alpha$) açılıyorsan **isim değişmez** ($\sin \to \sin$). Düşey eksenlerden ($90^\circ \pm \alpha$, $270^\circ \pm \alpha$) açılıyorsan **isim değişir** ($\sin \leftrightarrow \cos$, $\tan \leftrightarrow \cot$).
+2. **İşaret nedir?** **Başlangıçtaki** fonksiyonun, verilen açının düştüğü bölgedeki işaretini başa yaz!
+
+<Callout type="formul" title="Temel Birim Çember Özdeşlikleri">
+$$
+\sin^2\theta + \cos^2\theta = 1 \qquad\qquad \tan\theta \cdot \cot\theta = 1
+$$
+$$
+1 + \tan^2\theta = \sec^2\theta \qquad\qquad 1 + \cot^2\theta = \csc^2\theta
+$$
+$$
+\cos(-\theta) = \cos\theta \text{ (çift)} \qquad\qquad \sin(-\theta) = -\sin\theta \text{ (tek)}
+$$
+</Callout>
+
+<Callout type="dikkat" title="İndirgemede işaret hangi fonksiyona göre konur?">
+En çok yapılan hata, isim değiştikten sonraki yeni fonksiyonun işaretine bakmaktır! Örneğin $\cos(90^\circ + \alpha)$ hesaplanırken $90^\circ + \alpha$ **II. bölgededir**. II. bölgede başlangıçtaki **kosinüs negatiftir** (sinüs pozitif olsa bile!). Bu yüzden $\cos(90^\circ + \alpha) = -\sin\alpha$ olur. İşareti daima **eski fonksiyona** göre belirle!
+</Callout>
+
+## Simülasyonla keşfet: Birim Çemberden Dalga Grafiğine
+
+Aşağıdaki simülasyonda birim çember üzerindeki dönme hareketinin sağdaki sinüs ve kosinüs dalgalarını nasıl ürettiğini 3 adımda incele:
+
+1. **Özel açıları doğrula:** Sırayla **$30^\circ, 45^\circ, 60^\circ, 90^\circ$** butonlarına tıkla; $30^\circ$'de dikey turuncu çubuğun ($\sin 30^\circ = 0{,}500$) yarıçapın tam yarısı olduğunu, $45^\circ$'de ise $\sin$ ve $\cos$ çubuklarının eşitlendiğini ($0{,}707$) gör.
+2. **Bölgeler arası işaret geçişini yakala:** **$135^\circ$** (II. Bölge) ve **$210^\circ$** (III. Bölge) butonlarına bas; $135^\circ$'de kosinüsün negatife döndüğünü ama sinüsün pozitif kaldığını, $210^\circ$'de ise ikisinin de negatif olduğunu gözlemle.
+3. **Dalgayı canlı çiz:** Sürgüyü $0^\circ$'den $360^\circ$'ye yavaşça sürükle; turuncu kesikli köprü çizgisinin çemberdeki dikey yüksekliği sağdaki sinüs dalgasına nasıl taşıdığını izle!
+
+<UnitCircleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$\sin\theta$ ve $\cos\theta$ dalgaları tamamen aynı şekildedir; sadece $\cos\theta$ dalgası $\sin\theta$'nın $90^\circ$ ($\pi/2$) sola kaydırılmış halidir ($\cos\theta = \sin(\theta + 90^\circ)$). Ayrıca $90^\circ$ ve $270^\circ$'de $\cos\theta = 0$ olduğu için $\tan\theta$ tanımsız olur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Euler formülü ve Fourier analizi">
+Karmaşık analizde birim çember üzerindeki $(\cos\theta, \sin\theta)$ noktası tek bir üstel ifadeye sığar: **$e^{i\theta} = \cos\theta + i\sin\theta$** (Euler formülü). Sinyal işleme, ses sıkıştırma (MP3) ve görüntü işlemede (JPEG) ise **Fourier dönüşümü**, en karmaşık dalgaları bile farklı frekanslardaki saf sinüs ve kosinüs dalgalarının toplamına ayırır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bölge işaretiyle oran bulma">
+$\theta \in \left(\frac{\pi}{2},\; \pi\right)$ (II. bölge) ve $\sin\theta = \frac{3}{5}$ olduğuna göre $\cos\theta + \tan\theta$ toplamı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Pisagor özdeşliğiyle $|\cos\theta|$ değerini bul:**
+$$
+\cos^2\theta = 1 - \sin^2\theta = 1 - \frac{9}{25} = \frac{16}{25} \implies |\cos\theta| = \frac{4}{5}
+$$
+
+**2. Adım — Bölge işaretini koy:**
+$\theta$ **II. bölgede** olduğu için $x$-koordinatı negatiftir: $\cos\theta = -\frac{4}{5}$.
+
+**3. Adım — Tanjantı bul ve topla:**
+$$
+\tan\theta = \frac{\sin\theta}{\cos\theta} = \frac{3/5}{-4/5} = -\frac{3}{4}
+$$
+$$
+\cos\theta + \tan\theta = -\frac{4}{5} - \frac{3}{4} = -\frac{16 + 15}{20} = -\frac{31}{20} = -1{,}55
+$$
+✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Esas ölçü ve çoklu indirgeme">
+$\frac{\sin(750^\circ) \cdot \cos(240^\circ)}{\tan(135^\circ) + \cos(-60^\circ)}$ ifadesinin değeri kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $750^\circ$ için önce esas ölçü bulunmalı, $\cos(-60^\circ)$ için kosinüsün **çift fonksiyon** olduğu hatırlanmalı, $240^\circ$ ve $135^\circ$ için bölge işaretleri eksiksiz konmalıdır!
+
+**1. Adım — Her terimi ayrı ayrı dar açıya indirge:**
+- $750^\circ = 2 \cdot 360^\circ + 30^\circ \implies \sin(750^\circ) = \sin 30^\circ = \frac{1}{2}$
+- $240^\circ = 180^\circ + 60^\circ$ (III. bölge, $\cos$ negatif) $\implies \cos 240^\circ = -\cos 60^\circ = -\frac{1}{2}$
+- $135^\circ = 180^\circ - 45^\circ$ (II. bölge, $\tan$ negatif) $\implies \tan 135^\circ = -\tan 45^\circ = -1$
+- $\cos(-60^\circ) = \cos 60^\circ = \frac{1}{2}$
+
+**2. Adım — Yerine koy ve sadeleştir:**
+$$
+\frac{\left(\frac{1}{2}\right) \cdot \left(-\frac{1}{2}\right)}{-1 + \frac{1}{2}} = \frac{-1/4}{-1/2} = \frac{1}{2} = 0{,}5
+$$
+✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\sin\left(\frac{3\pi}{2} + \alpha\right)$ ifadesi aşağıdakilerden hangisine eşittir?"
+  options={["sin α", "-sin α", "cos α", "-cos α"]}
+  answer={3}
+  explanation="3π/2 = 270° düşey eksende olduğu için isim değişir (sin → cos). 270° + α açısı IV. bölgededir ve başlangıçtaki sinüs IV. bölgede negatiftir; dolayısıyla sonuç -cos α olur."
+/>
+
+<NumericQuestion
+  question="$-760^\circ$ açısının derece cinsinden esas ölçüsü kaç derecedir?"
+  answer={320}
+  tolerance={0.1}
+  unit="°"
+  hint="-760° açısına pozitif ve 360°'den küçük olana dek 360°'nin katlarını ekle (3 × 360° = 1080°)."
+  explanation="-760° + 3 · 360° = -760° + 1080° = 320°."
+/>
+
+<NumericQuestion
+  question="$A = 3\sin x - 4$ ifadesinin alabileceği en büyük değer ile en küçük değerin farkı kaçtır?"
+  answer={6}
+  tolerance={0.01}
+  unit=""
+  hint="-1 ≤ sin x ≤ 1 aralığını kullanarak A'nın maksimum ve minimum değerlerini bul."
+  explanation="sin x = 1 için maks A = 3(1) - 4 = -1; sin x = -1 için min A = 3(-1) - 4 = -7. Fark: -1 - (-7) = 6."
+/>
+
+## Özet
+
+- **Birim çemberde** $\theta$ açısının bitim noktasının koordinatları $(\cos\theta, \sin\theta)$ olup daima $\sin^2\theta + \cos^2\theta = 1$ ve $|\sin\theta|, |\cos\theta| \le 1$ sağlanır.
+- Derece-radyan dönüşümü $180^\circ = \pi\text{ rad}$ üzerinden yapılır; **esas ölçü**, açıyı $[0^\circ, 360^\circ)$ aralığına taşıyan eşdeğer açıdır.
+- İndirgemede yatay eksen ($180^\circ, 360^\circ$) ismi korur, düşey eksen ($90^\circ, 270^\circ$) ismi değiştirir; işaret daima **ilk fonksiyonun** düştüğü bölgeye göre belirlenir.

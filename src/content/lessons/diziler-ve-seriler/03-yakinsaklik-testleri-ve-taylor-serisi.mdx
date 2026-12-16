@@ -1,0 +1,172 @@
+---
+title: "Yakınsaklık Testleri ve Taylor Serisi"
+description: Temel yakınsaklık testleri (n. terim, p-seri, oran testi), kuvvet serileri, Maclaurin ve Taylor polinomları ile sin(x), cos(x) ve e^x açılımları.
+unit: diziler-ve-seriler
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - n. terim ıraksaklık testi, p-seri kuralı ve Oran Testi ile bir serinin yakınsaklığını belirlemek
+  - Bir fonksiyonun $x = a$ noktasındaki türevlerinden Taylor (ve $a = 0$ için Maclaurin) polinomunu oluşturmak
+  - $e^x$, $\sin x$ ve $\cos x$ fonksiyonlarının Taylor açılımlarını tanıyıp sayısal yaklaşımlarda kullanmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TaylorApproxSim from '../../../components/sims/TaylorApproxSim.astro';
+
+## Hesap makinen $\sin(1)$ veya $e^{0{,}5}$ değerini nasıl buluyor?
+
+Hiç merak ettin mi? Bilgisayar işlemcileri özünde yalnızca dört temel aritmetik işlemi (toplama, çıkarma, çarpma, bölme) yapabilir. Bir işlemcinin içinde "$\sin x$ tuşu" diye büyülü bir devre yoktur! Peki sen hesap makinesine $\sin(0{,}5)$ yazdığında ekranda anında `0.4794255386` nasıl beliriyor?
+
+Cevap, matematiğin en görkemli buluşlarından biri olan **Taylor serilerinde** gizli: yeterince düzgün (sonsuz kez türevlenebilir) fonksiyonlar, sonsuz dereceli bir **polinoma** dönüştürülebilir! İşlemci sadece birkaç polinom terimini toplayıp çarparak $15$ basamak doğrulukla $\sin x$, $\cos x$ veya $e^x$ hesaplar. Ama önce, hangi sonsuz serilerin güvenle toplanabileceğini anlamak için **yakınsaklık testlerine** göz atalım.
+
+### Üç Temel Yakınsaklık Testi
+
+Her seri geometrik seri kadar şanslı değildir; çoğunun kapalı toplam formülünü bulamayız ama yakınsak mı ıraksak mı olduğunu güçlü testlerle saptayabiliriz:
+
+1. **$n$. Terim (Iraksaklık) Testi:** Eğer $\lim_{n \to \infty} a_n \neq 0$ ise $\sum a_n$ serisi **kesinlikle ıraksaktır**. (Dikkat: Limit $0$ çıkarsa test karar veremez; harmonik seri $\sum \frac{1}{n}$ gibi ıraksak da olabilir!)
+2. **$p$-Seri Testi:** $\sum_{n=1}^{\infty} \frac{1}{n^p}$ serisi, **$p > 1$** iken **yakınsak**, **$p \le 1$** iken **ıraksaktır**. Örneğin $\sum \frac{1}{n^2} = \frac{\pi^2}{6}$ yakınsaktır, ama $\sum \frac{1}{n}$ ($p = 1$) ve $\sum \frac{1}{\sqrt{n}}$ ($p = 1/2$) ıraksaktır.
+3. **Oran Testi (D'Alembert Testi):** Özellikle faktöriyel ($n!$) ve üssel terimler ($x^n$) içeren serilerin süper kahramanıdır. $L = \lim_{n \to \infty} \left|\frac{a_{n+1}}{a_n}\right|$ limiti hesaplanır:
+   - $L < 1$ ise seri **mutlak yakınsaktır**.
+   - $L > 1$ (veya $L = \infty$) ise seri **ıraksaktır**.
+   - $L = 1$ ise test **kararsızdır** (başka test gerekir).
+
+| Test Adı | Ne Zaman Kullanılır? | Yakınsaklık Koşulu | Iraksaklık Koşulu |
+| :--- | :--- | :--- | :--- |
+| **$n$. Terim Testi** | Her seride ilk hızlı eleme | *Yakınsaklık kanıtlamaz!* | $\lim_{n \to \infty} a_n \neq 0$ |
+| **Geometrik Seri** | $\sum a r^n$ biçiminde | $\|r\| < 1$ | $\|r\| \ge 1$ |
+| **$p$-Seri Testi** | $\sum \frac{1}{n^p}$ biçiminde | $p > 1$ | $p \le 1$ |
+| **Oran Testi** | $n!$ veya $r^n$ içeren serilerde | $L = \lim \left\|\frac{a_{n+1}}{a_n}\right\| < 1$ | $L > 1$ ($L = 1$ kararsız) |
+
+### Taylor ve Maclaurin Serisi: Fonksiyonu Polinoma Çevirmek
+
+Bir $f(x)$ fonksiyonunu $x = a$ noktası civarında bir polinoma benzetmek istiyoruz. Polinomumuz $T_N(x)$ sadece $x = a$'daki yüksekliği ($f(a)$) değil; eğimi ($f'(a)$), eğriliği ($f''(a)$) ve $N$. mertebeye kadar tüm türevleri birebir tutturursa fonksiyonu o bölgede olağanüstü hassasiyetle taklit eder!
+
+$k$. türevi $(x - a)^k$ teriminden çektiğimizde $k!$ çarpanı ortaya çıktığı için her terimi $k!$'e böleriz ve **Taylor serisi** doğar:
+
+$$
+f(x) = \sum_{k=0}^{\infty} \frac{f^{(k)}(a)}{k!}(x - a)^k = f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \frac{f'''(a)}{3!}(x-a)^3 + \dots
+$$
+
+Merkez noktası **$a = 0$** seçildiğinde buna özel olarak **Maclaurin serisi** denir. İşte matematiğin ve fiziğin en ünlü üç Maclaurin açılımı (üçü de tüm $x \in \mathbb{R}$ için yakınsaktır!):
+
+<Callout type="formul" title="Matematiğin Üç Altın Maclaurin Serisi">
+$$
+e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \dots = \sum_{k=0}^{\infty} \frac{x^k}{k!}
+$$
+$$
+\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \dots = \sum_{k=0}^{\infty} \frac{(-1)^k x^{2k+1}}{(2k+1)!}
+$$
+$$
+\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!} + \dots = \sum_{k=0}^{\infty} \frac{(-1)^k x^{2k}}{(2k)!}
+$$
+</Callout>
+
+Dikkat et: $\sin x$ tek fonksiyon olduğu için yalnızca **tek kuvvetler**, $\cos x$ çift fonksiyon olduğu için yalnızca **çift kuvvetler** içerir. Ayrıca $\sin x$ serisinin terim terim türevini alırsan tam olarak $\cos x$ serisini elde edersin!
+
+<Callout type="dikkat" title="Radyan uyarısı ve yakınsaklık yarıçapı!">
+$\sin x$ ve $\cos x$'in Taylor serilerinde $x$ **kesinlikle radyan** cinsinden olmalıdır! Derece yazarsan sonuç tamamen yanlış çıkar. Ayrıca her fonksiyonun Taylor serisi tüm $\mathbb{R}$'de yakınsamaz: örneğin $\frac{1}{1 - x} = 1 + x + x^2 + \dots$ yalnızca $|x| < 1$ aralığında, $\ln(1+x)$ ise $-1 < x \le 1$ aralığında geçerlidir.
+</Callout>
+
+## Simülasyonla keşfet: Taylor Polinomu Gerçek Eğriye Nasıl Yapışır?
+
+Aşağıdaki simülasyonda $T_N(x)$ polinomunun derece $N$ arttıkça $f(x)$ eğrisini nasıl sardığını 3 adımda gözlemle:
+
+1. **Sinüs dalgasını sar:** `f(x) = sin(x)` seçiliyken dereceyi $N = 1$ yap. $T_1(x) = x$ doğrusu sadece $x = 0$ civarında (küçük açılarda) iyi çalışır! Şimdi $N$'i $3 \to 5 \to 7 \to 9$ artır ve turuncu kesikli eğrinin dalgayı giderek daha geniş bir aralıkta kusursuzca kucakladığını izle.
+2. **Test noktasındaki hatayı ölç:** $x_0 = 1{,}6$ (yaklaşık $\pi/2$) noktasındayken $N = 1$'den $N = 7$'ye çık; kırmızı hata çubuğunun neredeyse sıfıra indiğini (`< 0,0001`) doğrula.
+3. **Kosinüs ve üstel fonksiyonu dene:** `f(x) = cos(x)` ve `f(x) = eˣ` butonlarına geç. `cos(x)`'te $N = 2$'den $N = 3$'e geçince grafiğin neden hiç değişmediğini fark et: çünkü $\cos x$'in tek dereceli katsayıları sıfırdır!
+
+<TaylorApproxSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$x = 0$'a yakın noktalarda düşük dereceli Taylor polinomları bile (örneğin fizikte sarkaç denklemi için kullanılan $\sin x \approx x$ ve $\cos x \approx 1 - \frac{x^2}{2}$) şaşırtıcı derecede isabetlidir; merkezden uzaklaştıkça aynı hassasiyet için daha yüksek derece $N$ gerekir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Euler özdeşliği ve Lagrange kalan terimi">
+$e^x$ serisinde $x = i\theta$ ($i^2 = -1$) yazdığında reel terimler $\cos\theta$'yı, sanal terimler $i\sin\theta$'yı verir ve matematiğin en güzel formülü olan **Euler formülü** $e^{i\theta} = \cos\theta + i\sin\theta$ (ve $\theta = \pi$ için $e^{i\pi} + 1 = 0$) ortaya çıkar! Sayısal analizde ise $N$. derece yaklaşımdaki maksimum hatayı **Lagrange kalan terimi** $R_N(x) = \frac{f^{(N+1)}(c)}{(N+1)!}(x-a)^{N+1}$ ile kesin olarak sınırlarız.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Oran Testi ile yakınsaklık incelemesi">
+$$
+\sum_{n=1}^{\infty} \frac{3^n}{n!}
+$$
+serisinin yakınsak mı ıraksak mı olduğunu Oran Testi ile belirle.
+
+<Fragment slot="cozum">
+**1. Adım — $a_n$ ve $a_{n+1}$'i yaz:**
+$a_n = \frac{3^n}{n!}$ ve $a_{n+1} = \frac{3^{n+1}}{(n+1)!}$.
+
+**2. Adım — Oranı sadeleştir:**
+$$
+\left|\frac{a_{n+1}}{a_n}\right| = \frac{3^{n+1}}{(n+1)!} \cdot \frac{n!}{3^n} = \frac{3}{n + 1}
+$$
+
+**3. Adım — Limiti al ve yorumla:**
+$$
+L = \lim_{n \to \infty} \frac{3}{n + 1} = 0 < 1
+$$
+$L < 1$ olduğundan seri **yakınsaktır**. (Hatta bu seri $e^3 - 1$ değerine eşittir!) ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Taylor polinomu ile yaklaşık değer ve limit">
+$f(x) = \cos x$ için $x = 0$ merkezli $2$. derece Taylor polinomunu kullanarak $\cos(0{,}2)$ için yaklaşık değer bul ve $\lim_{x \to 0} \frac{1 - \cos x}{x^2}$ limitini Taylor açılımıyla hesapla.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $\cos x$'in $1$. türevi $0$'da sıfır olduğundan $T_1(x) = 1$ sabit çıkar; eğriliği görmek için en az $2$. dereceye gitmek gerekir!
+
+**1. Adım — $T_2(x)$ polinomunu yaz:**
+$\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \dots$ olduğundan $T_2(x) = 1 - \frac{x^2}{2}$.
+
+**2. Adım — $\cos(0{,}2)$ yaklaşımını hesapla:**
+$$
+\cos(0{,}2) \approx 1 - \frac{(0{,}2)^2}{2} = 1 - \frac{0{,}04}{2} = 1 - 0{,}02 = 0{,}98
+$$
+(Gerçek değer $\cos(0{,}2) \approx 0{,}980067$; hata yalnızca $0{,}000067$!)
+
+**3. Adım — Limiti çöz:**
+$$
+\lim_{x \to 0} \frac{1 - \left(1 - \frac{x^2}{2} + \frac{x^4}{24} - \dots\right)}{x^2} = \lim_{x \to 0} \left(\frac{1}{2} - \frac{x^2}{24} + \dots\right) = \frac{1}{2}
+$$
+Taylor açılımı, $0/0$ belirsizliklerini L'Hôpital'e bile gerek kalmadan saniyeler içinde çözer! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki serilerden hangisi **$p$-seri testine** göre **ıraksaktır**?"
+  options={[
+    "$\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$",
+    "$\\sum_{n=1}^{\\infty} \\frac{1}{n^{3/2}}$",
+    "$\\sum_{n=1}^{\\infty} \\frac{1}{\\sqrt{n}}$",
+    "$\\sum_{n=1}^{\\infty} \\frac{1}{n^{1{,}01}}$"
+  ]}
+  answer={2}
+  explanation="$p$-seri testi $\\sum \\frac{1}{n^p}$ serisinin yalnızca $p > 1$ için yakınsak olduğunu söyler. $\\frac{1}{\\sqrt{n}} = \\frac{1}{n^{1/2}}$ ifadesinde $p = 0{,}5 \\le 1$ olduğundan seri ıraksaktır."
+/>
+
+<NumericQuestion
+  question="$e^x$'in $2$. derece Maclaurin polinomu $T_2(x) = 1 + x + \frac{x^2}{2}$ kullanılarak $e^{0{,}4}$ için bulunan yaklaşık değer kaçtır?"
+  answer={1.48}
+  tolerance={0.01}
+  unit=""
+  hint="$T_2(0{,}4) = 1 + 0{,}4 + \frac{(0{,}4)^2}{2}$ işlemini yap."
+  explanation="$T_2(0{,}4) = 1 + 0{,}4 + \frac{0{,}16}{2} = 1{,}4 + 0{,}08 = 1{,}48$ (gerçek değer $\approx 1{,}4918$)."
+/>
+
+<NumericQuestion
+  question="$\sin x$ fonksiyonunun Maclaurin serisindeki $x^3$ teriminin katsayısı $-\frac{1}{k}$ biçimindedir. $k$ tam sayısı kaçtır?"
+  answer={6}
+  tolerance={0.01}
+  unit=""
+  hint="$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \dots$ formülünde $3!$ değerini hesapla."
+  explanation="$3! = 3 \cdot 2 \cdot 1 = 6$ olduğundan $x^3$ teriminin katsayısı $-\frac{1}{6}$, yani $k = 6$'dır."
+/>
+
+## Özet
+
+- **$n$. terim testi** ($\lim a_n \neq 0$) ıraksaklığı hemen yakalar; **$p$-seri** $p > 1$ için yakınsar; **Oran Testi** $L < 1$ ise yakınsaklığı kanıtlar.
+- **Taylor serisi**, bir fonksiyonu bir noktadaki türevleri yardımıyla sonsuz polinoma dönüştürür: $T(x) = \sum \frac{f^{(k)}(a)}{k!}(x - a)^k$.
+- $e^x$, $\sin x$ ve $\cos x$ Maclaurin serileri hem sayısal hesaplamaların hem de zorlu limitlerin en güçlü aracıdır.

@@ -1,0 +1,225 @@
+---
+// Prizma vs Piramit Hacmi ve Cavalieri İlkesi Simülasyonu
+---
+
+<am-prism class="widget">
+  <div class="widget-header">📐 Simülasyon: Prizma, Piramit (1/3 Oranı) ve Cavalieri Kaydırması</div>
+  <div class="widget-body">
+    <canvas aria-label="Eşit tabanlı ve eşit yükseklikli prizma ile piramidin Cavalieri kaydırması altında hacim karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Taban kenarı a <output data-for="a" data-unit="br"></output></label>
+        <input type="range" name="a" min="2" max="6" step="0.5" value="4" />
+      </div>
+      <div class="control">
+        <label>Yükseklik h <output data-for="h" data-unit="br"></output></label>
+        <input type="range" name="h" min="2" max="6" step="0.5" value="5" />
+      </div>
+      <div class="control">
+        <label>Cavalieri eğme (yatay kayma) <output data-for="shear" data-unit="br"></output></label>
+        <input type="range" name="shear" min="0" max="3" step="0.2" value="0" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Taban alanı A = a²: <b data-r="area">16,00</b></span>
+      <span class="readout">Prizma V = A·h: <b data-r="vprism">80,00</b></span>
+      <span class="readout">Piramit V = A·h/3: <b data-r="vpyr">26,67</b></span>
+      <span class="readout">Oran: <b data-r="ratio">1 : 3 (Eğme hacmi değiştirmez!)</b></span>
+    </div>
+    <p class="sim-note">
+      <b>Cavalieri eğme</b> sürgüsünü sağa kaydır: iskambil destesi gibi yana eğilen prizmada her yatay kesitin alanı <b>A = a²</b> ve dik yükseklik <b>h</b> değişmediği için hacim <b>milim bile değişmez</b>! Sağdaki piramidin hacmi ise daima prizmanın tam <b>1/3</b>'üdür.
+    </p>
+  </div>
+</am-prism>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmPrism extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      const hIn = bindRange(this, 'h', () => draw(), 1);
+      const sIn = bindRange(this, 'shear', () => draw(), 1);
+
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn();
+        const h = hIn();
+        const shear = sIn();
+
+        const area = a * a;
+        const vPrism = area * h;
+        const vPyr = vPrism / 3;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        // Basit eğik izometrik projeksiyon (x sağa, z yukarı, y derinliğe)
+        const scale = Math.min(W / 24, H / 12.5);
+        const proj = (ox: number, oy: number, x: number, y: number, z: number) => ({
+          px: ox + (x + y * 0.45) * scale,
+          py: oy - (z + y * 0.28) * scale,
+        });
+
+        const baseY = H * 0.78;
+        const leftOx = W * 0.24;
+        const rightOx = W * 0.68;
+
+        const drawQuad = (pts: { px: number; py: number }[], fill: string, stroke: string, lw = 1.5) => {
+          ctx.beginPath();
+          pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)));
+          ctx.closePath();
+          if (fill) {
+            ctx.fillStyle = fill;
+            ctx.fill();
+          }
+          if (stroke) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw;
+            ctx.stroke();
+          }
+        };
+
+        // --- SOL: PRİZMA (Cavalieri dilimleri + çerçeve) ---
+        const slices = 9;
+        for (let i = 0; i < slices; i++) {
+          const frac = i / (slices - 1);
+          const z = frac * h;
+          const dx = frac * shear;
+          const q = [
+            proj(leftOx, baseY, -a / 2 + dx, -a / 2, z),
+            proj(leftOx, baseY, a / 2 + dx, -a / 2, z),
+            proj(leftOx, baseY, a / 2 + dx, a / 2, z),
+            proj(leftOx, baseY, -a / 2 + dx, a / 2, z),
+          ];
+          const isMid = i === Math.floor(slices / 2);
+          drawQuad(
+            q,
+            isMid ? 'rgba(16, 185, 129, 0.24)' : 'rgba(59, 130, 246, 0.08)',
+            isMid ? c.success : c.border,
+            isMid ? 1.8 : 1,
+          );
+        }
+
+        const pBot = [
+          proj(leftOx, baseY, -a / 2, -a / 2, 0),
+          proj(leftOx, baseY, a / 2, -a / 2, 0),
+          proj(leftOx, baseY, a / 2, a / 2, 0),
+          proj(leftOx, baseY, -a / 2, a / 2, 0),
+        ];
+        const pTop = [
+          proj(leftOx, baseY, -a / 2 + shear, -a / 2, h),
+          proj(leftOx, baseY, a / 2 + shear, -a / 2, h),
+          proj(leftOx, baseY, a / 2 + shear, a / 2, h),
+          proj(leftOx, baseY, -a / 2 + shear, a / 2, h),
+        ];
+
+        drawQuad(pBot, 'rgba(59, 130, 246, 0.14)', c.primary, 2);
+        drawQuad(pTop, 'rgba(59, 130, 246, 0.22)', c.primary, 2);
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(pBot[i].px, pBot[i].py);
+          ctx.lineTo(pTop[i].px, pTop[i].py);
+          ctx.stroke();
+        }
+
+        // Dik yükseklik h çizgisi (sol)
+        const hBot = proj(leftOx, baseY, -a / 2 - 1.1, 0, 0);
+        const hTop = proj(leftOx, baseY, -a / 2 - 1.1, 0, h);
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hBot.px, hBot.py);
+        ctx.lineTo(hTop.px, hTop.py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`h = ${fmt(h, 1)}`, hBot.px - 6, (hBot.py + hTop.py) / 2);
+
+        // --- SAĞ: PİRAMİT ---
+        const qBot = [
+          proj(rightOx, baseY, -a / 2, -a / 2, 0),
+          proj(rightOx, baseY, a / 2, -a / 2, 0),
+          proj(rightOx, baseY, a / 2, a / 2, 0),
+          proj(rightOx, baseY, -a / 2, a / 2, 0),
+        ];
+        const apex = proj(rightOx, baseY, shear * 0.8, 0, h);
+
+        drawQuad(qBot, 'rgba(245, 158, 11, 0.18)', c.accent, 2);
+        // Ön yüzler hafif dolgulu
+        drawQuad([qBot[0], qBot[1], apex], 'rgba(245, 158, 11, 0.18)', c.accent, 2);
+        drawQuad([qBot[1], qBot[2], apex], 'rgba(245, 158, 11, 0.10)', c.accent, 1.8);
+        // Arka ayrıtlar
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        [qBot[2], qBot[3]].forEach((pt) => {
+          ctx.beginPath();
+          ctx.moveTo(pt.px, pt.py);
+          ctx.lineTo(apex.px, apex.py);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Piramit tepe noktası
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(apex.px, apex.py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Başlıklar
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(shear > 0 ? 'Eğik Prizma (Cavalieri)' : 'Dik Kare Prizma', leftOx + shear * scale * 0.3, 14);
+        ctx.fillText('Kare Piramit (1/3 Hacim)', rightOx + shear * scale * 0.25, 14);
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillText(`V = ${fmt(vPrism, 2)} br³`, leftOx, baseY + 26);
+
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`V = ${fmt(vPyr, 2)} br³`, rightOx, baseY + 26);
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+
+        // Readoutlar
+        out('area').textContent = fmt(area, 2);
+        out('vprism').textContent = fmt(vPrism, 2);
+        out('vpyr').textContent = fmt(vPyr, 2);
+        out('ratio').textContent = shear > 0 ? '1 : 3 (Eğilse de hacim sabit!)' : '1 : 3 (V_piramit = V_prizma / 3)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-prism')) customElements.define('am-prism', AmPrism);
+</script>
+
+<style>
+  am-prism { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

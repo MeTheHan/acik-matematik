@@ -1,0 +1,223 @@
+---
+// Basit, Bileşik ve Sürekli (P₀·e^(rt)) Büyüme + 72 Kuralı Simülasyonu
+---
+
+<am-compound class="widget">
+  <div class="widget-header">💰 Simülasyon: Basit, Bileşik ve Sürekli Büyüme (P₀ = 1000 TL)</div>
+  <div class="widget-body">
+    <canvas aria-label="Basit faiz, yıllık bileşik ve sürekli bileşik büyüme eğrilerinin karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yıllık büyüme / faiz oranı r <output data-for="r" data-unit="%"></output></label>
+        <input type="range" name="r" min="2" max="24" step="1" value="12" />
+      </div>
+      <div class="control">
+        <label>Süre t (yıl) <output data-for="t" data-unit="yıl"></output></label>
+        <input type="range" name="t" min="1" max="30" step="1" value="15" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Basit: <b data-r="simple">2.800 TL</b></span>
+      <span class="readout">Yıllık Bileşik: <b data-r="annual">5.474 TL</b></span>
+      <span class="readout">Sürekli (P₀eʳᵗ): <b data-r="cont">6.050 TL</b></span>
+      <span class="readout">72 Kuralı (2× süre): <b data-r="rule72">6,0 yıl</b></span>
+    </div>
+    <p class="sim-note">
+      Aynı <b>r</b> oranında bile <b>basit</b> büyüme doğrusal kalırken, <b>bileşik</b> ve <b>sürekli</b> (<b>P₀·eʳᵗ</b>) büyüme yıllar geçtikçe arayı uçurum gibi açar. <b>72 / r</b> kuralı, paranın veya nüfusun ikiye katlanma süresini saniyeler içinde tahmin eder!
+    </p>
+  </div>
+</am-compound>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmCompound extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const rIn = bindRange(this, 'r', () => draw(), 0);
+      const tIn = bindRange(this, 't', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      const P0 = 1000;
+
+      const fmtTL = (v: number) =>
+        Math.round(v).toLocaleString('tr-TR') + ' TL';
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const rPct = rIn();
+        const r = rPct / 100;
+        const tSel = tIn();
+
+        const tMax = 30;
+        const simpleVal = P0 * (1 + r * tSel);
+        const annualVal = P0 * Math.pow(1 + r, tSel);
+        const contVal = P0 * Math.exp(r * tSel);
+
+        const exactDouble = Math.log(2) / r;
+        const rule72 = 72 / rPct;
+
+        // Y üst sınırı seçili t'ye ve genel tMax'e dengeli ayarla
+        const yPeak = Math.max(P0 * Math.exp(r * Math.max(tSel, 12)), 4000);
+        const yMax = Math.min(yPeak * 1.15, P0 * Math.exp(r * tMax) * 1.05);
+
+        const padL = 58, padR = 20, padT = 34, padB = 32;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const sx = (t: number) => padL + (t / tMax) * plotW;
+        const sy = (v: number) => padT + plotH - (v / yMax) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gt = 5; gt <= tMax; gt += 5) {
+          const px = sx(gt);
+          ctx.beginPath();
+          ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        const yTicks = 4;
+        for (let i = 1; i <= yTicks; i++) {
+          const gv = (yMax * i) / yTicks;
+          const py = sy(gv);
+          ctx.beginPath();
+          ctx.moveTo(padL, py); ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gt = 0; gt <= tMax; gt += 5) {
+          ctx.fillText(`${gt}y`, sx(gt), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= yTicks; i++) {
+          const gv = (yMax * i) / yTicks;
+          const label = gv >= 1000 ? `${fmt(gv / 1000, gv >= 10000 ? 0 : 1)}k` : String(Math.round(gv));
+          ctx.fillText(label, padL - 6, sy(gv));
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // 2×P₀ (2000 TL) katlanma rehber çizgisi
+        if (2 * P0 < yMax) {
+          const y2k = sy(2 * P0);
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padL, y2k);
+          ctx.lineTo(padL + plotW, y2k);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (exactDouble <= tMax) {
+            const xd = sx(exactDouble);
+            ctx.fillStyle = c.success;
+            ctx.beginPath();
+            ctx.arc(xd, y2k, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(`2× (${fmt(exactDouble, 1)}y)`, xd + 5, y2k - 3);
+          }
+        }
+
+        const drawCurve = (fn: (t: number) => number, color: string, dashed = false) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = dashed ? 2 : 2.6;
+          if (dashed) ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= 150; i++) {
+            const t = (i / 150) * tMax;
+            const px = sx(t);
+            const py = sy(fn(t));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+
+        drawCurve((t) => P0 * (1 + r * t), c.muted, true);
+        drawCurve((t) => P0 * Math.pow(1 + r, t), c.primary, false);
+        drawCurve((t) => P0 * Math.exp(r * t), c.accent, false);
+
+        // Seçili t dikey çizgisi ve noktalar
+        const tx = sx(tSel);
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(tx, padT);
+        ctx.lineTo(tx, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const dot = (val: number, color: string) => {
+          const py = sy(val);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(tx, py, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        };
+        dot(simpleVal, c.muted);
+        dot(annualVal, c.primary);
+        dot(contVal, c.accent);
+
+        ctx.restore();
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst lejant
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = c.muted;
+        ctx.fillText('--- Basit', padL, 16);
+        ctx.fillStyle = c.primary;
+        ctx.fillText('● Yıllık Bileşik', padL + 74, 16);
+        ctx.fillStyle = c.accent;
+        ctx.fillText('● Sürekli (eʳᵗ)', padL + 184, 16);
+
+        // Readout güncelleme
+        out('simple').textContent = fmtTL(simpleVal);
+        out('annual').textContent = fmtTL(annualVal);
+        out('cont').textContent = fmtTL(contVal);
+        out('rule72').textContent = `${fmt(rule72, 1)} yıl (gerçek: ${fmt(exactDouble, 1)})`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-compound')) customElements.define('am-compound', AmCompound);
+</script>
+
+<style>
+  am-compound { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

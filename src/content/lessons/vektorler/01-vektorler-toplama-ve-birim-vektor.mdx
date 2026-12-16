@@ -1,0 +1,164 @@
+---
+title: "Vektörler, Bileşenler, Toplama ve Birim Vektör"
+description: Skaler ve vektörel büyüklük farkı, konum vektörü, uzunluk (norm), uç uca ve paralelkenar toplama yöntemleri, skalerle çarpma ve birim vektör.
+unit: vektorler
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Skaler ve vektörel büyüklükleri ayırt etmek; iki noktadan konum vektörü ve uzunluk (norm) hesaplamak"
+  - "Vektörleri hem geometrik (uç uca / paralelkenar) hem de cebirsel (bileşen bazlı) olarak toplamak ve skalerle çarpmak"
+  - "Herhangi bir sıfırdan farklı vektörle aynı yönlü birim vektörü ($\\hat{u}$) elde etmek ve standart baz vektörlerini kullanmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import VectorAdd2DSim from '../../../components/sims/VectorAdd2DSim.astro';
+
+## "5 kilometre yürü" demek neden yetmez?
+
+Bir arkadaşına telefonda "Bulunduğun yerden 5 kilometre yürü, orada buluşalım" dersen buluşma şansınız neredeyse sıfırdır. Çünkü **5 kilometre** yalnızca bir büyüklük verir; kuzeye mi, doğuya mı, yoksa çapraz bir sokağa mı yürüyeceğini söylemez! Oysa "3 kilometre doğuya, 4 kilometre kuzeye yürü" dediğinde hem **mesafe** ($5\text{ km}$) hem de **yön** eksiksiz tanımlanır.
+
+Matematikte yalnızca sayısal büyüklüğü olan niceliklere **skaler** (kütle, sıcaklık, zaman), hem büyüklüğü hem yönü olan niceliklere ise **vektör** (yer değiştirme, hız, kuvvet) denir. Vektörler, geometriyi cebire çeviren en güçlü köprüdür: çizerek gördüğün her hareketi birkaç sayıyla hatasız hesaplayabilirsin.
+
+### Konum Vektörü, Bileşenler ve Uzunluk (Norm)
+
+Düzlemde $A(x_1, y_1)$ noktasından $B(x_2, y_2)$ noktasına çizilen yönlü doğru parçasına $\overrightarrow{AB}$ vektörü denir. Bir vektörü yönünü ve boyunu bozmadan istediğin yere paralel kaydırabilirsin, yine **aynı vektör** kalır. Hesap yaparken başlangıcı orijine $O(0, 0)$ taşımak işi çok kolaylaştırır; bu temsile **konum vektörü** denir:
+
+$$
+\vec{u} = \overrightarrow{AB} = (x_2 - x_1,\; y_2 - y_1) = (u_x,\; u_y)
+$$
+
+Burada $u_x$ yatay, $u_y$ dikey değişimdir. Pisagor teoremiyle $\vec{u}$'nun uzunluğunu — **normunu** — hemen bulursun:
+
+$$
+\|\vec{u}\| = \sqrt{u_x^2 + u_y^2} \qquad \text{(3B'de } \sqrt{u_x^2 + u_y^2 + u_z^2}\text{)}
+$$
+
+| Kavram | Gösterim | Cebirsel Karşılığı | Geometrik Anlamı |
+| :--- | :---: | :--- | :--- |
+| **Vektör (2B)** | $\vec{u} = (u_x, u_y)$ | $u_x\hat{i} + u_y\hat{j}$ | Orijinden $(u_x, u_y)$ noktasına çizilen ok |
+| **Uzunluk (Norm)** | $\|\vec{u}\|$ | $\sqrt{u_x^2 + u_y^2}$ | Okun başlangıçtan uca gerçek boyu (daima $\ge 0$) |
+| **Toplam** | $\vec{u} + \vec{v}$ | $(u_x + v_x,\; u_y + v_y)$ | Uç uca ekleme veya paralelkenarın köşegeni |
+| **Skaler Çarpım** | $k\vec{u}$ ($k \in \mathbb{R}$) | $(k u_x,\; k u_y)$ | Boyu $|k|$ katına çıkar; $k < 0$ ise yön tersine döner |
+| **Birim Vektör** | $\hat{u}$ | $\vec{u} / \|\vec{u}\|$ | $\vec{u}$ ile aynı yönlü, boyu tam $1$ olan ok |
+
+### Vektör Toplama, Skalerle Çarpma ve Birim Vektör
+
+İki vektörü toplamanın iki eşdeğer geometrik yolu vardır:
+- **Uç uca ekleme:** $\vec{u}$'nun ucuna $\vec{v}$'nin başlangıcını koy; ilk başlangıçtan son uca çizilen ok $\vec{u} + \vec{v}$ olur.
+- **Paralelkenar yöntemi:** Başlangıçları aynı noktada birleştirip paralelkenarı tamamla; ortak başlangıçtan çıkan köşegen $\vec{u} + \vec{v}$ bileşkesidir.
+
+Cebirsel olarak ikisi de tek kurala iner: **aynı eksendeki bileşenleri topla!** Skalerle çarpma ise her bileşeni $k$ ile çarpmaktır ($k < 0$ ise yön tersine döner); çıkarma da $\vec{u} - \vec{v} = \vec{u} + (-\vec{v})$ toplamıdır.
+
+Bir vektörün **sadece yönünü** alıp boyunu $1$'e sabitlemek için onu kendi normuna böleriz; elde edilen $\hat{u}$ vektörüne **birim vektör** denir. Düzlemde $\hat{i} = (1, 0)$ ve $\hat{j} = (0, 1)$ **standart baz vektörleridir** ve her vektör $\vec{u} = u_x\hat{i} + u_y\hat{j}$ biçiminde yazılır.
+
+<Callout type="formul" title="Vektör İşlemleri ve Birim Vektör Formülleri">
+$$
+\vec{u} + \vec{v} = (u_x + v_x,\; u_y + v_y) \qquad\qquad k\vec{u} = (k u_x,\; k u_y)
+$$
+$$
+\|\vec{u}\| = \sqrt{u_x^2 + u_y^2} \qquad\qquad \|k\vec{u}\| = |k|\,\|\vec{u}\|
+$$
+$$
+\hat{u} = \frac{\vec{u}}{\|\vec{u}\|} \qquad (\vec{u} \neq \vec{0},\;\; \|\hat{u}\| = 1)
+$$
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan hata: Uzunluklar toplanmaz!">
+$\|\vec{u} + \vec{v}\|$ uzunluğu, genel olarak $\|\vec{u}\| + \|\vec{v}\|$ toplamına **eşit değildir**! Örneğin $\vec{u} = (3, 0)$ ve $\vec{v} = (0, 4)$ için $\|\vec{u}\| = 3$, $\|\vec{v}\| = 4$ ama $\vec{u} + \vec{v} = (3, 4)$ olduğundan $\|\vec{u} + \vec{v}\| = 5 < 3 + 4$ çıkar. Daima **üçgen eşitsizliği** geçerlidir: $\|\vec{u} + \vec{v}\| \le \|\vec{u}\| + \|\vec{v}\|$. Eşitlik yalnızca iki vektör tam aynı yöndeyken sağlanır.
+</Callout>
+
+## Simülasyonla keşfet: 2B Vektör Toplama ve Birim Vektör
+
+Aşağıdaki simülasyonda vektör toplamanın geometrisini ve birim vektörün davranışını 3 adımda gözlemle:
+
+1. **İki yöntemi kıyasla:** Başlangıç değerleri $u = (3; 1)$ ve $v = (1; 3)$ iken **Paralelkenar Yöntemi** ile **Uç Uca Ekleme** butonları arasında geçiş yap; her iki durumda da yeşil bileşke vektörün $u + v = (4; 4)$ çıktığını doğrula.
+2. **Birim vektörü takip et:** $u_x$ ve $u_y$ sürgülerini kaydırarak $\vec{u}$'yu döndür ve uzat; kırmızı **$\hat{u}$** okunun ucunun her zaman yarıçapı $1$ olan kesikli birim çemberin tam üzerinde kaydığını gör.
+3. **Zıt vektörleri çarpıştır:** $v_x = -3$ ve $v_y = -1$ yaparak $\vec{v} = -\vec{u}$ durumunu kur; bileşkenin $(0; 0)$ sıfır vektörüne kapandığını ve $\|u + v\| = 0$ olduğunu gözlemle.
+
+<VectorAdd2DSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Bileşenleri toplamak, okları uç uca eklemekle birebir aynı sonucu verir. Birim vektör $\hat{u}$ ise $\vec{u}$ ne kadar uzarsa uzasın yönü korur ama boyunu daima $1$'de sabit tutar — bu özellik fizikte kuvvet yönlerini, oyun motorlarında ise karakter hareket hızını sabitlemek için vazgeçilmezdir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Vektör uzayları ve norm aksiyomları">
+Lineer cebirde "vektör" yalnızca düzlemdeki oklar değildir; toplama ve skalerle çarpma aksiyomlarını sağlayan her küme bir **vektör uzayıdır** — örneğin tüm polinomlar $\mathbb{R}[x]$ veya sürekli fonksiyonlar $C([0,1])$ birer vektör uzayıdır. Burada kullandığımız $\|\vec{u}\|_2 = \sqrt{\sum u_i^2}$ **Öklid ($L_2$) normudur**; veri biliminde ve optimizasyonda ayrıca Manhattan ($L_1$) normu $\|\vec{u}\|_1 = \sum |u_i|$ ile sonsuzluk normu $\|\vec{u}\|_\infty = \max_i |u_i|$ de sıkça kullanılır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Konum vektörü, bileşke ve birim vektör">
+$A(1, -2)$ ve $B(4, 2)$ noktaları veriliyor. $\vec{u} = \overrightarrow{AB}$ vektörünü, uzunluğunu ve $\vec{u}$ ile aynı yönlü birim vektör $\hat{u}$'yu bulun.
+
+<Fragment slot="cozum">
+**1. Adım — Bitişten başlangıcı çıkar:**
+$$
+\vec{u} = \overrightarrow{AB} = (4 - 1,\; 2 - (-2)) = (3,\; 4)
+$$
+
+**2. Adım — Uzunluğu (normu) hesapla:**
+$$
+\|\vec{u}\| = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5
+$$
+
+**3. Adım — Birim vektörü oluştur:**
+$$
+\hat{u} = \frac{\vec{u}}{\|\vec{u}\|} = \frac{1}{5}(3,\; 4) = \left(\frac{3}{5},\; \frac{4}{5}\right)
+$$
+
+**Kontrol:** $\|\hat{u}\| = \sqrt{(3/5)^2 + (4/5)^2} = \sqrt{25/25} = 1$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Verilen yönde belirli uzunlukta vektör">
+$\vec{a} = (1, 2)$ ve $\vec{b} = (1, 0)$ vektörleri veriliyor. $\vec{w} = 2\vec{a} + \vec{b}$ vektörü ile **zıt yönlü** ve uzunluğu **$10$ birim** olan $\vec{v}$ vektörünü bulun.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Soru "aynı yönlü" değil, **zıt yönlü** diyor; birim vektörü $+10$ ile değil **$-10$** ile çarpmalısın!
+
+**1. Adım — $\vec{w}$ vektörünü ve uzunluğunu bul:**
+$$
+\vec{w} = 2(1, 2) + (1, 0) = (3,\; 4), \qquad \|\vec{w}\| = \sqrt{3^2 + 4^2} = 5
+$$
+
+**2. Adım — Birim vektörü oluştur ve $-10$ ile çarp:**
+$$
+\hat{w} = \frac{(3, 4)}{5} = \left(\frac{3}{5},\; \frac{4}{5}\right) \implies \vec{v} = -10\,\hat{w} = (-6,\; -8)
+$$
+
+**Kontrol:** $\|\vec{v}\| = \sqrt{(-6)^2 + (-8)^2} = 10$ ve bileşenler $\vec{w}$ ile tam zıt işaretli. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\vec{u} = (6, -8)$ vektörü ile aynı yönlü birim vektör $\hat{u}$ aşağıdakilerden hangisidir?"
+  options={["(3/5, -4/5)", "(-3/5, 4/5)", "(6/10, 8/10)", "(3/7, -4/7)"]}
+  answer={0}
+  explanation="Önce uzunluğu bul: $\|\vec{u}\| = \sqrt{6^2 + (-8)^2} = \sqrt{100} = 10$. Her bileşeni $10$'a bölünce $\hat{u} = (6/10, -8/10) = (3/5, -4/5)$ olur."
+/>
+
+<NumericQuestion
+  question="$A(-2, 5)$ noktasından $B(4, -3)$ noktasına çizilen $\overrightarrow{AB}$ vektörünün uzunluğu $\|\overrightarrow{AB}\|$ kaçtır?"
+  answer={10}
+  tolerance={0.02}
+  unit=""
+  hint="Önce $\overrightarrow{AB} = (x_B - x_A,\; y_B - y_A)$ bileşenlerini bul, sonra Pisagor uygula."
+  explanation="$\overrightarrow{AB} = (4 - (-2),\; -3 - 5) = (6, -8)$ olduğundan uzunluk $\sqrt{6^2 + (-8)^2} = \sqrt{36 + 64} = 10$ olur."
+/>
+
+<NumericQuestion
+  question="$\vec{u} = (2, -3)$ ve $\vec{v} = (-1, 5)$ olduğuna göre $\|3\vec{u} + 2\vec{v}\|$ uzunluğu kaçtır?"
+  answer={4.12}
+  tolerance={0.05}
+  unit=""
+  hint="Önce $3\vec{u} + 2\vec{v}$ vektörünün bileşenlerini hesapla, ardından karekök içinde karelerini topla."
+  explanation="$3\vec{u} + 2\vec{v} = (6, -9) + (-2, 10) = (4, 1)$. Uzunluğu $\sqrt{4^2 + 1^2} = \sqrt{17} \approx 4{,}12$ olur."
+/>
+
+## Özet
+
+- **Vektör**, hem büyüklüğü hem de yönü olan niceliktir; $A$'dan $B$'ye vektör $\overrightarrow{AB} = B - A$ olarak hesaplanır.
+- Vektörler bileşen bazında toplanır ($\vec{u} + \vec{v} = (u_x + v_x, u_y + v_y)$) ve uzunlukları $\|\vec{u}\| = \sqrt{u_x^2 + u_y^2}$ ile bulunur; uzunluklar doğrudan toplanamaz.
+- Sıfırdan farklı her $\vec{u}$ vektörünü kendi uzunluğuna bölerek aynı yönlü, boyu $1$ olan **birim vektör** $\hat{u} = \vec{u}/\|\vec{u}\|$ elde edilir.

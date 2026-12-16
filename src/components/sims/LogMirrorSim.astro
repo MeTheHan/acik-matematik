@@ -1,0 +1,247 @@
+---
+// Logaritma ve Üstel Fonksiyonun y = x Aynası Simülasyonu
+---
+
+<am-logmir class="widget">
+  <div class="widget-header">🪞 Simülasyon: Üstel ↔ Logaritma Aynası (y = aˣ ve y = logₐ x)</div>
+  <div class="widget-body">
+    <canvas aria-label="y = a^x ve y = log_a(x) fonksiyonlarının y = x doğrusu boyunca simetrisi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Taban a (a ≠ 1) <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="0.3" max="5.0" step="0.1" value="2.0" />
+      </div>
+      <div class="control">
+        <label>Logaritma ölçüm noktası x > 0 <output data-for="x" data-unit=""></output></label>
+        <input type="range" name="x" min="0.25" max="6.0" step="0.25" value="4.0" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Logaritma noktası: <b data-r="logpt">(4,00; 2,00)</b></span>
+      <span class="readout">Ayna eşi (aʸ = x): <b data-r="exppt">(2,00; 4,00)</b></span>
+      <span class="readout">Monotonluk: <b data-r="mono">Artan (a > 1)</b></span>
+    </div>
+    <p class="sim-note">
+      Kesikli <b>y = x</b> aynasına dikkat et: logaritma eğrisi üzerindeki <b>(x; logₐ x)</b> noktasının koordinatları yer değiştirdiğinde tam olarak üstel eğri üzerindeki <b>(logₐ x; x)</b> noktasına düşer!
+    </p>
+  </div>
+</am-logmir>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmLogMir extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const aInput = this.querySelector<HTMLInputElement>('input[name="a"]')!;
+      const aOut = this.querySelector<HTMLOutputElement>('output[data-for="a"]')!;
+
+      let lastA = 2.0;
+      const getA = () => {
+        let v = Number(aInput.value);
+        // a = 1 tanımsız olduğundan 1'in üzerinden atla
+        if (Math.abs(v - 1.0) < 0.05) {
+          v = lastA < 1.0 ? 1.2 : 0.8;
+          aInput.value = v.toFixed(1);
+        }
+        lastA = v;
+        aOut.textContent = v.toFixed(1);
+        return v;
+      };
+
+      aInput.addEventListener('input', () => { getA(); draw(); });
+      aOut.textContent = Number(aInput.value).toFixed(1);
+
+      const xIn = bindRange(this, 'x', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = lastA;
+        const xVal = xIn();
+        const yVal = Math.log(xVal) / Math.log(a);
+
+        // Kare koordinat düzlemi (y = x tam 45° görünsün diye)
+        const padT = 32, padB = 28, padL = 42, padR = 20;
+        const availW = W - padL - padR;
+        const availH = H - padT - padB;
+        const size = Math.min(availW, availH);
+        const ox = padL + (availW - size) / 2;
+        const oy = padT + (availH - size) / 2;
+
+        const minV = -3, maxV = 7;
+        const sx = (v: number) => ox + ((v - minV) / (maxV - minV)) * size;
+        const sy = (v: number) => oy + size - ((v - minV) / (maxV - minV)) * size;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(ox, oy, size, size);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let g = -2; g <= 6; g++) {
+          const px = sx(g), py = sy(g);
+          ctx.beginPath();
+          ctx.moveTo(px, oy); ctx.lineTo(px, oy + size);
+          ctx.moveTo(ox, py); ctx.lineTo(ox + size, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        const x0 = sx(0), y0 = sy(0);
+        ctx.beginPath();
+        ctx.moveTo(ox, y0); ctx.lineTo(ox + size, y0);
+        ctx.moveTo(x0, oy); ctx.lineTo(x0, oy + size);
+        ctx.stroke();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let g = -2; g <= 6; g += 2) {
+          if (g === 0) continue;
+          ctx.fillText(String(g), sx(g), y0 + 4);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let g = -2; g <= 6; g += 2) {
+          if (g === 0) continue;
+          ctx.fillText(String(g), x0 - 5, sy(g));
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ox, oy, size, size);
+        ctx.clip();
+
+        // y = x ayna doğrusu
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(sx(minV), sy(minV));
+        ctx.lineTo(sx(maxV), sy(maxV));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // y = a^x eğrisi
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 220; i++) {
+          const t = minV + (i / 220) * (maxV - minV);
+          const y = Math.pow(a, t);
+          if (y < minV - 2 || y > maxV + 2) { started = false; continue; }
+          const px = sx(t), py = sy(y);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // y = log_a(x) eğrisi (x > 0)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        started = false;
+        for (let i = 1; i <= 260; i++) {
+          const x = 0.02 + (i / 260) * (maxV - 0.02);
+          const y = Math.log(x) / Math.log(a);
+          if (y < minV - 2 || y > maxV + 2) { started = false; continue; }
+          const px = sx(x), py = sy(y);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Ayna bağlantı çizgisi: (xVal, yVal) <-> (yVal, xVal)
+        const lx = sx(xVal), ly = sy(yVal);
+        const ex = sx(yVal), ey = sy(xVal);
+
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Noktalar
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Sabit noktalar (0, 1) ve (1, 0)
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`(${fmt(xVal, 2)}; ${fmt(yVal, 2)})`, Math.min(lx + 8, ox + size - 84), Math.max(ly - 6, oy + 14));
+        ctx.fillText(`(${fmt(yVal, 2)}; ${fmt(xVal, 2)})`, Math.min(Math.max(ex + 8, ox + 6), ox + size - 84), Math.max(ey - 6, oy + 14));
+
+        // y = x etiketi
+        ctx.fillStyle = c.muted;
+        ctx.font = 'italic 11px system-ui, sans-serif';
+        ctx.fillText('y = x', sx(5.6), sy(5.9));
+
+        ctx.restore();
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(ox, oy, size, size);
+
+        // Üst lejant
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = c.primary;
+        ctx.fillText(`● y = (${fmt(a, 1)})ˣ`, ox, 16);
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`● y = log_${fmt(a, 1)}(x)`, ox + 125, 16);
+
+        // Readout güncelleme
+        out('logpt').textContent = `(${fmt(xVal, 2)}; ${fmt(yVal, 2)})`;
+        out('exppt').textContent = `(${fmt(yVal, 2)}; ${fmt(xVal, 2)})`;
+        const monoEl = out('mono');
+        if (a > 1) {
+          monoEl.textContent = `Artan (a = ${fmt(a, 1)} > 1)`;
+          monoEl.style.color = 'var(--primary)';
+        } else {
+          monoEl.textContent = `Azalan (0 < a = ${fmt(a, 1)} < 1)`;
+          monoEl.style.color = 'var(--danger)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-logmir')) customElements.define('am-logmir', AmLogMir);
+</script>
+
+<style>
+  am-logmir { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

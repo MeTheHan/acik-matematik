@@ -1,0 +1,257 @@
+---
+// Fourier Serisi Kare / Testere Dalga Sentezleyici ve Episikl (Dönen Daireler) Simülasyonu
+---
+
+<am-fourier class="widget">
+  <div class="widget-header">🌊 Simülasyon: Fourier Serisi Sentezleyici ve Gibbs Olayı</div>
+  <div class="widget-body">
+    <canvas aria-label="Sol tarafta dönen Fourier episiklleri, sağ tarafta sentezlenen dalga ve Gibbs aşımı"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Dalga türü ve oynatma">
+        <button type="button" class="btn-secondary active" data-wave="square">Kare Dalga</button>
+        <button type="button" class="btn-secondary" data-wave="sawtooth">Testere Dalga</button>
+        <button type="button" class="btn-secondary" data-toggle="play">⏸ Duraklat</button>
+      </div>
+      <div class="control">
+        <label>Harmonik sayısı N <output data-for="n" data-unit="terim"></output></label>
+        <input type="range" name="n" min="1" max="15" step="1" value="3" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Terim (N): <b data-r="nterms">3</b></span>
+      <span class="readout">En Yüksek Harmonik: <b data-r="maxk">5. harmonik</b></span>
+      <span class="readout">Tepe Aşımı (Gibbs): <b data-r="gibbs">%10,2</b></span>
+    </div>
+    <p class="sim-note">
+      Sol taraftaki <b>dönen daireler (episikller)</b> uç uca eklenerek sağdaki dalgayı çizer. <b>N</b> sürgüsünü 1'den 15'e çıkar: dalga kareye yaklaşır ama köşelerdeki <b>≈ %9'luk Gibbs kulakçığı</b> asla yok olmaz!
+    </p>
+  </div>
+</am-fourier>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmFourier extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const waveBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-wave]'));
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-toggle="play"]')!;
+
+      let waveType: 'square' | 'sawtooth' = 'square';
+      let playing = true;
+      let phase = 0;
+      let lastTs = performance.now();
+
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.50);
+
+      waveBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          waveType = b.dataset.wave as 'square' | 'sawtooth';
+          waveBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? '⏸ Duraklat' : '▶ Oynat';
+        lastTs = performance.now();
+      });
+
+      const harmonicList = (N: number) => {
+        const list: { k: number; amp: number }[] = [];
+        if (waveType === 'square') {
+          for (let i = 0; i < N; i++) {
+            const k = 2 * i + 1;
+            list.push({ k, amp: 4 / (Math.PI * k) });
+          }
+        } else {
+          for (let k = 1; k <= N; k++) {
+            const sign = k % 2 === 1 ? 1 : -1;
+            list.push({ k, amp: (2 * sign) / (Math.PI * k) });
+          }
+        }
+        return list;
+      };
+
+      const evalSum = (t: number, terms: { k: number; amp: number }[]) => {
+        let s = 0;
+        for (const { k, amp } of terms) s += amp * Math.sin(k * t);
+        return s;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const N = Math.round(nIn());
+        const terms = harmonicList(N);
+
+        const splitX = Math.max(150, W * 0.36);
+        const cx0 = splitX * 0.50;
+        const cy0 = H * 0.54;
+        const scale = Math.min(splitX * 0.30, H * 0.28);
+
+        // Sol panel: Episikller
+        let x = cx0;
+        let y = cy0;
+        terms.forEach(({ k, amp }, idx) => {
+          const r = Math.abs(amp) * scale;
+          const prevX = x;
+          const prevY = y;
+          const ang = k * phase + (amp < 0 ? Math.PI : 0);
+
+          ctx.strokeStyle = idx === 0 ? c.muted : c.border;
+          ctx.lineWidth = idx === 0 ? 1.4 : 1;
+          ctx.beginPath();
+          ctx.arc(prevX, prevY, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          x += r * Math.cos(ang);
+          y -= r * Math.sin(ang);
+
+          ctx.strokeStyle = idx === 0 ? c.primary : c.accent;
+          ctx.lineWidth = idx === 0 ? 2.2 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(prevX, prevY);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        });
+
+        // Episikl ucu noktası
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sağ panel: Dalga grafiği
+        const waveX = splitX + 14;
+        const waveW = W - waveX - 16;
+
+        // Yatay sıfır ekseni
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(waveX, cy0);
+        ctx.lineTo(waveX + waveW, cy0);
+        ctx.stroke();
+
+        // Episiklden dalga başlangıcına yatay bağlantı çizgisi
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(waveX, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Hedef ideal dalga (kesikli)
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        const samples = 240;
+        for (let i = 0; i <= samples; i++) {
+          const u = i / samples; // 0..1 -> 2 tam periyot (4π)
+          const t = phase - u * Math.PI * 4;
+          const tm = ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          let ideal = 0;
+          if (waveType === 'square') {
+            ideal = tm < Math.PI ? 1 : -1;
+          } else {
+            ideal = tm < Math.PI ? tm / Math.PI : (tm - 2 * Math.PI) / Math.PI;
+          }
+          const px = waveX + u * waveW;
+          const py = cy0 - ideal * scale;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Sentezlenen Fourier kısmi toplamı S_N(t)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        let maxAbs = 0;
+        for (let i = 0; i <= samples; i++) {
+          const u = i / samples;
+          const t = phase - u * Math.PI * 4;
+          const val = evalSum(t, terms);
+          if (Math.abs(val) > maxAbs) maxAbs = Math.abs(val);
+          const px = waveX + u * waveW;
+          const py = cy0 - val * scale;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Başlangıç noktası
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(waveX, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Etiketler
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Episikller (Dönen Daireler)', 12, 10);
+        ctx.fillText(
+          `${waveType === 'square' ? 'Kare Dalga' : 'Testere Dalga'} — S_${N}(t)`,
+          waveX,
+          10,
+        );
+
+        // Readout güncelleme
+        const maxK = terms[terms.length - 1].k;
+        const overshootPct = Math.max(0, (maxAbs - 1) * 100);
+        out('nterms').textContent = fmt(N, 0);
+        out('maxk').textContent = `${maxK}. harmonik`;
+        out('gibbs').textContent = `%${fmt(overshootPct, 1)}`;
+      };
+
+      const tick = (ts: number) => {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (playing) {
+          phase = (phase + dt * 1.6) % (Math.PI * 2);
+          draw();
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.50); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      if (this.rafId) cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('am-fourier')) customElements.define('am-fourier', AmFourier);
+</script>
+
+<style>
+  am-fourier { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

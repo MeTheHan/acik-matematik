@@ -1,0 +1,317 @@
+---
+// Üstel Büyüme / Azalma (y = a^x) ve Euler Sayısı e Yakınsama Simülasyonu
+---
+
+<am-expgrowth class="widget">
+  <div class="widget-header">📈 Simülasyon: Üstel Fonksiyon y = aˣ ve Euler Sayısı e</div>
+  <div class="widget-body">
+    <canvas aria-label="Üstel fonksiyon grafiği ve Euler sayısı e = (1 + 1/n)^n yakınsama çubuğu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Taban a (y = aˣ) <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="0.2" max="3.0" step="0.05" value="2.0" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Bileşik dönem sayısı n">
+        <span class="btn-label">Bileşik n:</span>
+        <button type="button" class="btn-secondary" data-n="1">n = 1</button>
+        <button type="button" class="btn-secondary" data-n="4">n = 4</button>
+        <button type="button" class="btn-secondary active" data-n="12">n = 12</button>
+        <button type="button" class="btn-secondary" data-n="365">n = 365</button>
+        <button type="button" class="btn-secondary" data-n="inf">n → ∞ (e)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Davranış: <b data-r="mode">Üstel Büyüme</b></span>
+      <span class="readout">Sabit nokta: <b data-r="pt">(0; 1)</b></span>
+      <span class="readout">(1 + 1/n)ⁿ = <b data-r="eapprox">2,6130</b></span>
+      <span class="readout">e − değer = <b data-r="ediff">0,1052</b></span>
+    </div>
+    <p class="sim-note">
+      Sol panelde taban <b>a</b> değiştikçe <b>y = aˣ</b> eğrisinin büyümeden azalmaya nasıl geçtiğini, <b>(0; 1)</b> noktasının ise hiç kıpırdamadığını izle. Sağdaki çubukta <b>n</b> arttıkça <b>(1 + 1/n)ⁿ</b> değerinin <b>e ≈ 2,71828</b> sınırına nasıl kilitlendiğini gör.
+    </p>
+  </div>
+</am-expgrowth>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmExpGrowth extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-n]'));
+      let nMode: string = '12';
+
+      const aIn = bindRange(this, 'a', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.52);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          nMode = b.dataset.n || '12';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn();
+        const isInf = nMode === 'inf';
+        const nVal = isInf ? Infinity : Number(nMode);
+        const approx = isInf ? Math.E : Math.pow(1 + 1 / nVal, nVal);
+        const diff = Math.max(0, Math.E - approx);
+
+        // Sol panel: y = a^x grafiği (%66 genişlik), Sağ panel: Euler e yakınsama çubuğu (%34)
+        const gap = 18;
+        const padL = 40, padR = 16, padT = 34, padB = 30;
+        const leftW = Math.max(200, Math.round((W - padL - padR - gap) * 0.66));
+        const rightX = padL + leftW + gap;
+        const rightW = W - rightX - padR;
+        const plotH = H - padT - padB;
+
+        // --- SOL PANEL: y = a^x ---
+        const xMin = -3, xMax = 3;
+        const yMin = -0.5, yMax = 8;
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * leftW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, leftW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = -2; gx <= 2; gx++) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy <= 8; gy += 2) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + leftW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        const x0 = sx(0), y0 = sy(0);
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(padL + leftW, y0);
+        ctx.moveTo(x0, padT);
+        ctx.lineTo(x0, padT + plotH);
+        ctx.stroke();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = -2; gx <= 2; gx++) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), sx(gx), y0 + 5);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = 2; gy <= 8; gy += 2) {
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, leftW, plotH);
+        ctx.clip();
+
+        // Referans y = e^x eğrisi (kesikli)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const x = xMin + (i / 180) * (xMax - xMin);
+          const y = Math.exp(x);
+          const px = sx(x), py = sy(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Seçili y = a^x eğrisi
+        const isConst = Math.abs(a - 1) < 0.025;
+        const isDecay = a < 0.975;
+        ctx.strokeStyle = isConst ? c.muted : isDecay ? c.danger : c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const x = xMin + (i / 180) * (xMax - xMin);
+          const y = Math.pow(a, x);
+          const px = sx(x), py = sy(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // (0, 1) sabit noktası ve (1, a) noktası
+        const p0x = sx(0), p0y = sy(1);
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.arc(p0x, p0y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        const p1x = sx(1), p1y = sy(a);
+        ctx.fillStyle = isDecay ? c.danger : c.primary;
+        ctx.beginPath();
+        ctx.arc(p1x, p1y, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('(0; 1)', p0x + 7, p0y - 3);
+        ctx.fillText(`(1; ${fmt(a, 2)})`, p1x + 7, p1y - 2);
+
+        // e^x etiketi
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText('y = eˣ', sx(1.35), sy(Math.exp(1.35)) - 6);
+
+        ctx.restore();
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, leftW, plotH);
+
+        // Sol başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`y = (${fmt(a, 2)})ˣ  (kesikli: eˣ)`, padL, 17);
+
+        // --- SAĞ PANEL: Euler e Yakınsama Çubuğu ---
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(rightX, padT, rightW, plotH);
+        ctx.strokeStyle = c.border;
+        ctx.strokeRect(rightX, padT, rightW, plotH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('(1 + 1/n)ⁿ → e', rightX + rightW / 2, 17);
+
+        // Dikey ölçek: 1.5 .. 3.0
+        const bMin = 1.5, bMax = 3.0;
+        const by = (v: number) => padT + plotH - 18 - ((v - bMin) / (bMax - bMin)) * (plotH - 34);
+
+        // 2.0 ve e referans çizgileri
+        const y2 = by(2.0);
+        const ye = by(Math.E);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(rightX + 8, y2);
+        ctx.lineTo(rightX + rightW - 8, y2);
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('2,00', rightX + 8, y2 - 2);
+
+        // Çubuk
+        const barW = Math.min(54, rightW * 0.44);
+        const barX = rightX + (rightW - barW) / 2;
+        const barTop = by(approx);
+        const barBot = padT + plotH - 18;
+
+        ctx.fillStyle = isInf ? c.success : c.primary;
+        ctx.beginPath();
+        ctx.roundRect(barX, barTop, barW, Math.max(4, barBot - barTop), [6, 6, 0, 0]);
+        ctx.fill();
+
+        // e sınırı çizgisi
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(rightX + 6, ye);
+        ctx.lineTo(rightX + rightW - 6, ye);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('e ≈ 2,718', rightX + rightW - 6, ye - 3);
+
+        // Çubuk üstündeki değer
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(fmt(approx, 4), rightX + rightW / 2, Math.min(barTop - 4, barBot - 16));
+
+        // Alt etiket
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(isInf ? 'n → ∞' : `n = ${nVal}`, rightX + rightW / 2, barBot + 3);
+
+        // Readout güncelleme
+        const modeEl = out('mode');
+        if (isConst) {
+          modeEl.textContent = 'Sabit Fonksiyon (a = 1, üstel değil!)';
+          modeEl.style.color = 'var(--text-muted)';
+        } else if (isDecay) {
+          modeEl.textContent = 'Üstel Azalma (0 < a < 1)';
+          modeEl.style.color = 'var(--danger)';
+        } else if (Math.abs(a - Math.E) < 0.04) {
+          modeEl.textContent = 'Doğal Üstel Büyüme (a ≈ e) ✨';
+          modeEl.style.color = 'var(--accent)';
+        } else {
+          modeEl.textContent = 'Üstel Büyüme (a > 1)';
+          modeEl.style.color = 'var(--primary)';
+        }
+        out('pt').textContent = `(0; 1) ve (1; ${fmt(a, 2)})`;
+        out('eapprox').textContent = fmt(approx, 4);
+        out('ediff').textContent = isInf ? '0,0000 (Tam e!)' : fmt(diff, 4);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-expgrowth')) customElements.define('am-expgrowth', AmExpGrowth);
+</script>
+
+<style>
+  am-expgrowth { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .btn-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-right: 0.2rem; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

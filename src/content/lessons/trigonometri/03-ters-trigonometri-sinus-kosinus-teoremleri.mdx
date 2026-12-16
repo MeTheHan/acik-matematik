@@ -1,0 +1,169 @@
+---
+title: "Ters Trigonometrik Fonksiyonlar, Sinüs ve Kosinüs Teoremleri"
+description: arcsin, arccos ve arctan fonksiyonlarının esas değer aralıkları, herhangi bir üçgende Kosinüs Teoremi, Sinüs Teoremi ve trigonometrik alan formülü.
+unit: trigonometri
+order: 3
+duration: 20
+level: Orta
+objectives:
+  - $\arcsin$, $\arccos$ ve $\arctan$ fonksiyonlarının kısıtlı değer aralıklarını bilmek ve ters trigonometrik ifadeleri üçgenle çözmek
+  - Dik olmayan üçgenlerde **Kosinüs Teoremini** ($c^2 = a^2 + b^2 - 2ab\cos C$) Pisagor'un genellemesi olarak kullanmak
+  - "Sinüs Teoremini ($\\frac{a}{\\sin A} = 2R$) ve trigonometrik alan formülünü ($\\frac{1}{2}ab\\sin C$) harita ve geometri problemlerine uygulamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LawOfCosinesSim from '../../../components/sims/LawOfCosinesSim.astro';
+
+## Bir gölün üzerinden geçmeden genişliğini nasıl ölçersin?
+
+İki tepenin arasında dev bir göl var ve metreyle suyun üzerinden geçmen imkânsız. Ama elinde bir lazer mesafe ölçer ve bir açıölçer (teodolit) var: bulunduğun $C$ noktasından gölün iki ucundaki $A$ ve $B$ ağaçlarına olan uzaklıkları ($b = 600\text{ m}$ ve $a = 800\text{ m}$) ve aralarındaki açıyı ($C = 60^\circ$) ölçüyorsun. Eğer açı $90^\circ$ olsaydı Pisagor Teoremiyle $c = \sqrt{a^2 + b^2}$ derdin. Peki açı $60^\circ$ veya $120^\circ$ olduğunda ne yapacaksın?
+
+İşte **Kosinüs Teoremi**, Pisagor Teoreminin her üçgene açılmış evrensel halidir! Yanına **Sinüs Teoremini** ve bir orandan açıyı geri bulan **ters trigonometrik fonksiyonları** ($\arcsin, \arccos, \arctan$) eklediğinde, bir üçgenin sadece üç parçasıyla (örneğin iki kenar ve bir açı) geri kalan tüm kenarlarını, açılarını ve alanını eksiksiz çözebilirsin.
+
+### Ters Trigonometrik Fonksiyonlar ($\arcsin, \arccos, \arctan$)
+
+Sinüs ve kosinüs periyodik fonksiyonlar olduğundan aynı değeri sonsuz kez alırlar ($\sin 30^\circ = \sin 150^\circ = \sin 390^\circ = \frac{1}{2}$). Bire bir olmayan bir fonksiyonun tersi alınamayacağı için, ters trigonometrik fonksiyonları tanımlarken açıyı **tek bir esas aralığa** sıkıştırırız:
+
+| Fonksiyon | Tanım Kümesi ($x$) | Görüntü (Esas Açı) Aralığı ($y$) | Birim Çember Bölgesi |
+| :--- | :---: | :---: | :---: |
+| **$y = \arcsin x$** | $[-1, 1]$ | $\left[-\frac{\pi}{2},\; \frac{\pi}{2}\right]$ ($[-90^\circ, 90^\circ]$) | IV. ve I. Bölgeler (Sağ yarım) |
+| **$y = \arccos x$** | $[-1, 1]$ | $[0,\; \pi]$ ($[0^\circ, 180^\circ]$) | I. ve II. Bölgeler (Üst yarım) |
+| **$y = \arctan x$** | $\mathbb{R}$ | $\left(-\frac{\pi}{2},\; \frac{\pi}{2}\right)$ ($(-90^\circ, 90^\circ)$) | IV. ve I. Bölgeler (Açık sağ yarım) |
+
+$\arcsin\left(\frac{1}{2}\right) = 30^\circ$ ($\pi/6$), $\arcsin\left(-\frac{1}{2}\right) = -30^\circ$ ($-\pi/6$) iken; $\arccos\left(-\frac{1}{2}\right)$ negatif açı **değildir**, II. bölgedeki **$120^\circ$ ($2\pi/3$)** açısıdır!
+
+### Kosinüs Teoremi, Sinüs Teoremi ve Alan Formülü
+
+Kenarları $a, b, c$ ve karşılarındaki açıları $A, B, C$ olan herhangi bir $ABC$ üçgeninde:
+
+1. **Kosinüs Teoremi** (iki kenar + aradaki açı veya üç kenar biliniyorsa):
+$$
+c^2 = a^2 + b^2 - 2ab\cos C
+$$
+Açı $C = 90^\circ$ olduğunda $\cos 90^\circ = 0$ olur ve düzeltme terimi $-2ab\cos C$ yok olarak **Pisagor Teoremini ($c^2 = a^2 + b^2$)** verir! Açı dar ($C < 90^\circ$) ise $\cos C > 0$ olduğundan $c^2 < a^2 + b^2$; açı geniş ($C > 90^\circ$) ise $\cos C < 0$ olduğundan $c^2 > a^2 + b^2$ çıkar.
+
+2. **Sinüs Teoremi** (bir kenar + karşısındaki açı ve çevrel çember yarıçapı $R$ biliniyorsa):
+$$
+\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} = 2R
+$$
+
+3. **Trigonometrik Alan Formülü** (iki kenar ve aralarındaki açı biliniyorsa):
+$$
+\text{Alan}(ABC) = \frac{1}{2}ab\sin C = \frac{1}{2}bc\sin A = \frac{1}{2}ac\sin B
+$$
+
+<Callout type="formul" title="Üçgen Çözme Alet Çantası">
+$$
+c^2 = a^2 + b^2 - 2ab\cos C \qquad\iff\qquad \cos C = \frac{a^2 + b^2 - c^2}{2ab}
+$$
+$$
+\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} = 2R \qquad\qquad \text{Alan} = \frac{1}{2}ab\sin C
+$$
+</Callout>
+
+<Callout type="dikkat" title="Ters fonksiyonda negatif değer ve arccos tuzağı!">
+$\arcsin(-1/2) = -30^\circ$ olduğu için öğrencilerin çoğu $\arccos(-1/2) = -60^\circ$ yazar — **kesinlikle yanlıştır!** $\arccos$ fonksiyonunun çıktı aralığı $[0^\circ, 180^\circ]$ olduğu için asla negatif açı döndürmez: $\arccos(-x) = \pi - \arccos(x)$ kuralıyla $\arccos(-1/2) = 180^\circ - 60^\circ = 120^\circ$ olur. Ayrıca $\arcsin(\sin 150^\circ) = 150^\circ$ değil **$30^\circ$**'dir, çünkü sonuç $[-90^\circ, 90^\circ]$ içine düşmelidir!
+</Callout>
+
+## Simülasyonla keşfet: Kosinüs Teoremi ve Pisagor'un Doğuşu
+
+Aşağıdaki dinamik üçgen laboratuvarında kenar $a$, kenar $b$ ve aradaki $C$ açısını değiştirerek Kosinüs Teoremini 3 adımda deneyimle:
+
+1. **Pisagor'u doğrula:** Başlangıç ayarında ($a = 6$, $b = 8$, $C = 90^\circ$) yeşil **`PİSAGOR: c² = a² + b²`** rozetinin yandığını, düzeltme teriminin $0{,}00$ olduğunu ve klasik $6\text{-}8\text{-}10$ dik üçgeninde alanın $24{,}00$ çıktığını gör.
+2. **Açıyı daralt ($C = 60^\circ$):** $C$ sürgüsünü $60^\circ$'ye çek; $\cos 60^\circ = 0{,}5$ olduğundan düzeltme teriminin $-48{,}00$ olduğunu ve karşı kenar $c$'nin $10$'dan $7{,}21$'e kısaldığını gözlemle.
+3. **Açıyı genişlet ($C = 120^\circ$):** $C$ sürgüsünü $120^\circ$'ye götür; $\cos 120^\circ = -0{,}5$ negatif olduğu için $-2ab\cos C$ teriminin **pozitife ($+48{,}00$)** döndüğünü ve $c$'nin $12{,}17$'ye uzadığını, alanın ise $60^\circ$'dekiyle **bire bir aynı** ($\sin 120^\circ = \sin 60^\circ$) kaldığını fark et!
+
+<LawOfCosinesSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$C = 90^\circ$ olduğunda $\sin C = 1$ maksimuma ulaştığı için sabit $a$ ve $b$ kenarlarıyla kurulabilecek **en büyük alanlı üçgen** daima dik üçgendir! Ayrıca bütünler açılarda ($60^\circ$ ve $120^\circ$) sinüs eşit olduğu için alan aynı kalırken, kosinüs işaret değiştirdiği için karşı kenar $c$ tamamen değişir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: İç çarpım (Dot Product) ve GPS konumlama">
+Lineer cebir ve fizikte iki vektörün farkının uzunluğu $\|\vec{u} - \vec{v}\|^2 = \|\vec{u}\|^2 + \|\vec{v}\|^2 - 2\vec{u}\cdot\vec{v}$ ile hesaplanır; $\vec{u}\cdot\vec{v} = \|\vec{u}\|\|\vec{v}\|\cos C$ olduğundan **Kosinüs Teoremi aslında Öklid iç çarpımının geometrik ifadesidir** ve $n$-boyutlu uzaylarda bile geçerlidir! Haritacılıkta (triangülasyon) ve uydudan konum bulmada Sinüs-Kosinüs teoremleri doğrudan mesafe hesabının temelini oluşturur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kosinüs Teoremi ve Alan">
+Bir $ABC$ üçgeninde $a = 5\text{ cm}$, $b = 8\text{ cm}$ ve aralarındaki açı $C = 60^\circ$ olduğuna göre $c$ kenarı ve üçgenin alanı nedir?
+
+<Fragment slot="cozum">
+**1. Adım — Kosinüs Teoremini uygula:**
+$\cos 60^\circ = \frac{1}{2}$ olduğundan:
+$$
+c^2 = a^2 + b^2 - 2ab\cos 60^\circ = 5^2 + 8^2 - 2(5)(8)\left(\frac{1}{2}\right)
+$$
+$$
+c^2 = 25 + 64 - 40 = 49 \implies c = 7\text{ cm}
+$$
+
+**2. Adım — Trigonometrik alan formülünü uygula:**
+$\sin 60^\circ = \frac{\sqrt{3}}{2}$ olduğundan:
+$$
+\text{Alan} = \frac{1}{2}ab\sin 60^\circ = \frac{1}{2}(5)(8)\frac{\sqrt{3}}{2} = 10\sqrt{3}\text{ cm}^2
+$$
+
+**Not:** $5\text{-}7\text{-}8$ üçgeni, $60^\circ$ açısıyla sınavların en sevdiği tam sayılı üçgendir! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Ters trigonometrik bileşke">
+$\cos\left(\arcsin\left(-\frac{5}{13}\right)\right) + \sin\left(\arccos\left(-\frac{3}{5}\right)\right)$ ifadesinin değeri kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** İki ters fonksiyonun düştüğü **bölgeler farklıdır**: $\arcsin(-5/13)$ **IV. bölgede**, $\arccos(-3/5)$ ise **II. bölgededir**!
+
+**1. Adım — İlk terime $\alpha$ de:**
+$\alpha = \arcsin\left(-\frac{5}{13}\right) \in \left[-\frac{\pi}{2}, 0\right)$ (IV. bölge) ve $\sin\alpha = -\frac{5}{13}$.
+$5\text{-}12\text{-}13$ dik üçgeninden $|\cos\alpha| = \frac{12}{13}$. IV. bölgede kosinüs **pozitif** olduğundan:
+$$
+\cos\alpha = +\frac{12}{13}
+$$
+
+**2. Adım — İkinci terime $\beta$ de:**
+$\beta = \arccos\left(-\frac{3}{5}\right) \in \left(\frac{\pi}{2}, \pi\right]$ (II. bölge) ve $\cos\beta = -\frac{3}{5}$.
+$3\text{-}4\text{-}5$ dik üçgeninden $|\sin\beta| = \frac{4}{5}$. II. bölgede sinüs **pozitif** olduğundan:
+$$
+\sin\beta = +\frac{4}{5}
+$$
+
+**3. Adım — Topla:**
+$$
+\frac{12}{13} + \frac{4}{5} = \frac{60 + 52}{65} = \frac{112}{65}
+$$
+✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\arccos\left(-\frac{\sqrt{2}}{2}\right)$ değeri aşağıdakilerden hangisidir?"
+  options={["-45°", "45°", "135°", "225°"]}
+  answer={2}
+  explanation="arccos fonksiyonunun görüntü aralığı [0°, 180°]'dir. Kosinüsü -√2/2 olan bu aralıktaki tek açı II. bölgedeki 135° (3π/4) açısıdır."
+/>
+
+<NumericQuestion
+  question="Bir ABC üçgeninde $a = 6\text{ cm}$ ve karşısındaki açı $A = 30^\circ$ olduğuna göre bu üçgenin çevrel çemberinin yarıçapı $R$ kaç cm'dir?"
+  answer={6}
+  tolerance={0.01}
+  unit="cm"
+  hint="Sinüs Teoremi: a / sin A = 2R formülünü kullan."
+  explanation="6 / sin 30° = 2R ⇒ 6 / (1/2) = 2R ⇒ 12 = 2R ⇒ R = 6 cm."
+/>
+
+<NumericQuestion
+  question="Kenarları $a = 3$, $b = 5$ ve aralarındaki açı $C = 120^\circ$ olan üçgende karşı kenar $c$ kaçtır?"
+  answer={7}
+  tolerance={0.01}
+  unit=""
+  hint="c² = a² + b² - 2ab cos 120° formülünde cos 120° = -1/2 yaz."
+  explanation="c² = 3² + 5² - 2(3)(5)(-1/2) = 9 + 25 + 15 = 49 ⇒ c = 7."
+/>
+
+## Özet
+
+- Ters trigonometrik fonksiyonların esas değer aralıkları $\arcsin \in [-\frac{\pi}{2}, \frac{\pi}{2}]$, $\arccos \in [0, \pi]$ ve $\arctan \in (-\frac{\pi}{2}, \frac{\pi}{2})$ şeklindedir; negatif girdilerde bölge işaretine dikkat edilir.
+- **Kosinüs Teoremi** ($c^2 = a^2 + b^2 - 2ab\cos C$), Pisagor Teoreminin tüm üçgenlere genellemesidir; $C = 90^\circ$ olduğunda doğrudan Pisagor'a iner.
+- **Sinüs Teoremi** ($\frac{a}{\sin A} = 2R$) ve **alan formülü** ($\frac{1}{2}ab\sin C$), üçgenlerin kenarlarını, çevrel çemberini ve alanını hızla bulmayı sağlar.

@@ -1,0 +1,163 @@
+---
+title: "Doğru Analitiği: Eğim, Doğru Denklemi ve Uzaklık"
+description: İki nokta arasındaki uzaklık, orta nokta, eğim kavramı, paralel ve dik doğrular (m1·m2 = −1) ile noktanın doğruya uzaklığı formülü.
+unit: analitik-geometri
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - İki nokta arasındaki uzaklığı, orta noktayı ve doğru eğimini koordinatlarla hesaplamak
+  - "Paralel ($m_1 = m_2$) ve dik ($m_1 \\cdot m_2 = -1$) doğruların denklemlerini yazmak"
+  - "Bir noktanın bir doğruya ve iki paralel doğrunun birbirine uzaklığını formülle bulmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LineSlopeDistSim from '../../../components/sims/LineSlopeDistSim.astro';
+
+## Haritadaki iki sokağı cebirle nasıl tarif edersin?
+
+Bir şehir haritasında konumunu artık "parkın biraz sağında" diye tarif etmezsin; GPS sana doğrudan enlem ve boylam verir. 17. yüzyılda René Descartes'ın devrimi tam buydu: geometrik şekilleri bir **koordinat düzlemine** yerleştirip cebirsel denklemlere dönüştürdü. Böylece iki doğrunun dik olup olmadığını gönye tutmadan, sadece iki sayıyı çarparak anlayabiliriz. Oyun motorlarından otonom araçların şerit takibine kadar her yer bugün öğreneceğin bu kurallarla çalışır.
+
+### Noktalar, Eğim ve Doğru Denklemleri
+
+Koordinat düzleminde $A(x_1, y_1)$ ve $B(x_2, y_2)$ noktaları verildiğinde, aralarındaki uzaklık Pisagor teoreminin doğrudan bir uygulamasıdır:
+
+$$
+|AB| = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2} \qquad\text{ve}\qquad M_{\text{orta}} = \left(\frac{x_1 + x_2}{2},\; \frac{y_1 + y_2}{2}\right)
+$$
+
+Bir doğrunun $x$-ekseniyle pozitif yönde (saat yönünün tersinde) yaptığı açıya **eğim açısı ($\alpha$)**, bu açının tanjantına ise **eğim ($m$)** denir. İki noktadan geçen doğrunun eğimi, dikey değişimin yatay değişime oranıdır:
+
+$$
+m = \tan\alpha = \frac{y_2 - y_1}{x_2 - x_1} \qquad (x_1 \neq x_2)
+$$
+
+Doğru yukarı tırmanıyorsa $m > 0$, aşağı iniyorsa $m < 0$, yataysa $m = 0$'dır. Dikey doğrular ($x = k$) için payda sıfır olduğundan eğim **tanımsızdır**. Bir noktası $P(x_0, y_0)$ ve eğimi $m$ bilinen doğrunun denklemi $y - y_0 = m(x - x_0)$ biçiminde kurulur; düzenlenince **açık denklem** ($y = mx + n$) veya **kapalı denklem** ($Ax + By + C = 0$) elde edilir.
+
+| Doğru Durumu | Denklem Biçimi | Eğim ($m$) | Geometrik Özellik |
+| :--- | :---: | :---: | :--- |
+| Açık (eğim-kesim) | $y = mx + n$ | $m$ | $y$-eksenini $(0, n)$'de keser |
+| Kapalı (genel) | $Ax + By + C = 0$ | $-A/B$ ($B \neq 0$) | Tüm doğruları (dikey dâhil) kapsar |
+| Paralel iki doğru | $d_1 \parallel d_2$ | $m_1 = m_2$ | Kesişmezler; yön vektörleri aynıdır |
+| Dik iki doğru | $d_1 \perp d_2$ | $m_1 \cdot m_2 = -1$ | $90^\circ$ açı yaparlar ($m_1 \neq 0$) |
+| Yatay / Dikey | $y = k$ / $x = c$ | $0$ / Tanımsız | Birbirine her zaman diktir |
+
+### Noktanın Doğruya ve Paralel Doğruların Birbirine Uzaklığı
+
+Bir $P(x_0, y_0)$ noktasının $d: Ax + By + C = 0$ doğrusuna uzaklığı, noktadan doğruya inen **dikmenin** uzunluğudur. Noktayı denklemin soluna yerleştirip mutlak değer alır ve $\sqrt{A^2 + B^2}$'ye böleriz. $A, B$ katsayıları eşitlenmiş iki paralel doğru $Ax + By + C_1 = 0$ ile $Ax + By + C_2 = 0$ arasındaki uzaklık da aynı payda ile $|C_1 - C_2|$ üzerinden bulunur.
+
+<Callout type="formul" title="Doğru Analitiğinin Temel Formülleri">
+$$
+y - y_0 = m(x - x_0) \qquad\qquad d_1 \perp d_2 \iff m_1 \cdot m_2 = -1
+$$
+$$
+d(P, d) = \frac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}} \qquad\qquad d(d_1, d_2) = \frac{|C_1 - C_2|}{\sqrt{A^2 + B^2}}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavların en klasik tuzağı: Paralel doğrularda katsayı eşitleme!">
+$3x - 4y + 5 = 0$ ile $6x - 8y - 10 = 0$ doğruları arasındaki uzaklığı hesaplarken doğrudan $|5 - (-10)|$ yazma! İkinci doğrunun $x$ ve $y$ katsayıları ilkinin iki katıdır. Önce ikinci denklemi $2$'ye bölerek $3x - 4y - 5 = 0$ hâline getir, ancak ondan sonra $\frac{|5 - (-5)|}{\sqrt{3^2 + (-4)^2}} = \frac{10}{5} = 2$ formülünü uygula.
+</Callout>
+
+## Simülasyonla keşfet: Dik Doğrular ve En Kısa Uzaklık
+
+Aşağıdaki simülasyonda $d_1: y = m_1 x + 1$ doğrusu ile $P(x_0, y_0)$ noktası arasındaki dik uzaklığı 3 adımda incele:
+
+1. **Dik eğim çarpımını doğrula:** $m_1 = 0{,}50$ iken kesikli dik doğrunun eğiminin $m_2 = -2{,}00$ olduğunu ve $0{,}50 \cdot (-2{,}00) = -1$ eşitliğini gör. Şimdi $m_1 = 2{,}00$ yap; $m_2$'nin $-0{,}50$ olduğunu izle.
+2. **Noktayı doğrunun üzerine oturt:** $m_1 = 0{,}50$ ve $x_0 = 2$ iken $y_0$'ı $2{,}0$'a getir. Nokta tam doğru üstüne düşer ve uzaklık $d(P, d_1) = 0{,}00$ olur.
+3. **Yatay doğru özel durumunu gör:** $m_1 = 0$ yap ($y = 1$). Bu kez dik doğru tamamen dikey ($x = x_0$) hâle gelir, eğimi tanımsız olur ve uzaklık basitçe $|y_0 - 1|$ çıkar.
+
+<LineSlopeDistSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$P$ noktasından doğruya çizilebilecek sonsuz doğru parçası arasında en kısası daima $90^\circ$ ile inen **PH** dikmesidir. Eğim $m_1$ arttıkça dik doğru yataylaşır, $m_1$ küçüldükçe dik doğru dikleşir; bu ters-ters işaretli denge $m_1 \cdot m_2 = -1$ kuralının geometrik anlamıdır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Normal vektör ve ortogonal izdüşüm">
+Lineer cebirde $Ax + By + C = 0$ denklemi $\vec{n} \cdot \vec{x} + C = 0$ şeklinde yazılır; $\vec{n} = (A, B)$ doğruya dik **normal vektördür**. Noktanın doğruya uzaklığı, $\vec{P_1 P_0}$ vektörünün birim normal $\hat{n}$ üzerindeki izdüşümüdür: $d = |(\vec{P_0} - \vec{P_1}) \cdot \hat{n}|$. Aynı formül $\mathbb{R}^3$'te noktanın düzleme uzaklığına ve Destek Vektör Makineleri'nin (SVM) marjin hesabına birebir genellenir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Dik doğrunun denklemini yazma">
+$2x - 3y + 7 = 0$ doğrusuna dik olan ve $A(4, -1)$ noktasından geçen doğrunun denklemini bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Verilen doğrunun eğimini bul:**
+$$
+2x - 3y + 7 = 0 \implies y = \frac{2}{3}x + \frac{7}{3} \implies m_1 = \frac{2}{3}
+$$
+
+**2. Adım — Dik doğrunun eğimini hesapla:**
+$m_1 \cdot m_2 = -1$ olduğundan:
+$$
+m_2 = -\frac{1}{m_1} = -\frac{3}{2}
+$$
+
+**3. Adım — Nokta-eğim formülünü uygula:**
+$A(4, -1)$ noktasından geçen ve eğimi $-3/2$ olan doğru:
+$$
+y - (-1) = -\frac{3}{2}(x - 4) \implies 2y + 2 = -3x + 12 \implies 3x + 2y - 10 = 0
+$$
+
+**Kontrol:** $A(4, -1)$'i yerine koyunca $3(4) + 2(-1) - 10 = 12 - 2 - 10 = 0$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Paralel doğrular arasında kalan karenin alanı">
+İki karşılıklı kenarı $d_1: 3x - 4y + 6 = 0$ ve $d_2: 6x - 8y - 28 = 0$ doğruları üzerinde bulunan bir karenin alanı kaç birimkaredir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $d_2$ doğrusundaki $x$ ve $y$ katsayıları $d_1$'in iki katıdır; katsayıları eşitlemeden sabit terimleri çıkarırsan yanlış sonuç bulursun!
+
+**1. Adım — Katsayıları eşitle:**
+$d_2$ denklemini $2$'ye bölelim:
+$$
+d_2: 3x - 4y - 14 = 0
+$$
+
+**2. Adım — İki paralel doğru arasındaki uzaklığı (karenin kenarını) bul:**
+$$
+a = d(d_1, d_2) = \frac{|6 - (-14)|}{\sqrt{3^2 + (-4)^2}} = \frac{|20|}{5} = 4\text{ br}
+$$
+
+**3. Adım — Karenin alanını hesapla:**
+$$
+\text{Alan} = a^2 = 4^2 = 16\text{ br}^2
+$$
+
+**Kontrol:** İki doğru paraleldir ($m_1 = m_2 = 3/4$) ve aralarındaki dik mesafe karenin kenarına eşittir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$A(2, -3)$ noktasından geçen ve $y = -2x + 5$ doğrusuna dik olan doğrunun $y$-eksenini kestiği noktanın ordinatı kaçtır?"
+  options={["−4", "−2", "2", "4"]}
+  answer={0}
+  explanation="Verilen doğrunun eğimi $m_1 = -2$ olduğundan dik doğrunun eğimi $m_2 = 1/2$'dir. Denklem $y + 3 = \frac{1}{2}(x - 2) \implies y = \frac{1}{2}x - 4$ olur; $x = 0$ için $y = -4$ bulunur."
+/>
+
+<NumericQuestion
+  question="$P(3, -1)$ noktasının $3x + 4y - 20 = 0$ doğrusuna olan uzaklığı kaç birimdir?"
+  answer={3}
+  tolerance={0.02}
+  unit="br"
+  hint="$d = \frac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}$ formülünde $(x_0, y_0) = (3, -1)$ yaz."
+  explanation="$d = \frac{|3(3) + 4(-1) - 20|}{\sqrt{3^2 + 4^2}} = \frac{|9 - 4 - 20|}{5} = \frac{15}{5} = 3$ br."
+/>
+
+<NumericQuestion
+  question="$A(-2, 5)$ ve $B(4, -3)$ noktaları arasındaki uzaklık kaç birimdir?"
+  answer={10}
+  tolerance={0.02}
+  unit="br"
+  hint="İki nokta arası uzaklık: $\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$."
+  explanation="$|AB| = \sqrt{(4 - (-2))^2 + (-3 - 5)^2} = \sqrt{6^2 + (-8)^2} = \sqrt{36 + 64} = 10$ br."
+/>
+
+## Özet
+
+- İki nokta arası uzaklık Pisagor teoreminden gelir: $|AB| = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$; eğim ise $m = \frac{y_2 - y_1}{x_2 - x_1}$ oranıdır.
+- Paralel doğruların eğimleri eşit ($m_1 = m_2$), dik doğruların eğimleri çarpımı ise **$-1$**'dir ($m_1 \cdot m_2 = -1$).
+- Bir noktanın doğruya uzaklığı $d = \frac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}$ ile bulunur; paralel doğrular arası uzaklıkta önce $A$ ve $B$ katsayıları eşitlenmelidir.

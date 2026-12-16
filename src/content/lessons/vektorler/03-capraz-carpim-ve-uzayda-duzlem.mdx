@@ -1,0 +1,191 @@
+---
+title: "Çapraz Çarpım, Paralelkenar Alanı ve Uzayda Düzlem"
+description: 3B uzayda çapraz (vektörel) çarpım, determinant hesabı, sağ el kuralı, paralelkenar ve üçgen alanı, normal vektör yardımıyla uzayda düzlem denklemi.
+unit: vektorler
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - "3B uzayda $\\vec{u} \\times \\vec{v}$ çapraz çarpımını $3\\times 3$ determinant ile hesaplamak ve yönünü sağ el kuralıyla belirlemek"
+  - "Çapraz çarpımın uzunluğu $\\|\\vec{u} \\times \\vec{v}\\| = \\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$ yardımıyla paralelkenar ve üçgen alanı bulmak"
+  - "Bir nokta ve normal vektör $\\vec{n}$ kullanarak uzayda düzlem denklemi yazmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CrossProductSim from '../../../components/sims/CrossProductSim.astro';
+
+## Bir somunu sıkarken neden 3. boyuta ihtiyaç duyarız?
+
+Bir İngiliz anahtarıyla masadaki somunu saat yönünün tersine çevirdiğini hayal et. Anahtar kolu ($\vec{r}$) ve kuvvetin ($\vec{F}$) masanın yüzeyinde kalıyor, ama somun masadan **yukarı doğru** yükseliyor! İki boyutlu düzlemdeki iki vektör, düzleme tam dik üçüncü bir doğrultuda etki doğuruyor.
+
+3 boyutlu uzayın ($\mathbb{R}^3$) en güçlü işlemi **çapraz çarpım** (vektörel çarpım) tam bunu yapar: $\vec{u} \times \vec{v}$ bir sayı değil, hem $\vec{u}$'ya hem $\vec{v}$'ye **aynı anda dik** yeni bir **vektördür**! Fizikte tork ve manyetik kuvvetten 3B grafiklerde yüzey aydınlatmasına kadar her yerde kullanılır.
+
+### Çapraz Çarpımın Determinantı, Büyüklüğü ve Sağ El Kuralı
+
+$\vec{u} = (u_x, u_y, u_z)$ ve $\vec{v} = (v_x, v_y, v_z)$ vektörlerinin çapraz çarpımı, standart baz vektörleri $\hat{i}, \hat{j}, \hat{k}$ ile kurulan bir $3 \times 3$ determinant açılımıyla kolayca akılda tutulur:
+
+$$
+\vec{u} \times \vec{v} =
+\begin{vmatrix}
+\hat{i} & \hat{j} & \hat{k} \\
+u_x & u_y & u_z \\
+v_x & v_y & v_z
+\end{vmatrix}
+= (u_y v_z - u_z v_y)\hat{i} - (u_x v_z - u_z v_x)\hat{j} + (u_x v_y - u_y v_x)\hat{k}
+$$
+
+Çapraz çarpımın iki altın geometrik özelliği vardır:
+1. **Büyüklüğü (Alan):** $\|\vec{u} \times \vec{v}\| = \|\vec{u}\|\,\|\vec{v}\|\sin\theta$, $\vec{u}$ ve $\vec{v}$'nin oluşturduğu **paralelkenarın alanına** eşittir! Dolayısıyla **üçgenin alanı** $\dfrac{1}{2}\|\vec{u} \times \vec{v}\|$ olur.
+2. **Yönü (Sağ El Kuralı):** Sağ elinin parmaklarını $\vec{u}$'dan $\vec{v}$'ye kıvırdığında başparmağın $\vec{u} \times \vec{v}$'yi gösterir. Sırayı değiştirirsen yön tersine döner: **$\vec{v} \times \vec{u} = -(\vec{u} \times \vec{v})$** (ters değişmeli).
+
+| Özellik | Nokta Çarpım ($\vec{u} \cdot \vec{v}$) | Çapraz Çarpım ($\vec{u} \times \vec{v}$) |
+| :--- | :--- | :--- |
+| **Sonuç Türü** | Skaler (gerçel sayı) | Vektör (yalnızca $\mathbb{R}^3$'te) |
+| **Açı Formülü** | $\|\vec{u}\|\|\vec{v}\|\cos\theta$ | $\|\vec{u} \times \vec{v}\| = \|\vec{u}\|\|\vec{v}\|\sin\theta$ |
+| **Sıra Değişimi** | Değişmeli: $\vec{v} \cdot \vec{u} = \vec{u} \cdot \vec{v}$ | **Ters değişmeli:** $\vec{v} \times \vec{u} = -(\vec{u} \times \vec{v})$ |
+| **Sıfır Olma Şartı** | Vektörler **dik** ($\theta = 90^\circ$) | Vektörler **paralel** ($\theta = 0^\circ$ veya $180^\circ$) |
+| **Geometrik Anlam** | İzdüşüm ve açı ölçümü | Düzleme dik **normal vektör** ve **paralelkenar alanı** |
+
+### Uzayda Düzlem Denklemi ve Normal Vektör
+
+3 boyutlu uzayda bir düzlemi tanımlamak için iki bilgi yeterlidir: düzlem üzerindeki bir **$P_0(x_0, y_0, z_0)$** noktası ve düzleme dik bir **normal vektör** $\vec{n} = (A, B, C)$. Düzlemdeki her $P(x, y, z)$ noktası için $\overrightarrow{P_0 P} \perp \vec{n}$ olduğundan nokta çarpım sıfır olur:
+
+$$
+\vec{n} \cdot \overrightarrow{P_0 P} = 0 \iff A(x - x_0) + B(y - y_0) + C(z - z_0) = 0
+$$
+
+Açıldığında genel biçim **$Ax + By + Cz = D$** elde edilir. Düzlem üzerinde üç nokta ($P, Q, R$) verilirse normal vektörü **çapraz çarpımla** bulursun: $\vec{n} = \overrightarrow{PQ} \times \overrightarrow{PR}$!
+
+<Callout type="formul" title="Çapraz Çarpım, Alan ve Düzlem Formülleri">
+$$
+\|\vec{u} \times \vec{v}\| = \|\vec{u}\|\,\|\vec{v}\|\sin\theta = \text{Alan(Paralelkenar)} \qquad \text{Alan(Üçgen)} = \frac{1}{2}\|\vec{u} \times \vec{v}\|
+$$
+$$
+\vec{v} \times \vec{u} = -(\vec{u} \times \vec{v}) \qquad\qquad \vec{u} \parallel \vec{v} \iff \vec{u} \times \vec{v} = \vec{0}
+$$
+$$
+\text{Düzlem Denklemi: } A(x - x_0) + B(y - y_0) + C(z - z_0) = 0 \quad (\vec{n} = (A, B, C))
+$$
+</Callout>
+
+<Callout type="dikkat" title="Determinantta ortadaki j teriminin eksi işaretini unutma!">
+$3 \times 3$ determinant açarken yapılan en klasik hata ikinci bileşenin başındaki **eksi işaretini** atlamaktır: $+(u_y v_z - u_z v_y)\hat{i} \;\mathbf{-}\; (u_x v_z - u_z v_x)\hat{j} + (u_x v_y - u_y v_x)\hat{k}$. Cevabını her zaman **hızlı diklik kontrolüyle** doğrula: bulduğun $\vec{w} = \vec{u} \times \vec{v}$ için hem $\vec{w} \cdot \vec{u} = 0$ hem de $\vec{w} \cdot \vec{v} = 0$ çıkmalıdır!
+</Callout>
+
+## Simülasyonla keşfet: 3B Çapraz Çarpım ve Paralelkenar Alanı
+
+Aşağıdaki 3 boyutlu perspektif simülasyonda çapraz çarpımın yönünü ve alanla bağını 3 adımda incele:
+
+1. **Ters değişme özelliğini gör:** $\theta = 60^\circ$ iken **`u × v`** ve **`v × u`** butonları arasında geçiş yap; paralelkenarın alanının ($6{,}50$) hiç değişmediğini ama sonuç vektörünün $+z$'den tam tersi **$-z$** yönüne fırladığını izle.
+2. **Maksimum alanı yakala:** Açı sürgüsünü **$\theta = 90^\circ$** yap; $\sin 90^\circ = 1$ olduğundan paralelkenarın dikdörtgene dönüştüğünü ve yeşil **`✓ 90° ⇒ Maksimum Alan!`** rozetinin yandığını gör.
+3. **Paralellikte sıfırlanma:** Açıyı **$0^\circ$** veya **$180^\circ$** yap; iki vektör üst üste kapanınca alanın $0$'a indiğini ve çapraz çarpımın sıfır vektör olduğunu doğrula.
+
+<CrossProductSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Nokta çarpım $\cos\theta$ ile çalıştığı için $90^\circ$'de sıfırlanır; çapraz çarpım ise $\sin\theta$ ile çalıştığı için $90^\circ$'de **zirve yapar**, $0^\circ$ ve $180^\circ$'de sıfırlanır. İki çarpım birbirinin geometrik tamamlayıcısıdır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Karma çarpım, hacim ve dış cebir">
+Üç vektörün oluşturduğu paralel yüzlünün hacmi **karma çarpım** ile verilir: $V = |\vec{w} \cdot (\vec{u} \times \vec{v})| = |\det[\vec{w}\;\vec{u}\;\vec{v}]|$. Çapraz çarpımın yalnızca 3 (ve oktoniyonlarla 7) boyutta tanımlı olmasının nedeni **dış çarpım ($\vec{u} \wedge \vec{v}$)** ve **Hodge yıldız operatörüdür**: bir 2-vektörün tekrar tek vektöre eşlenmesi ancak $n - 2 = 1 \implies n = 3$ iken mümkündür.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Çapraz çarpım ve üçgen alanı">
+$\vec{u} = (1, 2, -1)$ ve $\vec{v} = (2, 0, 3)$ vektörlerinin çapraz çarpımını $\vec{u} \times \vec{v}$ olarak hesaplayın ve bu iki vektörün belirlediği üçgenin alanını bulun.
+
+<Fragment slot="cozum">
+**1. Adım — $3 \times 3$ determinantı aç:**
+$$
+\vec{u} \times \vec{v} =
+\begin{vmatrix}
+\hat{i} & \hat{j} & \hat{k} \\
+1 & 2 & -1 \\
+2 & 0 & 3
+\end{vmatrix}
+= \big(2(3) - (-1)(0)\big)\hat{i} - \big(1(3) - (-1)(2)\big)\hat{j} + \big(1(0) - 2(2)\big)\hat{k}
+$$
+$$
+\vec{u} \times \vec{v} = (6,\; -5,\; -4)
+$$
+
+**2. Adım — Diklik kontrolü yap:**
+$\vec{u} \cdot (6, -5, -4) = 6 - 10 + 4 = 0$ ve $\vec{v} \cdot (6, -5, -4) = 12 + 0 - 12 = 0$. ✓
+
+**3. Adım — Üçgenin alanını hesapla:**
+$$
+\|\vec{u} \times \vec{v}\| = \sqrt{6^2 + (-5)^2 + (-4)^2} = \sqrt{36 + 25 + 16} = \sqrt{77}
+$$
+$$
+\text{Alan(Üçgen)} = \frac{1}{2}\|\vec{u} \times \vec{v}\| = \frac{\sqrt{77}}{2}
+$$
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Üç noktadan geçen düzlem denklemi">
+Uzayda $P(1, 0, 2)$, $Q(2, 1, 0)$ ve $R(0, 2, 1)$ noktalarından geçen düzlemin denklemini bulun.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $P, Q, R$ birer noktadır; sakın noktaların koordinatlarını doğrudan çapraz çarpmaya çalışma! Önce aynı noktadan çıkan iki **kenar vektörü** oluşturmalısın.
+
+**1. Adım — Düzlem içindeki iki vektörü kur:**
+$$
+\overrightarrow{PQ} = Q - P = (1,\; 1,\; -2), \qquad \overrightarrow{PR} = R - P = (-1,\; 2,\; -1)
+$$
+
+**2. Adım — Normal vektörü $\vec{n} = \overrightarrow{PQ} \times \overrightarrow{PR}$ olarak bul:**
+$$
+\vec{n} =
+\begin{vmatrix}
+\hat{i} & \hat{j} & \hat{k} \\
+1 & 1 & -2 \\
+-1 & 2 & -1
+\end{vmatrix}
+= \big(1(-1) - (-2)(2)\big)\hat{i} - \big(1(-1) - (-2)(-1)\big)\hat{j} + \big(1(2) - 1(-1)\big)\hat{k}
+$$
+$$
+\vec{n} = (3,\; 3,\; 3)
+$$
+Normal vektörü yönünü bozmadan sadeleştirebiliriz: $\vec{n}_0 = (1, 1, 1)$.
+
+**3. Adım — $P(1, 0, 2)$ noktasını düzlem denklemine yerleştir:**
+$$
+1(x - 1) + 1(y - 0) + 1(z - 2) = 0 \implies x + y + z = 3
+$$
+
+**Kontrol:** $P$: $1+0+2=3$, $Q$: $2+1+0=3$, $R$: $0+2+1=3$. Üç nokta da denklemi sağlıyor! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Standart baz vektörleri için $\hat{j} \times \hat{i}$ çapraz çarpımı aşağıdakilerden hangisine eşittir?"
+  options={["k", "-k", "0", "i + j"]}
+  answer={1}
+  explanation="Sağ el kuralına göre $\hat{i} \times \hat{j} = \hat{k}$'dir. Çapraz çarpım ters değişmeli olduğundan $\hat{j} \times \hat{i} = -(\hat{i} \times \hat{j}) = -\hat{k}$ olur."
+/>
+
+<NumericQuestion
+  question="$\|\vec{u}\| = 4$, $\|\vec{v}\| = 5$ ve aralarındaki açı $\theta = 30^\circ$ olduğuna göre bu iki vektörün oluşturduğu paralelkenarın alanı kaçtır?"
+  answer={10}
+  tolerance={0.02}
+  unit=""
+  hint="Paralelkenarın alanı $\|\vec{u} \times \vec{v}\| = \|\vec{u}\|\|\vec{v}\|\sin\theta$ formülüyle bulunur ($\sin 30^\circ = 0{,}5$)."
+  explanation="$\text{Alan} = 4 \cdot 5 \cdot \sin 30^\circ = 20 \cdot 0{,}5 = 10$."
+/>
+
+<NumericQuestion
+  question="Normal vektörü $\vec{n} = (2, -1, 3)$ olan ve $P_0(1, 4, 2)$ noktasından geçen düzlemin $2x - y + 3z = D$ denklemindeki $D$ sabit terimi kaçtır?"
+  answer={4}
+  tolerance={0.02}
+  unit=""
+  hint="Düzlem üzerindeki $P_0(1, 4, 2)$ noktası $2x - y + 3z = D$ denklemini sağlamalıdır."
+  explanation="$D = 2(1) - 1(4) + 3(2) = 2 - 4 + 6 = 4$."
+/>
+
+## Özet
+
+- **Çapraz çarpım** $\vec{u} \times \vec{v}$, $\mathbb{R}^3$'te hem $\vec{u}$'ya hem $\vec{v}$'ye dik yeni bir vektör üretir ve ters değişmelidir: $\vec{v} \times \vec{u} = -(\vec{u} \times \vec{v})$.
+- Uzunluğu $\|\vec{u} \times \vec{v}\| = \|\vec{u}\|\|\vec{v}\|\sin\theta$ **paralelkenarın alanını**, yarısı ise **üçgenin alanını** verir; paralel vektörlerde sonuç $\vec{0}$'dır.
+- Uzayda $P_0(x_0, y_0, z_0)$ noktasından geçen ve normali $\vec{n} = (A, B, C)$ olan düzlem $A(x - x_0) + B(y - y_0) + C(z - z_0) = 0$ denklemiyle tanımlanır.

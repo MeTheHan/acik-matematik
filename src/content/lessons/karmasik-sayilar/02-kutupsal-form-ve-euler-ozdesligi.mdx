@@ -1,0 +1,175 @@
+---
+title: "Kutupsal Form ve Euler Özdeşliği"
+description: Karmaşık sayıların kutupsal (trigonometrik) ve üstel gösterimi, çarpma-bölmenin dönme geometrisi, Euler formülü ve Euler özdeşliği.
+unit: karmasik-sayilar
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - Bir karmaşık sayıyı kartezyen $a + bi$ biçiminden kutupsal $r(\cos\theta + i\sin\theta)$ ve üstel $re^{i\theta}$ biçimine dönüştürmek
+  - Kutupsal biçimde çarpma ve bölme yaparken modüllerin çarpılıp bölündüğünü, argümanların ise toplandığını ve çıkarıldığını uygulamak
+  - Euler formülü $e^{i\theta} = \cos\theta + i\sin\theta$ üzerinden matematiğin en ünlü eşitliği olan Euler özdeşliğini ($e^{i\pi} + 1 = 0$) yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EulerIdentitySim from '../../../components/sims/EulerIdentitySim.astro';
+
+## Bir gemiye rota verirken neden açı ve mesafe kullanılır?
+
+Bir kaptana limandan adaya giderken "$3$ mil doğuya, $4$ mil kuzeye git" diyebilirsin; bu **kartezyen** tariftir. Ama çoğu zaman "$53{,}1^\circ$ yönünde $5$ mil ilerle" demek çok daha doğaldır; işte bu **kutupsal** bakış açısıdır!
+
+Karmaşık sayılarda toplama için kartezyen biçim ($a + bi$) harikadır. Fakat çarpma, bölme ve kuvvet almada kutupsal form mucize yaratır: **uzunlukları çarp, açıları topla!** Bu fikrin zirvesinde ise matematiğin beş temel sabitini tek denklemde buluşturan **Euler özdeşliği** vardır.
+
+### Kartezyen Biçimden Kutupsal Forma Geçiş
+
+Sıfırdan farklı herhangi bir $z = a + bi$ vektörünü iki bilgi eksiksiz tanımlar:
+- **Modül:** $r = |z| = \sqrt{a^2 + b^2}$
+- **Esas argüman ($\text{Arg}(z)$):** Pozitif gerçel eksenden saat yönünün tersine ölçülen $\theta \in [0, 2\pi)$ açısı.
+
+$a = r\cos\theta$ ve $b = r\sin\theta$ olduğundan $z$'yi **kutupsal biçimde** şöyle yazarız:
+
+$$
+z = r(\cos\theta + i\sin\theta) = r\,\text{cis}\,\theta
+$$
+
+### Kutupsal Çarpma ve Bölmenin Geometrisi
+
+$z_1 = r_1\,\text{cis}\,\theta_1$ ve $z_2 = r_2\,\text{cis}\,\theta_2$ sayılarını çarpıp kosinüs-sinüs toplam formüllerini uyguladığında çok temiz bir sonuç çıkar:
+
+$$
+z_1 \cdot z_2 = r_1 r_2 \,\text{cis}(\theta_1 + \theta_2), \qquad \frac{z_1}{z_2} = \frac{r_1}{r_2}\,\text{cis}(\theta_1 - \theta_2)
+$$
+
+Yani $z_2$ ile çarpmak, vektörü $r_2$ kat uzatıp $\theta_2$ kadar döndürmektir!
+
+### Euler Formülü ve Matematiğin En Güzel Denklemi
+
+Leonhard Euler, üstel fonksiyon ile trigonometri arasında muhteşem bir köprü kurdu. Radyan cinsinden $\theta$ için **Euler formülü** şöyledir:
+
+$$
+e^{i\theta} = \cos\theta + i\sin\theta
+$$
+
+Böylece her karmaşık sayı **$z = r e^{i\theta}$** (**üstel biçim**) olarak yazılır ve $e^{i\theta_1} \cdot e^{i\theta_2} = e^{i(\theta_1 + \theta_2)}$ kuralı açı toplamayı tek hamlede açıklar. $\theta = \pi$ ($180^\circ$) koyduğunda $e^{i\pi} = \cos\pi + i\sin\pi = -1$ çıkar, yani:
+
+$$
+e^{i\pi} + 1 = 0
+$$
+
+Analizin tabanı $e$, sanal birim $i$, geometrinin sembolü $\pi$, $1$ ve $0$ tek eşitlikte birleşir!
+
+| Kartezyen ($a + bi$) | Modül ($r$) | Esas Argüman ($\theta$) | Kutupsal ($r\,\text{cis}\,\theta$) | Euler Biçimi ($re^{i\theta}$) |
+| :---: | :---: | :---: | :---: | :---: |
+| $1$ | $1$ | $0^\circ$ ($0$) | $\text{cis}\,0^\circ$ | $e^{i \cdot 0}$ |
+| $i$ | $1$ | $90^\circ$ ($\pi/2$) | $\text{cis}\,90^\circ$ | $e^{i\pi/2}$ |
+| $-1$ | $1$ | $180^\circ$ ($\pi$) | $\text{cis}\,180^\circ$ | $e^{i\pi}$ |
+| $1 + i$ | $\sqrt{2}$ | $45^\circ$ ($\pi/4$) | $\sqrt{2}\,\text{cis}\,45^\circ$ | $\sqrt{2}\,e^{i\pi/4}$ |
+| $\sqrt{3} + i$ | $2$ | $30^\circ$ ($\pi/6$) | $2\,\text{cis}\,30^\circ$ | $2\,e^{i\pi/6}$ |
+| $-1 + \sqrt{3}\,i$ | $2$ | $120^\circ$ ($2\pi/3$) | $2\,\text{cis}\,120^\circ$ | $2\,e^{i2\pi/3}$ |
+
+<Callout type="formul" title="Kutupsal Biçim, Euler Formülü ve İşlemler">
+$$
+z = a + bi = r(\cos\theta + i\sin\theta) = r e^{i\theta} \qquad (r = \sqrt{a^2 + b^2})
+$$
+$$
+z_1 z_2 = r_1 r_2 e^{i(\theta_1 + \theta_2)} \qquad\qquad \frac{z_1}{z_2} = \frac{r_1}{r_2} e^{i(\theta_1 - \theta_2)} \qquad\qquad e^{i\pi} + 1 = 0
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavların iki büyük argüman tuzağı: Bölge kontrolü ve sin–cos yer değişimi!">
+$\tan\theta = \frac{b}{a}$ tek başına açıyı belirlemez: $z = -1 - i$ **3. bölgede** olduğundan esas argüman $45^\circ$ değil $225^\circ$'dir. Ayrıca $3(\sin 20^\circ + i\cos 20^\circ)$ standart kutupsal biçimde değildir; tümler açıyla $3(\cos 70^\circ + i\sin 70^\circ)$ yazılmalıdır!
+</Callout>
+
+## Simülasyonla keşfet: Birim Çemberde Euler Formülü
+
+Aşağıdaki simülasyonda $e^{i\theta}$ hareketini 3 adımda keşfet:
+
+1. **İzdüşümleri oku:** $\theta = 60^\circ$ ($\pi/3$) konumunda turuncu çubuğun $\cos 60^\circ = 0{,}50$, yeşil çubuğun $\sin 60^\circ \approx 0{,}87$ olduğunu gör.
+2. **Sanal eksene ulaş:** **`θ = π/2 (i)`** ile $e^{i\pi/2} = i$ ve **`θ = 3π/2 (−i)`** ile $e^{i3\pi/2} = -i$ eşitliklerini doğrula.
+3. **Euler Özdeşliğini yakala:** **`✨ θ = π (Euler Özdeşliği)`** butonuna bas; vektörün $-1$ noktasına indiğini ve **$e^{i\pi} + 1 = 0$** rozetinin yandığını izle!
+
+<EulerIdentitySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$\theta$ arttıkça $e^{i\theta}$ sayısı büyüyüp sonsuza kaçmaz; aksine yarıçapı $1$ olan çemberin üzerinde sabit hızla döner. Üstel fonksiyonun sanal üsleri doğrudan dönme hareketi üretir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Taylor serisiyle Euler kanıtı ve Fourier analizi">
+Euler formülü rastgele bir tanım değil, **Taylor (Maclaurin) serilerinin** doğal bir sonucudur: $e^x = \sum_{n=0}^{\infty} \frac{x^n}{n!}$ serisinde $x = i\theta$ yazıp çift dereceli terimleri ($i^{2k} = (-1)^k$) ve tek dereceli terimleri ($i^{2k+1} = i(-1)^k$) ayırdığında tam olarak $\cos\theta + i\sin\theta$ serilerini elde edersin. Fizik ve mühendislikte ses, görüntü ve radyo dalgalarını bileşen frekanslarına ayıran **Fourier dönüşümü**, tüm salınımları $e^{i\omega t}$ tabanında ifade ederek diferansiyel denklemleri basit cebire çevirir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kutupsal ve Euler biçimine dönüşüm">
+$z = -2 + 2\sqrt{3}\,i$ karmaşık sayısını kutupsal ($r\,\text{cis}\,\theta$) ve Euler ($re^{i\theta}$) biçiminde yazınız.
+
+<Fragment slot="cozum">
+**1. Adım — Modülü ($r$) hesapla:**
+$$
+r = |z| = \sqrt{(-2)^2 + (2\sqrt{3})^2} = \sqrt{4 + 12} = \sqrt{16} = 4
+$$
+
+**2. Adım — Esas argümanı ($\theta$) bölge kontrolüyle bul:**
+$\cos\theta = \dfrac{-2}{4} = -\dfrac{1}{2}$ ve $\sin\theta = \dfrac{2\sqrt{3}}{4} = \dfrac{\sqrt{3}}{2}$. Kosinüs negatif, sinüs pozitif olduğundan $z$ **2. bölgededir**. Referans açı $60^\circ$ ($\pi/3$) olduğuna göre:
+$$
+\theta = 180^\circ - 60^\circ = 120^\circ = \frac{2\pi}{3}
+$$
+
+**3. Adım — Biçimleri yaz:**
+- Kutupsal biçim: **$z = 4(\cos 120^\circ + i\sin 120^\circ) = 4\,\text{cis}\,120^\circ$**
+- Euler biçimi: **$z = 4e^{i\frac{2\pi}{3}}$** ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Ters yazılmış kutupsal çarpım">
+$z_1 = 2(\cos 40^\circ + i\sin 40^\circ)$ ve $z_2 = 3(\sin 10^\circ + i\cos 10^\circ)$ olduğuna göre $z_1 \cdot z_2$ çarpımının modülü ve esas argümanı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $z_2$ ifadesinde $\sin 10^\circ$ gerçel kısımda, $\cos 10^\circ$ sanal kısımda verilmiş! Açıları doğrudan $40^\circ + 10^\circ = 50^\circ$ diye toplarsan tuzağa düşersin.
+
+**1. Adım — $z_2$'yi standart kutupsal forma çevir:**
+$\sin 10^\circ = \cos 80^\circ$ ve $\cos 10^\circ = \sin 80^\circ$ olduğundan:
+$$
+z_2 = 3(\cos 80^\circ + i\sin 80^\circ) = 3\,\text{cis}\,80^\circ
+$$
+
+**2. Adım — Modülleri çarp, argümanları topla:**
+$$
+z_1 \cdot z_2 = (2 \cdot 3)\,\text{cis}(40^\circ + 80^\circ) = 6\,\text{cis}\,120^\circ
+$$
+
+Sonuç olarak modül **$|z_1 \cdot z_2| = 6$**, esas argüman ise **$120^\circ$** ($\frac{2\pi}{3}$) bulunur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$z = -1 - i$ karmaşık sayısının esas argümanı $\text{Arg}(z)$ kaç derecedir?"
+  options={["45°", "135°", "225°", "315°"]}
+  answer={2}
+  explanation="$a = -1 < 0$ ve $b = -1 < 0$ olduğundan $z$ 3. bölgededir. Referans açı $45^\circ$ olduğu için esas argüman $180^\circ + 45^\circ = 225^\circ$ olur."
+/>
+
+<NumericQuestion
+  question="$z_1 = 4e^{i\frac{\pi}{6}}$ ve $z_2 = 5e^{i\frac{\pi}{3}}$ karmaşık sayılarının çarpımının modülü $|z_1 \cdot z_2|$ kaçtır?"
+  answer={20}
+  tolerance={0.02}
+  unit=""
+  hint="Çarpımın modülü, modüllerin çarpımına eşittir: $|z_1 \cdot z_2| = |z_1|\cdot|z_2|$."
+  explanation="$|z_1| = 4$ ve $|z_2| = 5$ olduğundan $|z_1 \cdot z_2| = 4 \cdot 5 = 20$."
+/>
+
+<NumericQuestion
+  question="$z_1 = 6\,\text{cis}\,155^\circ$ ve $z_2 = 2\,\text{cis}\,35^\circ$ ise $\frac{z_1}{z_2}$ bölümünün esas argümanı kaç derecedir?"
+  answer={120}
+  tolerance={0.02}
+  unit="°"
+  hint="Kutupsal bölmede payın argümanından paydanın argümanı çıkarılır."
+  explanation="$\text{Arg}\left(\frac{z_1}{z_2}\right) = 155^\circ - 35^\circ = 120^\circ$."
+/>
+
+## Özet
+
+- Her sıfırdan farklı karmaşık sayı $z = r(\cos\theta + i\sin\theta) = r e^{i\theta}$ biçiminde yazılır; açı bulunurken mutlaka noktanın bulunduğu **bölge** kontrol edilmelidir.
+- Kutupsal biçimde çarpma **modülleri çarpar, açıları toplar**; bölme ise **modülleri böler, açıları çıkarır**.
+- **Euler formülü** $e^{i\theta} = \cos\theta + i\sin\theta$, $\theta = \pi$ için matematiğin en ikonik eşitliği olan **$e^{i\pi} + 1 = 0$** özdeşliğini verir.

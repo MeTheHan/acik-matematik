@@ -1,0 +1,184 @@
+---
+title: "Özdeğerler, Özvektörler ve Köşegenleştirme"
+description: "Doğrusal dönüşümler altında yönünü koruyan özel doğrultular (özvektörler), ölçekleme çarpanları (özdeğerler), karakteristik polinom det(A - λI) = 0, iz-determinant kısayolları ve matris köşegenleştirme A = P D P⁻¹."
+unit: lineer-cebir
+order: 3
+duration: 22
+level: İleri
+objectives:
+  - "A·v = λ·v denklemini geometrik olarak yönü koruyan vektörler ve ölçekleme çarpanları biçiminde yorumlamak"
+  - "Karakteristik denklem det(A - λI) = 0 yardımıyla 2x2 matrislerin özdeğer ve özvektörlerini bulmak"
+  - "Köşegenleştirme A = P D P⁻¹ ile matrisin yüksek kuvvetlerini Aᵏ hızla hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EigenVectorSim from '../../../components/sims/EigenVectorSim.astro';
+
+## Her şey dönerken ve bükülürken yönünü hiç bozmayan sihirli eksenler var mıdır?
+
+Elindeki bir dünya küresini çevirdiğini düşün: kıtalar, okyanuslar, şehirler her şey yer değiştirir; ama **Kuzey-Güney dönme ekseni** üzerindeki noktalar doğrultusunu milim bile bozmaz! İşte lineer cebirde bir $A$ doğrusal dönüşümünün tüm karmaşıklığını tek bakışta açığa çıkaran gizli iskelet, bu "yönünü değiştirmeyen özel doğrultulardır".
+
+Sıfırdan farklı bir $\vec{v}$ vektörü $A$ matrisiyle çarpıldığında kendi doğrusu üzerinde kalıyor — yani sadece bir $\lambda$ gerçel sayısı kadar uzayıp kısalıyor veya tam tersine dönüyorsa — bu vektöre $A$'nın **özvektörü (eigenvector)**, $\lambda$ sayısına ise ona karşılık gelen **özdeğeri (eigenvalue)** denir:
+
+$$
+A\vec{v} = \lambda\vec{v} \qquad (\vec{v} \neq \vec{0})
+$$
+
+Bu tek denklem; Google'ın ilk arama motoru algoritması **PageRank**'ten kuantum mekaniğindeki enerji seviyelerine, köprülerin rezonans frekanslarından yapay zekâdaki **Temel Bileşen Analizi (PCA)** yöntemine kadar modern bilimin en kritik araçlarının temelidir.
+
+### Karakteristik Polinom: Özdeğerleri Cebirsel Olarak Yakalamak
+
+$A\vec{v} = \lambda\vec{v}$ eşitliğini tek tarafta toplayalım: $A\vec{v} - \lambda I\vec{v} = \vec{0}$, yani:
+
+$$
+(A - \lambda I)\vec{v} = \vec{0}
+$$
+
+Sıfırdan farklı bir $\vec{v} \neq \vec{0}$ çözümünün var olabilmesi için $(A - \lambda I)$ matrisi **tekil** olmalıdır (çünkü tersi olsaydı her iki yanı tersiyle çarpıp yalnızca $\vec{v} = \vec{0}$ bulurduk!). Bu da bize **karakteristik denklemi** verir:
+
+$$
+\det(A - \lambda I) = 0
+$$
+
+Özellikle $2 \times 2$ bir $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ matrisi için bu denklem muhteşem bir sadeleşmeye uğrar: matrisin **izi** $\operatorname{tr}(A) = a + d$ ve determinantı $\det(A) = ad - bc$ olmak üzere:
+
+$$
+\lambda^2 - \operatorname{tr}(A)\,\lambda + \det(A) = 0
+$$
+
+Kök-katsayı ilişkisi (Vieta) sayesinde **özdeğerlerin toplamı daima izdir**, **çarpımı ise daima determinanttır**!
+
+| Özdeğer / Durum | Geometrik Anlamı ($A\vec{v} = \lambda\vec{v}$) | $2 \times 2$ Örnek Matris |
+| :--- | :--- | :---: |
+| **$\lambda > 1$** | $\vec{v}$ doğrultusunda uzatma (germe) | $\begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}$ |
+| **$0 < \lambda < 1$** | $\vec{v}$ doğrultusunda sıkıştırma (daraltma) | $\begin{bmatrix} 0{,}5 & 0 \\ 0 & 1 \end{bmatrix}$ |
+| **$\lambda < 0$** | $\vec{v}$ doğrultusunda **ters çevirme** ve ölçekleme | $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ ($\lambda_2 = -1$) |
+| **$\lambda = 0$** | $\vec{v}$ vektörünü orijine ezer ($\det A = 0$, tekil!) | $\begin{bmatrix} 1 & 2 \\ 0{,}5 & 1 \end{bmatrix}$ |
+| **Karmaşık $\lambda \in \mathbb{C}$** | Gerçel özvektör yok; düzlemde saf/spiral **döndürme** | $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ ($\lambda = \pm i$) |
+
+### Köşegenleştirme: Matrisin 100. Kuvvetini Saniyeler İçinde Almak!
+
+Eğer bir $n \times n$ matrisin $n$ tane doğrusal bağımsız özvektörü $\vec{v}_1, \dots, \vec{v}_n$ varsa (örneğin tüm özdeğerler birbirinden farklıysa veya matris simetrikse), bu özvektörleri sütunlarına dizdiğimiz $P$ matrisi ve özdeğerleri köşegenine dizdiğimiz $D$ köşegen matrisiyle **$A = P D P^{-1}$** yazılabilir!
+
+Bunun ödülü büyüktür: $A$'nın $k$. kuvvetini almak istediğinde aradaki $P^{-1}P = I$ çiftleri domino taşları gibi birbirini götürür ve geriye sadece köşegen sayıların $k$. kuvvetini almak kalır:
+
+$$
+A^k = (P D P^{-1})^k = P D^k P^{-1}
+$$
+
+<Callout type="formul" title="Özdeğer, İz-Determinant ve Köşegenleştirme Formülleri">
+$$
+A\vec{v} = \lambda\vec{v} \iff \det(A - \lambda I) = 0
+$$
+$$
+\lambda_1 + \lambda_2 = \operatorname{tr}(A) = a + d \qquad\qquad \lambda_1 \cdot \lambda_2 = \det(A) = ad - bc
+$$
+$$
+A = P D P^{-1} \implies A^k = P D^k P^{-1} \qquad \text{burada } D^k = \begin{bmatrix} \lambda_1^k & 0 \\ 0 & \lambda_2^k \end{bmatrix}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Her kare matris köşegenleştirilemez ve özvektör sıfır olamaz!">
+İki önemli noktaya dikkat et: Birincisi, $\vec{v} = \vec{0}$ her zaman $A\vec{0} = \lambda\vec{0}$ eşitliğini sağladığı için **sıfır vektörü asla özvektör kabul edilmez**. İkincisi, tekrarlı özdeğeri olan bazı matrisler (örneğin kesme matrisi $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$) yalnızca tek bir özvektör doğrultusuna sahiptir; 2 bağımsız özvektör üretemediği için **köşegenleştirilemez**!
+</Callout>
+
+## Simülasyonla keşfet: Özvektör Pusulası
+
+Aşağıdaki simülasyonda birim vektör $\vec{v}$'yi $360^\circ$ döndürerek $A\vec{v}$'nin hangi özel açılarda $\vec{v}$ ile aynı doğruya kilitlendiğini 3 adımda keşfet:
+
+1. **Üst üçgen matrisi tara:** **$A = [[3, 1], [0, 2]]$** seçiliyken $\theta$ sürgüsünü yavaşça döndür; tam **$\theta = 0^\circ$** (ve $180^\circ$) açısında $\lambda_1 = 3$ ile, **$\theta = 135^\circ$** (ve $315^\circ$) açısında ise $\lambda_2 = 2$ ile pusulanın **altın renginde parladığını** gör!
+2. **Simetrik matrisin dik özvektörleri:** **$A = [[2, 1], [1, 2]]$** butonuna bas; özvektörlerin tam **$\theta = 45^\circ$** ($\lambda_1 = 3$) ve **$\theta = 135^\circ$** ($\lambda_2 = 1$) açılarında, yani birbirine **tam $90^\circ$ dik** olduğunu doğrula!
+3. **Negatif özdeğer vektörü ters çevirir:** **$A = [[1, 2], [2, 1]]$** seçeneğine geçip $\theta = 135^\circ$'ye git; $A\vec{v}$'nin $\vec{v}$ ile aynı doğru üzerinde ama **tam zıt yönde** ($\lambda_2 = -1$) uzandığını gözlemle!
+
+<EigenVectorSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Simetrik matrislerde ($A = A^T$) özvektörler her zaman birbirine **diktir** ($45^\circ$ ve $135^\circ$ arasındaki fark tam $90^\circ$)! Üstelik $\lambda$ negatif olduğunda $A\vec{v}$ yine özdoğru üzerinde kalır, sadece oku $180^\circ$ ters çevrilir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Spektral Teorem ve Tekil Değer Ayrışımı (SVD)">
+Gerçel **simetrik** her $n \times n$ matrisin tüm özdeğerleri gerçeldir ve karşılık gelen özvektörleri birbirine dik (ortogonal) seçilebilir; bu **Spektral Teorem** sayesinde $A = Q \Lambda Q^T$ biçiminde ortogonal köşegenleştirme yapılır. Peki matris kare bile değilse ($m \times n$)? O zaman $A^T A$'nın özdeğer ve özvektörlerinden kurulan **Tekil Değer Ayrışımı (SVD: $A = U \Sigma V^T$)** devreye girer; görüntü sıkıştırma, öneri sistemleri ve veri bilimindeki boyut indirgeme (PCA) algoritmalarının tamamı SVD üzerinde yükselir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): 2×2 matrisin özdeğer ve özvektörleri">
+$A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$ matrisinin özdeğerlerini ve özvektörlerini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Karakteristik denklemi kur:**
+$\operatorname{tr}(A) = 4 + 3 = 7$ ve $\det(A) = 4(3) - 1(2) = 10$ olduğundan:
+$$
+\lambda^2 - 7\lambda + 10 = 0 \implies (\lambda - 5)(\lambda - 2) = 0
+$$
+Özdeğerler: **$\lambda_1 = 5$** ve **$\lambda_2 = 2$**.
+
+**2. Adım — $\lambda_1 = 5$ için özvektörü bul:**
+$(A - 5I)\vec{v} = \vec{0} \implies \begin{bmatrix} -1 & 1 \\ 2 & -2 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \implies -x + y = 0 \implies y = x$.
+Öyleyse $\vec{v}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}$ (ve sıfırdan farklı her katı).
+
+**3. Adım — $\lambda_2 = 2$ için özvektörü bul:**
+$(A - 2I)\vec{v} = \vec{0} \implies \begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \implies 2x + y = 0 \implies y = -2x$.
+Öyleyse $\vec{v}_2 = \begin{bmatrix} 1 \\ -2 \end{bmatrix}$.
+
+**Kontrol:** $A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 5 \\ 5 \end{bmatrix} = 5\begin{bmatrix} 1 \\ 1 \end{bmatrix}$ ve $A\begin{bmatrix} 1 \\ -2 \end{bmatrix} = \begin{bmatrix} 2 \\ -4 \end{bmatrix} = 2\begin{bmatrix} 1 \\ -2 \end{bmatrix}$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Köşegenleştirmeyle A⁵ hesaplamak">
+$A = \begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$ matrisi için $A^5$ matrisini köşegenleştirme ($A^5 = P D^5 P^{-1}$) yardımıyla hesapla.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $A^5$'i bulmak için matrisin elemanlarının tek tek 5. kuvvetini almak kesinlikle yanlıştır! Köşegen dışı eleman ($1$) her çarpımda birikerek büyür.
+
+**1. Adım — Özdeğerler ve özvektörler:**
+$A$ üst üçgen olduğundan özdeğerler doğrudan köşegendedir: $\lambda_1 = 2$ ve $\lambda_2 = 1$.
+- $\lambda_1 = 2$: $(A - 2I) = \begin{bmatrix} 0 & 1 \\ 0 & -1 \end{bmatrix} \implies y = 0 \implies \vec{v}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$.
+- $\lambda_2 = 1$: $(A - I) = \begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix} \implies x + y = 0 \implies \vec{v}_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}$.
+
+**2. Adım — $P$, $D$ ve $P^{-1}$ matrislerini yaz:**
+$$
+P = \begin{bmatrix} 1 & 1 \\ 0 & -1 \end{bmatrix}, \qquad D = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}, \qquad P^{-1} = \begin{bmatrix} 1 & 1 \\ 0 & -1 \end{bmatrix}
+$$
+($P$'nin tersi kendisi çıktı!)
+
+**3. Adım — $A^5 = P D^5 P^{-1}$ çarpımını hesapla:**
+$$
+A^5 = \begin{bmatrix} 1 & 1 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 2^5 & 0 \\ 0 & 1^5 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 0 & -1 \end{bmatrix} = \begin{bmatrix} 32 & 1 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 0 & -1 \end{bmatrix} = \begin{bmatrix} 32 & 31 \\ 0 & 1 \end{bmatrix}
+$$
+
+**Kontrol:** $A^2 = \begin{bmatrix} 4 & 3 \\ 0 & 1 \end{bmatrix}$, $A^3 = \begin{bmatrix} 8 & 7 \\ 0 & 1 \end{bmatrix}$... genel desen $\begin{bmatrix} 2^k & 2^k - 1 \\ 0 & 1 \end{bmatrix}$, $k = 5$ için tam $\begin{bmatrix} 32 & 31 \\ 0 & 1 \end{bmatrix}$! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir $2 \times 2$ matrisin özdeğerleri $\lambda_1 = 6$ ve $\lambda_2 = -2$'dir. Bu matrisin izi ($\operatorname{tr}(A)$) ve determinantı ($\det(A)$) sırasıyla kaçtır?"
+  options={["İz = 4, det = −12", "İz = −12, det = 4", "İz = 8, det = 12", "İz = 4, det = 12"]}
+  answer={0}
+  explanation="Özdeğerlerin toplamı izi ($\operatorname{tr}(A) = 6 + (-2) = 4$), çarpımı ise determinantı ($\det(A) = 6 \cdot (-2) = -12$) verir."
+/>
+
+<NumericQuestion
+  question="$A = \begin{bmatrix} 5 & 2 \\ 2 & 5 \end{bmatrix}$ simetrik matrisinin **en büyük özdeğeri** kaçtır?"
+  answer={7}
+  tolerance={0.05}
+  unit=""
+  hint="$\lambda^2 - 10\lambda + (25 - 4) = 0 \implies \lambda^2 - 10\lambda + 21 = 0$ denklemini çöz."
+  explanation="$(\lambda - 7)(\lambda - 3) = 0$ olduğundan özdeğerler $7$ ve $3$'tür. En büyük özdeğer $7$'dir."
+/>
+
+<NumericQuestion
+  question="$A$ matrisinin bir özdeğeri $\lambda = 3$ olduğuna göre $A^4$ matrisinin karşılık gelen özdeğeri kaçtır?"
+  answer={81}
+  tolerance={0.05}
+  unit=""
+  hint="$A\vec{v} = \lambda\vec{v}$ ise $A^k\vec{v} = \lambda^k\vec{v}$ olur."
+  explanation="$A^4\vec{v} = 3^4\vec{v} = 81\vec{v}$ olduğundan karşılık gelen özdeğer $81$'dir."
+/>
+
+## Özet
+
+- **Özvektör** ($\vec{v} \neq \vec{0}$), $A$ dönüşümü altında doğrultusunu koruyan özel vektördür: $A\vec{v} = \lambda\vec{v}$.
+- Özdeğerler **karakteristik denklem** $\det(A - \lambda I) = 0$ ile bulunur; $2 \times 2$ matrislerde $\lambda_1 + \lambda_2 = \operatorname{tr}(A)$ ve $\lambda_1\lambda_2 = \det(A)$ kısayolları her zaman geçerlidir.
+- Bağımsız özvektörlere sahip matrisler **$A = P D P^{-1}$** biçiminde **köşegenleştirilir**; böylece $A^k = P D^k P^{-1}$ ile matris kuvvetleri anında hesaplanır.

@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { mathHtml } from '../utils/math';
+import { url } from '../utils/paths';
+
+const sections = [
+  {
+    title: '🧠 Mantık ve Kümeler',
+    items: [
+      { name: 'Koşullu Önerme & De Morgan', eq: '$p \\Rightarrow q \\equiv p’ \\vee q, \\qquad (p \\wedge q)’ \\equiv p’ \\vee q’$', lesson: 'mantik-ve-kumeler/01-onermeler-ve-baglaclar' },
+      { name: 'İçerme–Dışlama & Alt Küme', eq: '$s(A \\cup B) = s(A) + s(B) - s(A \\cap B), \\qquad |\\mathcal{P}(A)| = 2^n$', lesson: 'mantik-ve-kumeler/03-kumeler-ve-venn-diyagramlari' },
+    ],
+  },
+  {
+    title: '🔢 Sayı Sistemleri ve Sayılar Teorisi',
+    items: [
+      { name: 'Pozitif Bölen Sayısı (PBS)', eq: '$N = p_1^{a_1} p_2^{a_2}\\cdots \\implies \\text{PBS} = (a_1+1)(a_2+1)\\cdots$', lesson: 'sayilar-ve-bolunebilme/02-asal-sayilar-ve-bolunebilme' },
+      { name: 'EBOB · EKOK & Modüler Denklik', eq: '$\\text{EBOB}(a,b)\\cdot\\text{EKOK}(a,b) = a\\cdot b, \\qquad a \\equiv b \\pmod m$', lesson: 'sayilar-ve-bolunebilme/03-ebob-ekok-ve-moduler-aritmetik' },
+    ],
+  },
+  {
+    title: '⚖️ Denklemler, Eşitsizlikler ve Mutlak Değer',
+    items: [
+      { name: 'İkinci Derece Kök Formülü', eq: '$\\Delta = b^2 - 4ac, \\qquad x_{1,2} = \\dfrac{-b \\pm \\sqrt{\\Delta}}{2a}$', lesson: 'denklemler-ve-esitsizlikler/02-ikinci-derece-denklemler-ve-diskriminant' },
+      { name: 'Vieta Kökler Toplamı & Çarpımı', eq: '$x_1 + x_2 = -\\dfrac{b}{a}, \\qquad x_1 \\cdot x_2 = \\dfrac{c}{a}$', lesson: 'denklemler-ve-esitsizlikler/02-ikinci-derece-denklemler-ve-diskriminant' },
+      { name: 'Mutlak Değer Aralık & Üçgen Eşitsizliği', eq: '$|x - c| < r \\iff c - r < x < c + r, \\qquad |a+b| \\le |a| + |b|$', lesson: 'denklemler-ve-esitsizlikler/03-esitsizlikler-ve-mutlak-deger' },
+    ],
+  },
+  {
+    title: '📈 Fonksiyonlar ve Dönüşümler',
+    items: [
+      { name: 'Bileşke & Ters Fonksiyon', eq: '$(f \\circ g)(x) = f(g(x)), \\qquad (f \\circ g)^{-1} = g^{-1} \\circ f^{-1}$', lesson: 'fonksiyonlar/02-bileske-ve-ters-fonksiyon' },
+      { name: 'Genel Grafik Dönüşümü', eq: '$y = a \\cdot f(x - h) + k$', lesson: 'fonksiyonlar/03-grafik-oteleme-simetri-ve-olcekleme' },
+    ],
+  },
+  {
+    title: '🎢 Polinomlar ve Parabol',
+    items: [
+      { name: 'Kalan Teoremi & Katsayılar Toplamı', eq: '$P(x) \\div (x-a) \\to \\text{Kalan} = P(a), \\quad \\text{Sabit} = P(0), \\quad \\text{Top.} = P(1)$', lesson: 'polinomlar-ve-parabol/01-polinomlar-ve-kalan-teoremi' },
+      { name: 'Parabol Tepe Noktası', eq: '$r = -\\dfrac{b}{2a}, \\qquad k = f(r), \\qquad y = a(x - r)^2 + k$', lesson: 'polinomlar-ve-parabol/03-parabol-tepe-noktasi-ve-optimizasyon' },
+    ],
+  },
+  {
+    title: '🪵 Üstel ve Logaritmik Fonksiyonlar',
+    items: [
+      { name: 'Logaritma Özellikleri & Taban Değişimi', eq: '$\\log_a(xy) = \\log_a x + \\log_a y, \\qquad \\log_a b = \\dfrac{\\ln b}{\\ln a}$', lesson: 'ustel-ve-logaritma/02-logaritma-ozellikleri-ve-taban-degisimi' },
+      { name: 'Euler Sayısı & Sürekli Bileşik Büyüme', eq: '$e = \\lim_{n\\to\\infty}\\left(1+\\dfrac{1}{n}\\right)^n, \\qquad A(t) = P_0 e^{rt}$', lesson: 'ustel-ve-logaritma/01-ustel-fonksiyon-ve-euler-sayisi' },
+    ],
+  },
+  {
+    title: '📐 Trigonometri ve Birim Çember',
+    items: [
+      { name: 'Pisagor & Toplam–Fark Özdeşlikleri', eq: '$\\sin^2\\theta + \\cos^2\\theta = 1, \\qquad \\sin(\\alpha\\pm\\beta) = \\sin\\alpha\\cos\\beta \\pm \\cos\\alpha\\sin\\beta$', lesson: 'trigonometri/02-toplam-fark-yarim-aci-ozdeslikleri' },
+      { name: 'Sinüs ve Kosinüs Teoremleri', eq: '$\\dfrac{a}{\\sin A} = \\dfrac{b}{\\sin B} = 2R, \\qquad c^2 = a^2 + b^2 - 2ab\\cos C$', lesson: 'trigonometri/03-ters-trigonometri-sinus-kosinus-teoremleri' },
+    ],
+  },
+  {
+    title: '🌀 Diziler, Seriler ve Yakınsaklık',
+    items: [
+      { name: 'Aritmetik & Geometrik Dizi', eq: '$a_n = a_1 + (n-1)d, \\qquad g_n = g_1 r^{n-1}$', lesson: 'diziler-ve-seriler/01-aritmetik-ve-geometrik-diziler' },
+      { name: 'Sonsuz Geometrik Seri & Taylor', eq: '$S_\\infty = \\dfrac{a_1}{1 - r}\\ (|r|<1), \\qquad f(x) = \\sum_{n=0}^{\\infty}\\dfrac{f^{(n)}(a)}{n!}(x-a)^n$', lesson: 'diziler-ve-seriler/02-sonsuz-seriler-ve-zeno-paradoksu' },
+    ],
+  },
+  {
+    title: '🎲 Permütasyon, Kombinasyon ve Olasılık',
+    items: [
+      { name: 'Permütasyon, Kombinasyon & Binom', eq: '$P(n,r) = \\dfrac{n!}{(n-r)!}, \\qquad C(n,r) = \\dfrac{n!}{r!(n-r)!}$', lesson: 'sayma-ve-olasilik/01-sayma-ilkesi-permutasyon-ve-kombinasyon' },
+      { name: 'Bayes Teoremi', eq: '$P(A\\mid B) = \\dfrac{P(B\\mid A)\\,P(A)}{P(B)}$', lesson: 'sayma-ve-olasilik/03-kosullu-olasilik-ve-bayes-teoremi' },
+    ],
+  },
+  {
+    title: '🌌 Karmaşık Sayılar',
+    items: [
+      { name: 'Euler Formülü & Özdeşliği', eq: '$z = r e^{i\\theta} = r(\\cos\\theta + i\\sin\\theta), \\qquad e^{i\\pi} + 1 = 0$', lesson: 'karmasik-sayilar/02-kutupsal-form-ve-euler-ozdesligi' },
+      { name: 'De Moivre Teoremi', eq: '$(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)$', lesson: 'karmasik-sayilar/03-de-moivre-teoremi-ve-birligin-kokleri' },
+    ],
+  },
+  {
+    title: '🔺 Üçgenler, Benzerlik ve Çokgenler',
+    items: [
+      { name: 'Pisagor & Öklid Bağıntıları', eq: '$a^2 + b^2 = c^2, \\qquad h^2 = p\\cdot k, \\qquad a^2 = p\\cdot c$', lesson: 'ucgenler-ve-cokgenler/01-pisagor-ve-oklid-bagintilari' },
+      { name: 'Benzerlik Alan Oranı & Çokgen İç Açı', eq: '$\\dfrac{A_1}{A_2} = k^2, \\qquad \\Sigma_{\\text{iç}} = (n - 2)\\cdot 180^\\circ$', lesson: 'ucgenler-ve-cokgenler/02-benzerlik-ve-thales-teoremi' },
+    ],
+  },
+  {
+    title: '⭕ Çember, Daire ve Yaylar',
+    items: [
+      { name: 'Kuvvet Teoremi (İç Kiriş & Teğet–Kesen)', eq: '$PA\\cdot PB = PC\\cdot PD, \\qquad PT^2 = PA\\cdot PB$', lesson: 'cember-ve-daire/02-kirisler-tegetler-ve-kuvvet-teoremi' },
+      { name: 'Yay Uzunluğu & Daire Dilimi Alanı', eq: '$L = \\dfrac{\\alpha}{360^\\circ}\\cdot 2\\pi r, \\qquad A = \\dfrac{\\alpha}{360^\\circ}\\cdot \\pi r^2$', lesson: 'cember-ve-daire/03-daire-alani-yay-uzunlugu-ve-pi' },
+    ],
+  },
+  {
+    title: '🧭 Analitik Geometri ve Konikler',
+    items: [
+      { name: 'Nokta–Doğru Uzaklığı & Diklik', eq: '$d = \\dfrac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}, \\qquad m_1 \\cdot m_2 = -1$', lesson: 'analitik-geometri/01-dogru-analitigi-egim-ve-uzaklik' },
+      { name: 'Elips & Hiperbol Standart Denklemleri', eq: '$\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 1\\ (c^2=a^2-b^2), \\qquad \\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 1\\ (c^2=a^2+b^2)$', lesson: 'analitik-geometri/02-cember-ve-elips-denklemleri' },
+    ],
+  },
+  {
+    title: '🧊 Uzay Geometrisi ve Katı Cisimler',
+    items: [
+      { name: 'Koni, Küre ve Silindir Hacimleri', eq: '$V_{\\text{koni}} = \\dfrac{1}{3}\\pi r^2 h, \\quad V_{\\text{küre}} = \\dfrac{4}{3}\\pi r^3, \\quad V_{\\text{sil}} = \\pi r^2 h$', lesson: 'kati-cisimler/02-silindir-koni-ve-kure-hacmi' },
+      { name: 'Euler Çokyüzlü Formülü', eq: '$V - E + F = 2$', lesson: 'kati-cisimler/03-platonik-cisimler-ve-euler-formulu' },
+    ],
+  },
+  {
+    title: '➡️ Vektörler ve Uzayda Doğru–Düzlem',
+    items: [
+      { name: 'Nokta Çarpım & Açı', eq: '$\\vec{u}\\cdot\\vec{v} = u_x v_x + u_y v_y + u_z v_z = \\|\\vec{u}\\|\\|\\vec{v}\\|\\cos\\theta$', lesson: 'vektorler/02-nokta-carpim-aci-ve-izdusum' },
+      { name: 'Çapraz Çarpım & Paralelkenar Alanı', eq: '$\\|\\vec{u}\\times\\vec{v}\\| = \\|\\vec{u}\\|\\|\\vec{v}\\|\\sin\\theta$', lesson: 'vektorler/03-capraz-carpim-ve-uzayda-duzlem' },
+    ],
+  },
+  {
+    title: '🎯 Limit ve Süreklilik',
+    items: [
+      { name: 'Temel Limitler', eq: '$\\lim_{x\\to 0}\\dfrac{\\sin x}{x} = 1, \\qquad \\lim_{n\\to\\infty}\\left(1+\\dfrac{1}{n}\\right)^n = e$', lesson: 'limit-ve-sureklilik/02-belirsizlikler-ve-sikistirma-teoremi' },
+      { name: 'Süreklilik Şartı', eq: '$\\lim_{x\\to a^-} f(x) = \\lim_{x\\to a^+} f(x) = f(a)$', lesson: 'limit-ve-sureklilik/03-sureklilik-ve-ara-deger-teoremi' },
+    ],
+  },
+  {
+    title: '📉 Türev ve Uygulamaları',
+    items: [
+      { name: 'Türev Tanımı & Zincir Kuralı', eq: '$f’(x) = \\lim_{h\\to 0}\\dfrac{f(x+h)-f(x)}{h}, \\qquad [f(g(x))]’ = f’(g(x))\\cdot g’(x)$', lesson: 'turev-ve-uygulamalari/01-turev-anlik-degisim-ve-teget' },
+      { name: 'Çarpım, Bölüm & L’Hôpital', eq: '$(fg)’ = f’g + fg’, \\qquad \\lim\\dfrac{f}{g} = \\lim\\dfrac{f’}{g’}\\ (0/0,\\ \\infty/\\infty)$', lesson: 'turev-ve-uygulamalari/02-zincir-kurali-ve-lhopital' },
+    ],
+  },
+  {
+    title: '∫ İntegral ve Alan–Hacim Hesabı',
+    items: [
+      { name: 'Kalkülüsün Temel Teoremi & Kısmi İntegrasyon', eq: '$\\int_a^b f(x)\\,dx = F(b) - F(a), \\qquad \\int u\\,dv = uv - \\int v\\,du$', lesson: 'integral-ve-alan/01-riemann-toplamlari-ve-temel-teorem' },
+      { name: 'Dönel Cisim Hacmi (Disk Yöntemi)', eq: '$V = \\pi \\int_a^b [f(x)]^2\\,dx$', lesson: 'integral-ve-alan/03-egriler-arasi-alan-ve-donel-hacim' },
+    ],
+  },
+  {
+    title: '🧮 Lineer Cebir: Matrisler ve Özdeğerler',
+    items: [
+      { name: '2×2 Determinant & Ters Matris', eq: '$\\det A = ad - bc, \\qquad A^{-1} = \\dfrac{1}{ad-bc}\\begin{pmatrix}d & -b\\\\-c & a\\end{pmatrix}$', lesson: 'lineer-cebir/02-determinant-ve-gauss-eliminasyonu' },
+      { name: 'Özdeğer & Karakteristik Denklem', eq: '$A\\vec{v} = \\lambda\\vec{v}, \\qquad \\det(A - \\lambda I) = 0$', lesson: 'lineer-cebir/03-ozdegerler-ozvektorler-ve-kosegenlestirme' },
+    ],
+  },
+  {
+    title: '🏔️ Çok Değişkenli Kalkülüs',
+    items: [
+      { name: 'Gradyan & Yönlü Türev', eq: '$\\nabla f = \\left(\\dfrac{\\partial f}{\\partial x}, \\dfrac{\\partial f}{\\partial y}\\right), \\qquad D_{\\hat{u}} f = \\nabla f \\cdot \\hat{u}$', lesson: 'cok-degiskenli-kalkulus/02-gradyan-vektoru-ve-yonlu-turev' },
+      { name: 'Fubini Çift Katlı İntegral', eq: '$\\iint_R f(x,y)\\,dA = \\int_c^d\\int_a^b f(x,y)\\,dx\\,dy$', lesson: 'cok-degiskenli-kalkulus/03-cift-katli-integral-ve-fubini-teoremi' },
+    ],
+  },
+  {
+    title: '🌊 Diferansiyel Denklemler (ODE)',
+    items: [
+      { name: 'Üstel & Lojistik Büyüme', eq: '$y’ = ky \\Rightarrow y = y_0 e^{kt}, \\qquad y’ = ry\\left(1 - \\dfrac{y}{K}\\right)$', lesson: 'diferansiyel-denklemler/01-yon-alanlari-ve-ayrilabilir-ode' },
+      { name: 'Laplace Dönüşümü', eq: '$\\mathcal{L}\\{f(t)\\} = \\int_0^{\\infty} e^{-st} f(t)\\,dt, \\qquad \\mathcal{L}\\{e^{at}\\} = \\dfrac{1}{s - a}$', lesson: 'diferansiyel-denklemler/03-laplace-donusumu-ve-kararlilik' },
+    ],
+  },
+  {
+    title: '📊 İstatistik ve Olasılık Dağılımları',
+    items: [
+      { name: 'Standart Sapma & z-Skoru', eq: '$\\sigma = \\sqrt{\\dfrac{1}{N}\\sum(x_i - \\mu)^2}, \\qquad z = \\dfrac{x - \\mu}{\\sigma}$', lesson: 'olasilik-istatistik/01-merkezi-egilim-varyans-ve-sapma' },
+      { name: '68–95–99,7 Kuralı & Belirleme Katsayısı', eq: '$\\mu \\pm 1\\sigma\\ (68\\%),\\ \\pm 2\\sigma\\ (95\\%),\\ \\pm 3\\sigma\\ (99{,}7\\%); \\quad R^2 = r^2$', lesson: 'olasilik-istatistik/02-normal-dagilim-ve-merkezi-limit' },
+    ],
+  },
+  {
+    title: '🕸️ Ayrık Matematik ve Graf Teorisi',
+    items: [
+      { name: 'El Sıkışma Lemması & Ağaç Kenar Sayısı', eq: '$\\sum_{v\\in V} \\deg(v) = 2|E|, \\qquad |E_{\\text{ağaç}}| = |V| - 1$', lesson: 'ayrik-matematik-ve-graflar/01-konigsberg-kopruleri-ve-euler-yollari' },
+    ],
+  },
+  {
+    title: '🎵 Fourier Analizi ve Sinyal Matematiği',
+    items: [
+      { name: 'Fourier Dönüşümü & Nyquist Şartı', eq: '$\\hat{f}(\\omega) = \\int_{-\\infty}^{\\infty} f(t) e^{-i\\omega t}\\,dt, \\qquad f_s \\ge 2 f_{\\max}$', lesson: 'fourier-analizi/02-fourier-donusumu-ve-frekans-spektrumu' },
+    ],
+  },
+  {
+    title: '🍩 Soyut Cebir, Topoloji ve Kriptografi',
+    items: [
+      { name: 'RSA Şifreleme & Euler Totient', eq: '$N = pq,\\quad \\varphi(N)=(p-1)(q-1),\\quad C \\equiv M^e,\\quad M \\equiv C^d \\pmod N$', lesson: 'soyut-cebir-ve-topoloji/02-rsa-acik-anahtar-kriptografisi' },
+      { name: 'Topolojik Euler Karakteristiği', eq: '$\\chi = 2 - 2g \\quad (\\text{Küre: } g=0,\\chi=2;\\ \\text{Simit: } g=1,\\chi=0)$', lesson: 'soyut-cebir-ve-topoloji/03-topoloji-kupa-simit-ve-mobius' },
+    ],
+  },
+];
+
+const constants = [
+  ['Pi sayısı (Çevre / Çap)', '$\\pi$', '$3{,}14159265\\dots$'],
+  ['Euler sayısı (Doğal logaritma tabanı)', '$e$', '$2{,}71828182\\dots$'],
+  ['Altın oran', '$\\varphi = (1+\\sqrt{5})/2$', '$1{,}61803398\\dots$'],
+  ['Karekök 2 ve Karekök 3', '$\\sqrt{2},\\ \\sqrt{3}$', '$1{,}4142\\dots,\\quad 1{,}7320\\dots$'],
+  ['Doğal logaritma 2', '$\\ln 2$', '$0{,}693147\\dots$'],
+  ['Radyan – Derece dönüşümü', '$180^\\circ$', '$\\pi\\ \\text{rad} \\quad (1\\ \\text{rad} \\approx 57{,}3^\\circ)$'],
+];
+---
+
+<BaseLayout title="Matematik Formül Kağıdı" description="Lise ve üniversite matematiğinin tüm temel formülleri ve sabitleri tek sayfada.">
+  <div class="container">
+    <div class="top-row">
+      <div>
+        <h1>📋 Matematik Formül Kağıdı</h1>
+        <p class="lead">{sections.length} ünitenin tüm temel matematik denklemleri ve sabitleri tek sayfada. Sınav öncesi yazdırabilir veya PDF olarak kaydedebilirsin.</p>
+      </div>
+      <button class="btn no-print" id="print-btn">🖨️ Yazdır / PDF Kaydet</button>
+    </div>
+
+    <div class="grid">
+      {
+        sections.map((sec) => (
+          <section class="fcard card">
+            <h2>{sec.title}</h2>
+            <ul class="flist">
+              {sec.items.map((it) => (
+                <li>
+                  <div class="fname">
+                    <a href={url(`/ders/${it.lesson}/`)}>{it.name}</a>
+                  </div>
+                  <div class="feq" set:html={mathHtml(it.eq)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="card consts">
+      <h2>⭐ Temel Matematik Sabitleri</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Sabit</th><th>Sembol</th><th>Değer</th></tr></thead>
+          <tbody>
+            {constants.map(([n, s, v]) => (
+              <tr>
+                <td>{n}</td>
+                <td set:html={mathHtml(s)} />
+                <td set:html={mathHtml(v)} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  document.getElementById('print-btn')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .fcard { padding: 1.25rem; }
+  .fcard h2 { margin: 0 0 0.85rem; font-size: 1.08rem; }
+  .flist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .flist li { padding-bottom: 0.65rem; border-bottom: 1px dashed var(--border); }
+  .flist li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fname a { font-size: 0.88rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+  .fname a:hover { text-decoration: underline; }
+  .feq { margin-top: 0.25rem; overflow-x: auto; }
+  .consts { margin-top: 1.5rem; padding: 1.25rem; }
+  .consts h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+  th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); }
+  @media print { .no-print { display: none !important; } }
+</style>

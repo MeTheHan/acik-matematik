@@ -1,0 +1,227 @@
+---
+// Önermeler, Bağlaçlar ve Canlı Doğruluk Tablosu Laboratuvarı
+---
+
+<am-truth class="widget">
+  <div class="widget-header">⚡ Simülasyon: Mantık Kapısı ve Canlı Doğruluk Tablosu</div>
+  <div class="widget-body">
+    <canvas aria-label="Mantık bağlacı şeması ve canlı 4 satırlı doğruluk tablosu"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-toggle="p">p = 1 (Doğru)</button>
+        <button type="button" class="btn-secondary" data-toggle="q">q = 0 (Yanlış)</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-op="and">∧ Ve</button>
+        <button type="button" class="btn-secondary" data-op="or">∨ Veya</button>
+        <button type="button" class="btn-secondary active" data-op="imp">⇒ İse</button>
+        <button type="button" class="btn-secondary" data-op="iff">⇔ Ancak ve Ancak</button>
+        <button type="button" class="btn-secondary" data-op="xor">⊻ Ya da</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">İfade: <b data-r="expr">p ⇒ q</b> = <b data-r="val">0 (Yanlış)</b></span>
+      <span class="readout">Denklik / De Morgan: <b data-r="equiv">p ⇒ q ≡ p' ∨ q</b></span>
+    </div>
+    <p class="sim-note">
+      Sol tarafta aktif girişlerin bağlaçtan geçişini, sağ tarafta ise <b>seçili (p, q) satırının</b> doğruluk tablosundaki yerini izle! Özellikle <b>1 ⇒ 0 ≡ 0</b> durumuna dikkat et.
+    </p>
+  </div>
+</am-truth>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  type OpKey = 'and' | 'or' | 'imp' | 'iff' | 'xor';
+
+  const OPS: Record<OpKey, { sym: string; name: string; equiv: string; eval: (p: number, q: number) => number }> = {
+    and: { sym: '∧', name: 'VE', equiv: "(p ∧ q)' ≡ p' ∨ q'", eval: (p, q) => (p && q ? 1 : 0) },
+    or: { sym: '∨', name: 'VEYA', equiv: "(p ∨ q)' ≡ p' ∧ q'", eval: (p, q) => (p || q ? 1 : 0) },
+    imp: { sym: '⇒', name: 'İSE', equiv: "p ⇒ q ≡ p' ∨ q ≡ q' ⇒ p'", eval: (p, q) => (p === 1 && q === 0 ? 0 : 1) },
+    iff: { sym: '⇔', name: 'ANCAK VE ANCAK', equiv: 'p ⇔ q ≡ (p ⇒ q) ∧ (q ⇒ p)', eval: (p, q) => (p === q ? 1 : 0) },
+    xor: { sym: '⊻', name: 'YA DA', equiv: "p ⊻ q ≡ (p ⇔ q)'", eval: (p, q) => (p !== q ? 1 : 0) },
+  };
+
+  class AmTruth extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let p = 1;
+      let q = 0;
+      let op: OpKey = 'imp';
+      let cv = fitCanvas(canvas, 0.46);
+
+      const pBtn = this.querySelector<HTMLButtonElement>('[data-toggle="p"]')!;
+      const qBtn = this.querySelector<HTMLButtonElement>('[data-toggle="q"]')!;
+      const opBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-op]')];
+
+      const syncButtons = () => {
+        pBtn.textContent = p ? 'p = 1 (Doğru)' : 'p = 0 (Yanlış)';
+        pBtn.classList.toggle('active', p === 1);
+        qBtn.textContent = q ? 'q = 1 (Doğru)' : 'q = 0 (Yanlış)';
+        qBtn.classList.toggle('active', q === 1);
+        opBtns.forEach((b) => b.classList.toggle('active', b.dataset.op === op));
+      };
+
+      pBtn.addEventListener('click', () => { p = p ? 0 : 1; syncButtons(); draw(); });
+      qBtn.addEventListener('click', () => { q = q ? 0 : 1; syncButtons(); draw(); });
+      opBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          op = b.dataset.op as OpKey;
+          syncButtons();
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const def = OPS[op];
+        const res = def.eval(p, q);
+        const splitX = W * 0.54;
+
+        // Sol panel: Mantık Kapısı Devresi
+        const xIn = 46;
+        const yP = H * 0.34;
+        const yQ = H * 0.66;
+        const gateX = splitX * 0.52;
+        const gateY = H * 0.5;
+        const gateW = Math.min(92, splitX * 0.28);
+        const gateH = 68;
+        const xOut = splitX - 36;
+
+        // Tel çizgileri
+        const wire = (x1: number, y1: number, x2: number, y2: number, active: number) => {
+          ctx.save();
+          ctx.strokeStyle = active ? c.success : c.danger;
+          ctx.lineWidth = active ? 3.5 : 2;
+          ctx.setLineDash(active ? [] : [5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        wire(xIn + 18, yP, gateX - gateW / 2, gateY - 14, p);
+        wire(xIn + 18, yQ, gateX - gateW / 2, gateY + 14, q);
+        wire(gateX + gateW / 2, gateY, xOut - 18, gateY, res);
+
+        // Giriş ve çıkış düğümleri
+        const node = (x: number, y: number, label: string, val: number) => {
+          ctx.save();
+          ctx.fillStyle = val ? c.success : c.danger;
+          ctx.beginPath();
+          ctx.arc(x, y, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(val), x, y);
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.fillText(label, x, y - 28);
+          ctx.restore();
+        };
+
+        node(xIn, yP, 'p', p);
+        node(xIn, yQ, 'q', q);
+        node(xOut, gateY, `p ${def.sym} q`, res);
+
+        // Kapı kutusu
+        ctx.save();
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(gateX - gateW / 2, gateY - gateH / 2, gateW, gateH, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 26px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(def.sym, gateX, gateY - 6);
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.fillText(def.name, gateX, gateY + 20);
+        ctx.restore();
+
+        // Ayırıcı çizgi
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(splitX + 4, 16);
+        ctx.lineTo(splitX + 4, H - 16);
+        ctx.stroke();
+
+        // Sağ panel: 4 Satırlı Doğruluk Tablosu
+        const tx = splitX + 18;
+        const tw = W - tx - 16;
+        const ty = 22;
+        const rowH = Math.min(38, (H - 44) / 5);
+        const colW = [tw * 0.25, tw * 0.25, tw * 0.5];
+
+        // Başlık satırı
+        ctx.fillStyle = c.border;
+        ctx.fillRect(tx, ty, tw, rowH);
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('p', tx + colW[0] / 2, ty + rowH / 2);
+        ctx.fillText('q', tx + colW[0] + colW[1] / 2, ty + rowH / 2);
+        ctx.fillText(`p ${def.sym} q`, tx + colW[0] + colW[1] + colW[2] / 2, ty + rowH / 2);
+
+        const rows: [number, number][] = [[1, 1], [1, 0], [0, 1], [0, 0]];
+        rows.forEach(([rp, rq], idx) => {
+          const ry = ty + (idx + 1) * rowH;
+          const rval = def.eval(rp, rq);
+          const isActive = rp === p && rq === q;
+
+          ctx.fillStyle = isActive ? (rval ? 'rgba(34, 197, 94, 0.22)' : 'rgba(239, 68, 68, 0.22)') : (idx % 2 === 0 ? c.surface : c.bg);
+          ctx.fillRect(tx, ry, tw, rowH);
+
+          if (isActive) {
+            ctx.strokeStyle = rval ? c.success : c.danger;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(tx + 1, ry + 1, tw - 2, rowH - 2);
+          }
+
+          ctx.fillStyle = isActive ? c.text : c.muted;
+          ctx.font = isActive ? 'bold 13px system-ui, sans-serif' : '12px system-ui, sans-serif';
+          ctx.fillText(String(rp), tx + colW[0] / 2, ry + rowH / 2);
+          ctx.fillText(String(rq), tx + colW[0] + colW[1] / 2, ry + rowH / 2);
+          ctx.fillStyle = rval ? c.success : c.danger;
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.fillText(String(rval), tx + colW[0] + colW[1] + colW[2] / 2, ry + rowH / 2);
+        });
+
+        // Dış çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx, ty, tw, rowH * 5);
+
+        out('expr').textContent = `p ${def.sym} q`;
+        out('val').textContent = res ? '1 (Doğru ✓)' : '0 (Yanlış ✗)';
+        out('equiv').textContent = def.equiv;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      syncButtons();
+      draw();
+    }
+  }
+  if (!customElements.get('am-truth')) customElements.define('am-truth', AmTruth);
+</script>
+
+<style>
+  am-truth { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

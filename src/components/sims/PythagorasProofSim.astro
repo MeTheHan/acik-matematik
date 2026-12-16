@@ -1,0 +1,215 @@
+---
+// Pisagor (a² + b² = c²) ve Öklid (h² = p·k, a² = p·c, b² = k·c) Görsel Alan İspatı Simülasyonu
+---
+
+<am-pyth class="widget">
+  <div class="widget-header">📐 Simülasyon: Pisagor ve Öklid'in Kare Alan İspatı</div>
+  <div class="widget-body">
+    <canvas aria-label="Dik üçgenin kenarları üzerindeki kareler ve hipotenüs yüksekliğiyle Öklid alan parçalaması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sol dik kenar a <output data-for="a" data-unit="br"></output></label>
+        <input type="range" name="a" min="3" max="8" step="0.5" value="3" />
+      </div>
+      <div class="control">
+        <label>Sağ dik kenar b <output data-for="b" data-unit="br"></output></label>
+        <input type="range" name="b" min="3" max="8" step="0.5" value="4" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Hipotenüs c = <b data-r="c">5,00</b></span>
+      <span class="readout">a² + b² = c²: <b data-r="pyth">9,00 + 16,00 = 25,00</b></span>
+      <span class="readout">Yükseklik h = <b data-r="h">2,40</b></span>
+      <span class="readout">Öklid (h² = p·k): <b data-r="euc">5,76 = 1,80 × 3,20</b></span>
+    </div>
+    <p class="sim-note">
+      Dik köşeden inen <b>h</b> yüksekliği hipotenüs karesini iki dikdörtgene ayırır: sol dikdörtgenin alanı tam olarak <b>p·c = a²</b>, sağ dikdörtgenin alanı ise <b>k·c = b²</b> kadardır!
+    </p>
+  </div>
+</am-pyth>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmPyth extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      const bIn = bindRange(this, 'b', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.58);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn();
+        const b = bIn();
+        const hyp = Math.hypot(a, b);
+        const p = (a * a) / hyp;
+        const k = (b * b) / hyp;
+        const h = (a * b) / hyp;
+
+        // Matematik koordinatları (y yukarı): A=(0,0), B=(hyp,0), C=(p,h), H=(p,0)
+        const Ax = 0, Ay = 0;
+        const Bx = hyp, By = 0;
+        const Cx = p, Cy = h;
+        const Hx = p, Hy = 0;
+
+        // a karesi (AC üzerinde dışa doğru): normal (-h, p)
+        const AaX = Ax - h, AaY = Ay + p;
+        const CaX = Cx - h, CaY = Cy + p;
+
+        // b karesi (CB üzerinde dışa doğru): normal (h, k)
+        const CbX = Cx + h, CbY = Cy + k;
+        const BbX = Bx + h, BbY = By + k;
+
+        // Sınır kutusu (her a,b değerinde taşmadan ortalamak için)
+        const minX = Math.min(0, AaX, CaX) - 0.5;
+        const maxX = Math.max(hyp, BbX, CbX) + 0.5;
+        const minY = -hyp - 0.5;
+        const maxY = Math.max(CaY, CbY) + 0.5;
+
+        const pad = 22;
+        const scale = Math.min((W - 2 * pad) / (maxX - minX), (H - 2 * pad) / (maxY - minY));
+        const ox = (W - (maxX - minX) * scale) / 2 - minX * scale;
+        const oy = (H - (maxY - minY) * scale) / 2 + maxY * scale;
+
+        const sx = (x: number) => ox + x * scale;
+        const sy = (y: number) => oy - y * scale;
+
+        const fillPoly = (pts: [number, number][], fill: string, stroke: string, alpha = 0.22) => {
+          ctx.save();
+          ctx.beginPath();
+          pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(sx(x), sy(y)) : ctx.lineTo(sx(x), sy(y))));
+          ctx.closePath();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // 1) a² karesi (sol dik kenar)
+        fillPoly([[Ax, Ay], [Cx, Cy], [CaX, CaY], [AaX, AaY]], c.primary, c.primary, 0.22);
+
+        // 2) b² karesi (sağ dik kenar)
+        fillPoly([[Cx, Cy], [Bx, By], [BbX, BbY], [CbX, CbY]], c.accent, c.accent, 0.22);
+
+        // 3) c² karesi — Öklid dikdörtgen parçaları: sol (p·c = a²) ve sağ (k·c = b²)
+        fillPoly([[0, 0], [p, 0], [p, -hyp], [0, -hyp]], c.primary, c.primary, 0.16);
+        fillPoly([[p, 0], [hyp, 0], [hyp, -hyp], [p, -hyp]], c.accent, c.accent, 0.16);
+
+        // c² dış çerçevesi
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx(0), sy(0), hyp * scale, hyp * scale);
+
+        // 4) Ana dik üçgen ABC
+        fillPoly([[Ax, Ay], [Bx, By], [Cx, Cy]], c.surface, c.text, 0.92);
+
+        // 5) Yükseklik h ve c² içine kesikli uzantısı
+        ctx.save();
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(sx(Cx), sy(Cy));
+        ctx.lineTo(sx(Hx), sy(Hy));
+        ctx.stroke();
+
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(sx(Hx), sy(Hy));
+        ctx.lineTo(sx(Hx), sy(-hyp));
+        ctx.stroke();
+        ctx.restore();
+
+        // Dik açı işaretleri (C'de ve H'de)
+        const rSz = Math.min(10, h * scale * 0.35);
+        // H'de dik açı
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(sx(Hx), sy(Hy) - rSz, rSz, rSz);
+
+        // C'de dik açı
+        const uax = (Ax - Cx) / a, uay = (Ay - Cy) / a;
+        const ubx = (Bx - Cx) / b, uby = (By - Cy) / b;
+        const rC = Math.min(10, a * scale * 0.2, b * scale * 0.2) / scale;
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx(Cx + uax * rC), sy(Cy + uay * rC));
+        ctx.lineTo(sx(Cx + (uax + ubx) * rC), sy(Cy + (uay + uby) * rC));
+        ctx.lineTo(sx(Cx + ubx * rC), sy(Cy + uby * rC));
+        ctx.stroke();
+
+        // Alan etiketleri
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const aMidX = (Ax + Cx + CaX + AaX) / 4;
+        const aMidY = (Ay + Cy + CaY + AaY) / 4;
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.fillText(`a² = ${fmt(a * a, 1)}`, sx(aMidX), sy(aMidY));
+
+        const bMidX = (Cx + Bx + BbX + CbX) / 4;
+        const bMidY = (Cy + By + BbY + CbY) / 4;
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`b² = ${fmt(b * b, 1)}`, sx(bMidX), sy(bMidY));
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        if (p * scale > 44) {
+          ctx.fillText(`p·c = ${fmt(p * hyp, 1)}`, sx(p / 2), sy(-hyp / 2));
+        }
+        ctx.fillStyle = c.accent;
+        if (k * scale > 44) {
+          ctx.fillText(`k·c = ${fmt(k * hyp, 1)}`, sx(p + k / 2), sy(-hyp / 2));
+        }
+
+        // Kenar ve yükseklik etiketleri
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`h=${fmt(h, 2)}`, sx(Hx) + 5, sy(Cy / 2));
+
+        ctx.fillStyle = c.text;
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText(`p=${fmt(p, 2)}`, sx(p / 2), sy(0) + 12);
+        ctx.fillText(`k=${fmt(k, 2)}`, sx(p + k / 2), sy(0) + 12);
+
+        // Köşe harfleri
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillText('A', sx(Ax) - 10, sy(Ay) + 4);
+        ctx.fillText('B', sx(Bx) + 10, sy(By) + 4);
+        ctx.fillText('C', sx(Cx), sy(Cy) - 11);
+
+        // Readout güncelleme
+        out('c').textContent = fmt(hyp, 2);
+        out('pyth').textContent = `${fmt(a * a, 2)} + ${fmt(b * b, 2)} = ${fmt(hyp * hyp, 2)}`;
+        out('h').textContent = fmt(h, 2);
+        out('euc').textContent = `${fmt(h * h, 2)} = ${fmt(p, 2)} × ${fmt(k, 2)}`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.58); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-pyth')) customElements.define('am-pyth', AmPyth);
+</script>
+
+<style>
+  am-pyth { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

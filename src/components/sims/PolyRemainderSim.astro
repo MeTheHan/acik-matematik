@@ -1,0 +1,255 @@
+---
+// Polinom Kalan ve Çarpan Teoremi Simülasyonu: P(x) = (x - a)Q(x) + P(a)
+---
+
+<am-polyrem class="widget">
+  <div class="widget-header">📐 Simülasyon: Kalan Teoremi ve Çarpan Avcısı — P(a) = 0 mı?</div>
+  <div class="widget-body">
+    <canvas aria-label="Polinom grafiği ve x = a noktasında kalan P(a) görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Hazır polinomlar">
+        <button type="button" class="btn-secondary active" data-poly="0">P(x) = x³ − 4x</button>
+        <button type="button" class="btn-secondary" data-poly="1">P(x) = x² − 5x + 6</button>
+        <button type="button" class="btn-secondary" data-poly="2">P(x) = x³ − 3x² + 2</button>
+      </div>
+      <div class="control">
+        <label>Bölen (x − a) için test noktası a <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="-3" max="4" step="0.5" value="1" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Bölen: <b data-r="div">(x − 1)</b></span>
+      <span class="readout">Kalan P(a) = <b data-r="rem">−3,00</b></span>
+      <span class="readout">Durum: <b data-r="st">Kalanlı Bölme</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgüyü kaydırarak <b>a</b> değerini değiştir: grafikteki noktanın dikey yüksekliği, <b>P(x)</b> polinomunun <b>(x − a)</b> ile bölümünden kalan <b>P(a)</b> değerinin ta kendisidir! Nokta x-eksenine oturduğunda <b>(x − a)</b> tam bölendir.
+    </p>
+  </div>
+</am-polyrem>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface PolyPreset {
+    label: string;
+    fn: (x: number) => number;
+    yMin: number;
+    yMax: number;
+  }
+
+  const PRESETS: PolyPreset[] = [
+    { label: 'P(x) = x³ − 4x', fn: (x) => x * x * x - 4 * x, yMin: -10, yMax: 10 },
+    { label: 'P(x) = x² − 5x + 6', fn: (x) => x * x - 5 * x + 6, yMin: -4, yMax: 14 },
+    { label: 'P(x) = x³ − 3x² + 2', fn: (x) => x * x * x - 3 * x * x + 2, yMin: -10, yMax: 10 },
+  ];
+
+  class AmPolyRem extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-poly]'));
+      let polyIdx = 0;
+
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.52);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          polyIdx = Number(b.dataset.poly);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const p = PRESETS[polyIdx];
+        const a = aIn();
+        const pa = p.fn(a);
+        const isRoot = Math.abs(pa) < 1e-6;
+
+        const padL = 44, padR = 20, padT = 36, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMin = -3.5, xMax = 4.5;
+        const { yMin, yMax } = p;
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        // Arka plan & ızgara
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = -3; gx <= 4; gx++) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        const yStep = yMax - yMin > 16 ? 4 : 2;
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        const x0 = sx(0), y0 = sy(0);
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(padL + plotW, y0);
+        ctx.moveTo(x0, padT);
+        ctx.lineTo(x0, padT + plotH);
+        ctx.stroke();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = -3; gx <= 4; gx++) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), sx(gx), Math.min(y0 + 5, padT + plotH + 6));
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          if (gy === 0) continue;
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Polinom eğrisi (kırpılmış alan içinde)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        const steps = 220;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const y = p.fn(x);
+          const px = sx(x), py = sy(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // x = a dikey rehber çizgisi ve kalan yüksekliği
+        const ax = sx(a);
+        const clampedPa = Math.max(yMin, Math.min(yMax, pa));
+        const ay = sy(clampedPa);
+
+        ctx.strokeStyle = isRoot ? c.success : c.accent;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ax, padT);
+        ctx.lineTo(ax, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (!isRoot) {
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(ax, y0);
+          ctx.lineTo(ax, ay);
+          ctx.stroke();
+        }
+
+        // (a, P(a)) noktası
+        ctx.fillStyle = isRoot ? c.success : c.danger;
+        ctx.beginPath();
+        ctx.arc(ax, ay, isRoot ? 7.5 : 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst başlık: seçili polinom
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.label, padL, 18);
+
+        // Nokta etiketi
+        const labelX = Math.min(Math.max(ax + 10, padL + 8), padL + plotW - 110);
+        const labelY = Math.min(Math.max(ay - 14, padT + 14), padT + plotH - 14);
+        ctx.fillStyle = isRoot ? c.success : c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`(${fmt(a, 1)}; ${fmt(pa, 2)})`, labelX, labelY);
+
+        // Tam bölen yeşil rozeti
+        const divStr = a === 0 ? 'x' : a > 0 ? `(x − ${fmt(a, 1)})` : `(x + ${fmt(-a, 1)})`;
+        if (isRoot) {
+          const badge = `✓ ${divStr} TAM BÖLER!`;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 20;
+          const bx = padL + plotW - tw;
+          const by = 6;
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badge, bx + tw / 2, by + 12);
+        }
+
+        // Readout güncelleme
+        out('div').textContent = divStr;
+        out('rem').textContent = fmt(pa, 2);
+        const stEl = out('st');
+        if (isRoot) {
+          stEl.textContent = `${divStr} TAM BÖLER! ✅`;
+          stEl.style.color = 'var(--success)';
+        } else {
+          stEl.textContent = `Kalanlı Bölme (K ≠ 0)`;
+          stEl.style.color = 'var(--danger)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-polyrem')) customElements.define('am-polyrem', AmPolyRem);
+</script>
+
+<style>
+  am-polyrem { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

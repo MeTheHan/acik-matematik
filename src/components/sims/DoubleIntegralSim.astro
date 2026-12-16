@@ -1,0 +1,275 @@
+---
+// Çift Katlı İntegral 3B Riemann Sütun Izgarası Simülasyonu: z = x² + y² üzerinde [0,2]×[0,2]
+---
+
+<am-dblint class="widget">
+  <div class="widget-header">📐 Simülasyon: Çift Katlı İntegral — 3B Riemann Sütunları ile Hacim Yakınsaması</div>
+  <div class="widget-body">
+    <canvas aria-label="z = x² + y² yüzeyi altında 3 boyutlu Riemann sütunları hacim yakınsaması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Izgara bölünmesi n (n × n sütun) <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="2" max="10" step="1" value="4" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Örnekleme noktası">
+        <button type="button" class="btn-secondary active" data-mode="mid">Orta Nokta</button>
+        <button type="button" class="btn-secondary" data-mode="low">Alt Toplam (Sol-Ön)</button>
+        <button type="button" class="btn-secondary" data-mode="high">Üst Toplam (Sağ-Arka)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sütun Sayısı: <b data-r="cnt">16</b></span>
+      <span class="readout">Riemann Toplamı Vₙ = <b data-r="vn">10,50</b></span>
+      <span class="readout">Kesin Hacim (32/3) = <b data-r="exact">10,67</b></span>
+      <span class="readout">Hata |Vₙ − V| = <b data-r="err">0,17</b></span>
+    </div>
+    <p class="sim-note">
+      <b>f(x, y) = x² + y²</b> yüzeyinin <b>R = [0, 2] × [0, 2]</b> karesi üzerindeki hacmini <b>n × n</b> dikdörtgenler prizmasıyla tahmin ediyoruz. <b>n</b> arttıkça her üç yöntem de kesin hacim <b>32/3 ≈ 10,67</b> değerine yaklaşır!
+    </p>
+  </div>
+</am-dblint>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type SampleMode = 'mid' | 'low' | 'high';
+
+  class AmDblInt extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+      let mode: SampleMode = 'mid';
+
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = (b.dataset.mode as SampleMode) || 'mid';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const EXACT = 32 / 3;
+      const f = (x: number, y: number) => x * x + y * y;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const n = Math.round(nIn());
+        const dx = 2 / n;
+        const dy = 2 / n;
+        const dA = dx * dy;
+
+        // İzometrik 3B -> 2B izdüşüm (orijin arkada, x sağ-öne, y sol-öne, z yukarı)
+        const scale = Math.min(W, H) * 0.24;
+        const ox = W * 0.5;
+        const oy = H * 0.62;
+        const cosA = Math.cos(Math.PI / 6); // 30°
+        const sinA = Math.sin(Math.PI / 6);
+        const zScale = 0.22;
+
+        const proj = (x: number, y: number, z: number) => ({
+          sx: ox + (x - y) * cosA * scale,
+          sy: oy + (x + y) * sinA * scale - z * zScale * scale,
+        });
+
+        // Taban düzlemi [0,2] x [0,2]
+        const b00 = proj(0, 0, 0);
+        const b20 = proj(2, 0, 0);
+        const b22 = proj(2, 2, 0);
+        const b02 = proj(0, 2, 0);
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(b00.sx, b00.sy);
+        ctx.lineTo(b20.sx, b20.sy);
+        ctx.lineTo(b22.sx, b22.sy);
+        ctx.lineTo(b02.sx, b02.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Eksenler
+        const xEnd = proj(2.45, 0, 0);
+        const yEnd = proj(0, 2.45, 0);
+        const zEnd = proj(0, 0, 9.2);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        for (const [end, lbl] of [
+          [xEnd, 'x = 2'],
+          [yEnd, 'y = 2'],
+          [zEnd, 'z'],
+        ] as const) {
+          ctx.beginPath();
+          ctx.moveTo(b00.sx, b00.sy);
+          ctx.lineTo(end.sx, end.sy);
+          ctx.stroke();
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, end.sx + (end.sx - b00.sx) * 0.08, end.sy + (end.sy - b00.sy) * 0.08);
+        }
+
+        // Sütunları arkadan öne (i + j artan sırada) çiz
+        let riemannSum = 0;
+        const offset = mode === 'low' ? 0 : mode === 'high' ? 1 : 0.5;
+
+        interface Cell {
+          i: number;
+          j: number;
+        }
+        const cells: Cell[] = [];
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < n; j++) cells.push({ i, j });
+        }
+        cells.sort((a, b) => a.i + a.j - (b.i + b.j));
+
+        for (const { i, j } of cells) {
+          const x0 = i * dx;
+          const x1 = x0 + dx;
+          const y0 = j * dy;
+          const y1 = y0 + dy;
+          const xs = x0 + offset * dx;
+          const ys = y0 + offset * dy;
+          const h = f(xs, ys);
+          riemannSum += h * dA;
+
+          const norm = Math.min(1, h / 8);
+          const hue = 215 - norm * 42;
+
+          // 8 köşeden görünür 3 yüz: Üst, Ön-Sağ (x = x1), Ön-Sol (y = y1)
+          const t00 = proj(x0, y0, h);
+          const t10 = proj(x1, y0, h);
+          const t11 = proj(x1, y1, h);
+          const t01 = proj(x0, y1, h);
+
+          const f10 = proj(x1, y0, 0);
+          const f11 = proj(x1, y1, 0);
+          const f01 = proj(x0, y1, 0);
+
+          // Ön-sağ yüz (x = x1)
+          ctx.fillStyle = `hsla(${hue}, 68%, ${44 + norm * 14}%, 0.88)`;
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(f10.sx, f10.sy);
+          ctx.lineTo(f11.sx, f11.sy);
+          ctx.lineTo(t11.sx, t11.sy);
+          ctx.lineTo(t10.sx, t10.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Ön-sol yüz (y = y1)
+          ctx.fillStyle = `hsla(${hue}, 68%, ${36 + norm * 12}%, 0.88)`;
+          ctx.beginPath();
+          ctx.moveTo(f01.sx, f01.sy);
+          ctx.lineTo(f11.sx, f11.sy);
+          ctx.lineTo(t11.sx, t11.sy);
+          ctx.lineTo(t01.sx, t01.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Üst yüz (z = h)
+          ctx.fillStyle = `hsla(${hue}, 76%, ${56 + norm * 16}%, 0.94)`;
+          ctx.beginPath();
+          ctx.moveTo(t00.sx, t00.sy);
+          ctx.lineTo(t10.sx, t10.sy);
+          ctx.lineTo(t11.sx, t11.sy);
+          ctx.lineTo(t01.sx, t01.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Gerçek pürüzsüz yüzeyin dış sınır eğrileri (referans)
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        // x = 2 kenarı
+        ctx.beginPath();
+        for (let k = 0; k <= 30; k++) {
+          const y = (k / 30) * 2;
+          const pt = proj(2, y, f(2, y));
+          if (k === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        // y = 2 kenarı
+        ctx.beginPath();
+        for (let k = 0; k <= 30; k++) {
+          const x = (k / 30) * 2;
+          const pt = proj(x, 2, f(x, 2));
+          if (k === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Üst bilgi
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('∬ (x² + y²) dA   [0, 2] × [0, 2]', 14, 12);
+
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = c.muted;
+        ctx.fillText(`Δx = Δy = ${fmt(dx, 2)}   |   ΔA = ${fmt(dA, 3)}`, 14, 32);
+
+        // Hata rozeti
+        const absErr = Math.abs(riemannSum - EXACT);
+        const pctErr = (absErr / EXACT) * 100;
+        const badge = `Bağıl Hata: %${fmt(pctErr, 2)}`;
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        const tw = ctx.measureText(badge).width + 18;
+        const bx = W - tw - 12;
+        const by = 10;
+        ctx.fillStyle = pctErr < 2 ? c.success : c.accent;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badge, bx + tw / 2, by + 12);
+
+        // Readoutlar
+        out('cnt').textContent = `${n * n} (${n}×${n})`;
+        out('vn').textContent = fmt(riemannSum, 3);
+        out('exact').textContent = fmt(EXACT, 3);
+        const errEl = out('err');
+        errEl.textContent = fmt(absErr, 3);
+        errEl.style.color = pctErr < 2 ? 'var(--success)' : 'var(--danger)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-dblint')) customElements.define('am-dblint', AmDblInt);
+</script>
+
+<style>
+  am-dblint { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

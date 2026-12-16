@@ -1,0 +1,154 @@
+---
+title: "Königsberg Köprüleri, Graf Teorisi ve Euler Yolları"
+description: "Graf kavramı, düğüm derecesi, Tokalaşma Lemması ve Leonhard Euler'in Königsberg 7 köprü problemini çözen parite teoremi."
+unit: ayrik-matematik-ve-graflar
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Gerçek dünya ağlarını düğüm ve kenarlardan oluşan soyut graflar olarak modellemek"
+  - "Tokalaşma Lemması ile kenar sayısı ve tek dereceli düğüm sayısının paritesini kanıtlamak"
+  - "Bir grafta Euler yolu veya Euler döngüsü bulunma şartını derece paritesiyle anında belirlemek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EulerGraphSim from '../../../components/sims/EulerGraphSim.astro';
+
+## Bir pazar yürüyüşü yeni bir matematik dalını nasıl doğurdu?
+
+1736 yılında Königsberg (bugünkü Kaliningrad) kentinde Pregel Nehri, iki ada ve iki kıyıyı birbirine tam **yedi köprü** ile bağlıyordu. Halkın pazar yürüyüşlerindeki bilmecesi basitti: *"Yedi köprünün her birinden tam bir kez geçerek tüm kenti dolaşabilir miyiz?"*
+
+Kimse böyle bir rota bulamıyor ama imkânsızlığını da kanıtlayamıyordu. Ta ki **Leonhard Euler** olaya el atana kadar! Euler köprü uzunluklarını ve adaların şeklini bir kenara attı; ona göre önemli olan tek şey **neyin neye bağlı olduğuydu**. Her kara parçasını bir nokta (**düğüm**, $V$), her köprüyü bir çizgi (**kenar**, $E$) olarak çizdi. Bu soyutlama, internetten navigasyona kadar her ağın temelini oluşturan **Graf Teorisi**ni doğurdu.
+
+### Grafın Anatomisi ve Tokalaşma Lemması
+
+Bir grafı $G = (V, E)$ ikilisiyle gösteririz; burada $V$ düğümler kümesi, $E$ ise düğüm çiftlerini bağlayan kenarlar kümesidir. Bir $v$ düğümüne bağlanan kenar sayısına o düğümün **derecesi** denir ve $\deg(v)$ ile gösterilir.
+
+Kalabalık bir odada insanların tokalaştığını düşün. Her tokalaşma iki el gerektirir; herkesin tokalaşma sayısını toplarsan toplam tokalaşmanın tam **iki katını** bulursun! Graflarda da her kenarın iki ucu olduğundan tüm derecelerin toplamı kenar sayısının iki katıdır (**Tokalaşma Lemması**):
+
+$$
+\sum_{v \in V} \deg(v) = 2|E|
+$$
+
+Sağ taraf $2|E|$ daima **çift** olduğundan, sol taraftaki **tek dereceli düğümlerin sayısı her zaman çift** ($0, 2, 4, \dots$) olmak zorundadır. Yani hiçbir ağda tek sayıda komşusu olan düğüm sayısı tek çıkamaz!
+
+### Euler Yolu ve Euler Döngüsü: Parite Sırrı
+
+Kalemi kaldırmadan ve hiçbir kenardan iki kez geçmeden bir şekil çizdiğini düşün. Bir ara düğüme her girdiğinde oradan çıkmak için başka bir kenar kullanırsın; yani ara düğümlerde kenarlar **çiftler hâlinde** tüketilir ve dereceleri mutlaka **çift** olmalıdır! Başlangıç ve bitiş aynıysa tüm düğümler çift, farklıysa yalnızca o iki uç tek derecelidir.
+
+| Graf Türü | Tek Dereceli Düğüm Sayısı | Euler Özelliği | Örnek |
+| :--- | :---: | :--- | :--- |
+| Bağlı graf (hepsi çift) | **$0$** | **Euler Döngüsü** (başladığın yerde biter) | $K_5$ (her düğüm $d = 4$) |
+| Bağlı graf (iki tek) | **$2$** | **Euler Yolu** (bir tekte başlar, diğerinde biter) | Klasik "Zarf / Ev" şekli |
+| Bağlı graf (dörtten fazla veya dört tek) | **$4, 6, \dots$** | **İmkânsız!** (ne yol ne döngü) | Königsberg ($d = 3, 3, 3, 5$) ve $K_4$ |
+| Kopuk (bağlantısız) graf | Herhangi | Kenar içeren birden çok bileşen varsa **İmkânsız!** | İki ayrı üçgen |
+
+Königsberg grafında dört kara parçasının dereceleri $3, 3, 3, 5$ olup tam **4 tek dereceli düğüm** vardır; oysa Euler yolu en fazla 2 tek düğüme izin verir. Böylece Euler yürüyüşün imkânsızlığını tek satırda ispatladı!
+
+<Callout type="formul" title="Tokalaşma Lemması ve Euler Parite Teoremi">
+$$
+\sum_{v \in V} \deg(v) = 2|E| \implies \text{Tek dereceli düğüm sayısı daima çifttir.}
+$$
+Bağlı bir grafta her kenardan tam bir kez geçilebilmesi için:
+$$
+\text{Tek dereceli düğüm sayısı} = \begin{cases} 0 & \text{ise Euler Döngüsü vardır,} \\ 2 & \text{ise Euler Yolu vardır,} \\ > 2 & \text{ise ikisi de yoktur.} \end{cases}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Bağlılık şartını ve Euler–Hamilton farkını karıştırma!">
+Tüm dereceleri çift olsa da **bağlantısız** bir grafta (örneğin kopuk iki üçgende) Euler döngüsü yoktur. Ayrıca **Euler yolu** her *kenardan*, **Hamilton yolu** ise her *düğümden* bir kez geçer; Hamilton yolu için derece paritesi gibi kolay bir kısayol yoktur!
+</Callout>
+
+## Simülasyonla keşfet: Königsberg Köprüleri ve Parite Kâşifi
+
+Aşağıdaki simülasyonda dört farklı grafın derece paritelerini ve tek kalemle çizilebilirliğini 3 adımda test et:
+
+1. **Königsberg'de çıkmaza gir:** **Königsberg** seçiliyken kırmızı rozetlere ($d=3, 3, 3, 5$) bak; **Gezi adımı** sürgüsünü 7'ye çek ve 7. köprüde nasıl çıkmaza girdiğini gör.
+2. **Zarfı çiz:** **Zarf / Ev** seç; yalnızca iki taban düğümünün tek ($d=3$) olduğunu gör ve sürgüyü 8'e getirerek Euler yolunu tamamla.
+3. **$K_4$ ve $K_5$'i kıyasla:** Önce **$K_4$** (4 tek düğüm, imkânsız), sonra **$K_5$** (0 tek düğüm) seçip eksiksiz Euler döngüsünü doğrula.
+
+<EulerGraphSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kenar sayısı ne kadar büyük olursa olsun ($K_5$'in 10, $K_4$'ün 6 kenarı var), belirleyici olan tek şey **tek dereceli düğüm sayısıdır**. $K_5$'te tüm dereceler çift olduğu için eksiksiz Euler döngüsü oluşur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Hierholzer algoritması ve Çinli Postacı Problemi">
+**Hierholzer algoritması**, kapalı alt döngüleri birleştirerek Euler döngüsünü doğrusal $O(|E|)$ zamanda bulur; bu yöntem biyoinformatikte DNA dizilemek için **De Bruijn graflarında** kullanılır. İkiden fazla tek dereceli düğüm varsa tüm kenarları en az tekrar ile gezme problemi **Çinli Postacı Problemi**ne dönüşür ve tek düğümler en kısa yollarla eşleştirilerek çözülür.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Tokalaşma Lemması ile kenar sayısı">
+Her düğümünün derecesi $4$ olan $7$ düğümlü bir grafın toplam kaç kenarı vardır? Bu grafta Euler döngüsü var mıdır (grafın bağlı olduğunu varsay)?
+
+<Fragment slot="cozum">
+**1. Adım — Dereceler toplamını hesapla:**
+7 düğümün her biri 4 dereceye sahip olduğundan:
+$$
+\sum_{v \in V} \deg(v) = 7 \times 4 = 28
+$$
+
+**2. Adım — Tokalaşma Lemmasını uygula:**
+$$
+2|E| = 28 \implies |E| = 14
+$$
+
+**3. Adım — Euler döngüsü kontrolü:**
+Graf bağlı ve tüm düğümlerin derecesi $4$ (çift) olduğu için tek dereceli düğüm sayısı $0$'dır. Dolayısıyla bu grafta kesinlikle bir **Euler döngüsü vardır**. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Königsberg'e en az kaç köprü eklenmeli?">
+Königsberg grafının düğüm dereceleri $3, 3, 3$ ve $5$'tir. Kentteki tüm köprülerden tam bir kez geçip **başladığın yerde biten** bir Euler döngüsü oluşturmak için kente en az kaç yeni köprü eklenmelidir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Soru Euler *yolu* değil, başladığı yerde biten **Euler döngüsü** istiyor! Yol için 1 köprü yeterdi ($4 \to 2$ tek düğüm), ama döngü için **tüm** düğümler çift olmalıdır!
+
+**1. Adım — Tek dereceli düğümleri say:**
+Dört düğümün dördü de tektir ($3, 3, 3, 5$).
+
+**2. Adım — Yeni köprülerin etkisi:**
+İki tek düğüm arasına eklenen **1 köprü**, ikisinin de derecesini $1$ artırıp **çift** yapar (tek düğüm sayısı $2$ azalır).
+
+**3. Adım — En az köprü sayısı:**
+$4$ tek düğümü sıfırlamak için $4 / 2 = 2$ köprü gerekir; yeni dereceler $4, 4, 4, 6$ olur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bağlı bir grafta düğüm dereceleri 2, 3, 4, 4, 5 biçimindedir. Bu graf için aşağıdakilerden hangisi doğrudur?"
+  options={[
+    "Euler döngüsü vardır, Euler yolu yoktur.",
+    "Euler yolu vardır ama Euler döngüsü yoktur.",
+    "Ne Euler yolu ne de Euler döngüsü vardır.",
+    "Böyle bir graf Tokalaşma Lemması nedeniyle çizilemez."
+  ]}
+  answer={1}
+  explanation="Tek dereceli düğümler yalnızca derecesi 3 ve 5 olan 2 düğümdür. Tam 2 tek dereceli düğüm olduğundan Euler yolu vardır; ancak 0 olmadığı için Euler döngüsü yoktur."
+/>
+
+<NumericQuestion
+  question="10 düğümlü bir tam grafta (K₁₀, her düğüm diğer 9 düğümün hepsine bağlı) toplam kaç kenar vardır?"
+  answer={45}
+  tolerance={0.01}
+  unit="kenar"
+  hint="Her düğümün derecesi 9'dur. Tokalaşma Lemması: 2|E| = 10 × 9."
+  explanation="Tüm derecelerin toplamı 10 × 9 = 90 olur. Tokalaşma Lemmasından |E| = 90 / 2 = 45 kenar bulunur."
+/>
+
+<NumericQuestion
+  question="Düğüm dereceleri 3, 3, 3, 3, 5, 5 olan bağlı bir grafı Euler döngüsüne sahip hâle getirmek için en az kaç yeni kenar eklenmelidir?"
+  answer={3}
+  tolerance={0.01}
+  unit="kenar"
+  hint="Tek dereceli düğümleri ikişerli eşleştirerek her bir kenarla 2 tek düğümü çift yapabilirsin."
+  explanation="6 adet tek dereceli düğüm vardır. Her yeni kenar en fazla 2 tek düğümün derecesini çift yapabildiğinden en az 6 / 2 = 3 kenar gerekir."
+/>
+
+## Özet
+
+- Bir **graf** $G = (V, E)$, karmaşık ilişkileri düğümler ve kenarlarla soyutlar; düğümün **derecesi** ona değen kenar sayısıdır.
+- **Tokalaşma Lemması** $\sum \deg(v) = 2|E|$, herhangi bir grafta tek dereceli düğüm sayısının daima çift olduğunu garanti eder.
+- Bağlı bir grafta **0 tek düğüm** varsa Euler döngüsü, **2 tek düğüm** varsa Euler yolu vardır; ikiden fazla tek düğümde tek geçişli rota imkânsızdır.

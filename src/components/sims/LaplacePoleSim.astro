@@ -1,0 +1,267 @@
+---
+// Laplace Dönüşümü ve s-Düzlemi Kutup Kararlılığı Simülasyonu
+// f(t) = e^(a·t) · cos(ω·t)  <-->  F(s) = (s - a) / ((s - a)² + ω²)
+---
+
+<am-laplace class="widget">
+  <div class="widget-header">⚡ Simülasyon: Laplace s-Düzlemi Kutupları ve Kararlılık</div>
+  <div class="widget-body">
+    <canvas aria-label="Sol panelde s-düzlemi kutupları, sağ panelde zaman alanı yanıtı f(t) = e^(at) cos(ωt)"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Kararlılık senaryoları">
+        <button type="button" class="btn-secondary active" data-a="-0.5" data-w="3">Kararlı (a = −0,5)</button>
+        <button type="button" class="btn-secondary" data-a="0" data-w="3">Sınırda Salınım (a = 0)</button>
+        <button type="button" class="btn-secondary" data-a="0.3" data-w="3">Kararsız Patlama (a = +0,3)</button>
+      </div>
+      <div class="control">
+        <label>Gerçel kısım a = Re(s) <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="-1.5" max="1" step="0.05" value="-0.5" />
+      </div>
+      <div class="control">
+        <label>Açısal frekans ω = Im(s) <output data-for="w" data-unit="rad/s"></output></label>
+        <input type="range" name="w" min="0" max="6" step="0.5" value="3" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kutuplar: <b data-r="poles">−0,50 ± 3,00i</b></span>
+      <span class="readout">Laplace F(s): <b data-r="lap">(s + 0,5) / [(s + 0,5)² + 9]</b></span>
+      <span class="readout">Kararlılık: <b data-r="stab">Kararlı (Sönümlenir)</b></span>
+    </div>
+    <p class="sim-note">
+      Sol yarı-düzlemdeki (<b>a &lt; 0</b>, yeşil bölge) kutuplar sinyali zamanla sıfıra bastırır. Kutup <b>Im(s)</b> eksenini geçip sağ yarı-düzleme (<b>a &gt; 0</b>, kırmızı bölge) taşındığı an sistem üstel olarak patlar!
+    </p>
+  </div>
+</am-laplace>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmLaplace extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-a]'));
+      const aInput = this.querySelector<HTMLInputElement>('input[name="a"]')!;
+      const wInput = this.querySelector<HTMLInputElement>('input[name="w"]')!;
+
+      const aIn = bindRange(this, 'a', () => { syncBtns(); draw(); }, 2);
+      const wIn = bindRange(this, 'w', () => { syncBtns(); draw(); }, 1);
+      let cv = fitCanvas(canvas, 0.5);
+
+      const syncBtns = () => {
+        const a = aIn(), w = wIn();
+        btns.forEach((b) =>
+          b.classList.toggle('active', Math.abs(Number(b.dataset.a) - a) < 0.02 && Math.abs(Number(b.dataset.w) - w) < 0.2),
+        );
+      };
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          aInput.value = b.dataset.a!;
+          wInput.value = b.dataset.w!;
+          aInput.dispatchEvent(new Event('input'));
+          wInput.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn();
+        const w = wIn();
+        const isStable = a < -0.005;
+        const isUnstable = a > 0.005;
+        const stateColor = isStable ? c.success : isUnstable ? c.danger : c.accent;
+
+        const gap = 28;
+        const padT = 30, padB = 28;
+        const leftW = Math.floor((W - gap - 48) * 0.44);
+        const rightW = W - gap - 48 - leftW;
+        const leftX = 24;
+        const rightX = leftX + leftW + gap + 12;
+        const plotH = H - padT - padB;
+
+        // === SOL PANEL: s-Düzlemi ===
+        const reMin = -2, reMax = 1.5;
+        const imMin = -7, imMax = 7;
+        const sRe = (r: number) => leftX + ((r - reMin) / (reMax - reMin)) * leftW;
+        const sIm = (im: number) => padT + plotH - ((im - imMin) / (imMax - imMin)) * plotH;
+        const zeroReX = sRe(0);
+
+        // Sol (kararlı) ve Sağ (kararsız) yarı-düzlem gölgeleri
+        ctx.fillStyle = c.success;
+        ctx.globalAlpha = 0.08;
+        ctx.fillRect(leftX, padT, zeroReX - leftX, plotH);
+        ctx.fillStyle = c.danger;
+        ctx.fillRect(zeroReX, padT, leftX + leftW - zeroReX, plotH);
+        ctx.globalAlpha = 1;
+
+        // Eksenler (Re & Im)
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(leftX, sIm(0));
+        ctx.lineTo(leftX + leftW, sIm(0));
+        ctx.moveTo(zeroReX, padT);
+        ctx.lineTo(zeroReX, padT + plotH);
+        ctx.stroke();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(leftX, padT, leftW, plotH);
+
+        // Bölge etiketleri
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillStyle = c.success;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Kararlı (Re < 0)', leftX + 6, padT + 6);
+        ctx.fillStyle = c.danger;
+        ctx.textAlign = 'right';
+        ctx.fillText('Kararsız', leftX + leftW - 6, padT + 6);
+
+        // Kutupları × ile çiz
+        const drawPole = (px: number, py: number) => {
+          const r = 6;
+          ctx.strokeStyle = stateColor;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px - r, py - r);
+          ctx.lineTo(px + r, py + r);
+          ctx.moveTo(px + r, py - r);
+          ctx.lineTo(px - r, py + r);
+          ctx.stroke();
+        };
+
+        const pxPole = sRe(a);
+        if (w < 0.05) {
+          drawPole(pxPole, sIm(0));
+        } else {
+          drawPole(pxPole, sIm(w));
+          drawPole(pxPole, sIm(-w));
+        }
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('s-Düzlemi (Kutuplar)', leftX + leftW / 2, 15);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Re(s) = a', leftX + leftW / 2, padT + plotH + 6);
+
+        // === SAĞ PANEL: Zaman Alanı f(t) = e^(at) cos(ωt) ===
+        const tMax = 8;
+        const yLimit = 4;
+        const st = (t: number) => rightX + (t / tMax) * rightW;
+        const sy = (y: number) => padT + plotH / 2 - (y / yLimit) * (plotH / 2);
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(rightX, padT, rightW, plotH);
+
+        // Sıfır ekseni
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(rightX, sy(0));
+        ctx.lineTo(rightX + rightW, sy(0));
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rightX, padT, rightW, plotH);
+        ctx.clip();
+
+        const steps = 260;
+
+        // Üstel zarf ±e^(at)
+        ctx.strokeStyle = stateColor;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        for (const sign of [1, -1]) {
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * tMax;
+            const env = sign * Math.exp(a * t);
+            const clamped = Math.max(-yLimit * 1.4, Math.min(yLimit * 1.4, env));
+            if (i === 0) ctx.moveTo(st(t), sy(clamped));
+            else ctx.lineTo(st(t), sy(clamped));
+          }
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        // f(t) eğrisi
+        ctx.strokeStyle = stateColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const y = Math.exp(a * t) * Math.cos(w * t);
+          const clamped = Math.max(-yLimit * 1.5, Math.min(yLimit * 1.5, y));
+          if (i === 0) ctx.moveTo(st(t), sy(clamped));
+          else ctx.lineTo(st(t), sy(clamped));
+        }
+        ctx.stroke();
+
+        ctx.restore();
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rightX, padT, rightW, plotH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Zaman Yanıtı: f(t) = eᵃᵗ cos(ωt)', rightX + rightW / 2, 15);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText('t (saniye)', rightX + rightW / 2, padT + plotH + 6);
+
+        // Readout güncelleme
+        out('poles').textContent = w < 0.05 ? `s = ${fmt(a, 2)}` : `${fmt(a, 2)} ± ${fmt(w, 1)}i`;
+        const saStr = Math.abs(a) < 1e-4 ? 's' : a < 0 ? `(s + ${fmt(-a, 2)})` : `(s − ${fmt(a, 2)})`;
+        const w2 = w * w;
+        out('lap').textContent = w < 0.05 ? `1 / ${saStr}` : `${saStr} / [${saStr}² + ${fmt(w2, 2)}]`;
+
+        const stabEl = out('stab');
+        if (isStable) {
+          stabEl.textContent = 'Kararlı (t → ∞ iken f(t) → 0) ✓';
+          stabEl.style.color = 'var(--success)';
+        } else if (isUnstable) {
+          stabEl.textContent = 'Kararsız (Üstel Patlama!) ⚠';
+          stabEl.style.color = 'var(--danger)';
+        } else {
+          stabEl.textContent = 'Sınırda / Marjinal Kararlı';
+          stabEl.style.color = 'var(--accent)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-laplace')) customElements.define('am-laplace', AmLaplace);
+</script>
+
+<style>
+  am-laplace { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

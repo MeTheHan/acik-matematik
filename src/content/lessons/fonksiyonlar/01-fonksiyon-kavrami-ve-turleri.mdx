@@ -1,0 +1,160 @@
+---
+title: "Fonksiyon Kavramı, Doğru Testleri ve Fonksiyon Türleri"
+description: Makine benzetmesiyle fonksiyon tanımı, tanım-değer-görüntü kümeleri, düşey ve yatay doğru testleri, birebir-örten-içine sınıflandırması ile tek ve çift fonksiyonlar.
+unit: fonksiyonlar
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Fonksiyon olma şartlarını makine benzetmesi ve düşey doğru testiyle açıklamak
+  - Tanım kümesi, değer kümesi ve görüntü kümesi arasındaki farkı ayırt etmek
+  - Yatay doğru testiyle birebirliği, ayrıca örten, içine, tek ve çift fonksiyonları tanımak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FunctionMachineSim from '../../../components/sims/FunctionMachineSim.astro';
+
+## Bir kahve otomatı bozulduğunda ne olur?
+
+Okul koridorundaki kahve otomatının önüne geçtin. Üzerinde `1: Türk Kahvesi`, `2: Latte`, `3: Sıcak Çikolata` yazan düğmeler var. `2` numaralı düğmeye bastığında makineden bir Latte çıkmasını beklersin. Peki düğmeye bastığında makine **hiçbir şey vermese** ya da aynı anda hem Latte hem de domates çorbası çıkarsa ne dersin? "Bu makine bozuk!" dersin.
+
+İşte matematikteki **fonksiyon** tam olarak düzgün çalışan bir otomattır! Düğmelerin bulunduğu küme **tanım kümesi ($A$)**, makinenin üretebileceği tüm olası içeceklerin listesi **değer kümesi ($B$)**, gerçekten üretilen çıktıların kümesi ise **görüntü kümesi ($f(A)$)** olur. Bir bağıntının $f: A \to B$ fonksiyonu sayılabilmesi için iki kural kesindir:
+
+1. **Boşta düğme kalmaz:** Tanım kümesindeki her $x \in A$ elemanı mutlaka bir çıktıya eşlenmelidir.
+2. **Kararsızlık olmaz:** Aynı $x$ girdisi **yalnızca tek bir** $f(x)$ çıktısına gidebilir! (Farklı iki düğme aynı içeceği verebilir — örneğin `2` ve `4` ikisi de Latte verebilir — bu makineyi bozmaz!)
+
+### Düşey ve Yatay Doğru Testleri
+
+Grafiğe bakarak bir eğrinin fonksiyon olup olmadığını anlamanın saniyelik yolu **düşey doğru testidir**: Koordinat düzleminde $y$-eksenine paralel dikey bir cetvel kaydır. Cetvel eğriyi herhangi bir yerde **2 veya daha fazla noktada** kesiyorsa, tek bir $x$ girdisine birden fazla $y$ çıktısı karşılık geliyor demektir — yani o eğri **fonksiyon değildir** (örneğin tam bir çember $x^2 + y^2 = 9$).
+
+Fonksiyon olduğunu doğruladıktan sonra bu kez cetveli **yatay** tutup yukarı–aşağı kaydırırsan **yatay doğru testini** uygularsın. Eğer her yatay doğru grafiği **en fazla 1 kez** kesiyorsa, hiçbir iki farklı girdi aynı çıktıya gitmiyor demektir; bu fonksiyona **birebir (injektif)** denir!
+
+### Fonksiyon Türleri: Birebir, Örten, İçine, Tek ve Çift
+
+Fonksiyonları çıktılarının davranışına ve simetrisine göre sınıflandırmak, hem grafik okurken hem de ileri matematikte işini inanılmaz kolaylaştırır:
+
+| Fonksiyon Türü | Matematiksel Tanım | Görsel / Grafiksel İpucu | Klasik Örnek ($f: \mathbb{R} \to \mathbb{R}$) |
+| :--- | :--- | :--- | :--- |
+| **Birebir** | $x_1 \ne x_2 \implies f(x_1) \ne f(x_2)$ | Her yatay doğru grafiği en fazla $1$ kez keser | $f(x) = 2x + 1$, $f(x) = x^3$ |
+| **Örten** | $f(A) = B$ (değer kümesinde boşta eleman yok) | Grafik tüm $y$-değerlerini tarar | $f(x) = x^3$ ($\mathbb{R} \to \mathbb{R}$) |
+| **İçine** | $f(A) \subsetneq B$ (örten olmayan) | Değer kümesinde ulaşılamayan $y$ değerleri var | $f(x) = x^2$ (negatif $y$'ler boşta!) |
+| **Çift Fonksiyon** | $f(-x) = f(x)$ | Grafik **$y$-eksenine göre simetriktir** | $f(x) = x^2$, $f(x) = |x|$, $\cos x$ |
+| **Tek Fonksiyon** | $f(-x) = -f(x)$ | Grafik **orijine göre simetriktir** | $f(x) = x^3$, $f(x) = x$, $\sin x$ |
+
+<Callout type="formul" title="En Geniş Tanım Kümesi Kuralları (Reel Sayılarda)">
+Bir fonksiyonun kuralı verildiğinde tanım kümesi belirtilmemişse, ifadeyi reel sayı yapan **en geniş tanım kümesi** alınır:
+1. **Payda sıfır olamaz:** $\dfrac{P(x)}{Q(x)}$ için $Q(x) \ne 0$.
+2. **Çift dereceli kökün içi negatif olamaz:** $\sqrt[2n]{u(x)}$ için $u(x) \ge 0$. (Tek dereceli kök $\sqrt[3]{u(x)}$ her reel sayıda tanımlıdır!)
+3. **Logaritma içi pozitif olmalı:** $\log_a u(x)$ için $u(x) > 0$.
+</Callout>
+
+<Callout type="dikkat" title="İki büyük sınav tuzağı: Tek/çift olmayanlar ve tanım kümesi!">
+Birincisi, her fonksiyon ya tek ya çift olmak zorunda değildir! Örneğin $f(x) = x^2 + x$ ifadesinde $f(-x) = x^2 - x$ çıkar; bu ne $f(x)$'e ne de $-f(x)$'e eşittir. Dolayısıyla çoğu fonksiyon **ne tek ne çifttir**. İkincisi, bir fonksiyonun birebir ya da örten olması sadece formülüne değil, **tanım ve değer kümesine** de bağlıdır! $f(x) = x^2$ fonksiyonu $\mathbb{R} \to \mathbb{R}$ olarak ne birebir ne örtendir; ama $[0, \infty) \to [0, \infty)$ olarak tanımlanırsa hem birebir hem örten olur!
+</Callout>
+
+## Simülasyonla keşfet: Düşey ve yatay doğru testleri
+
+Aşağıdaki stüdyoda farklı eğriler seçip test doğrusunu kaydırarak 3 adımlı deneyi gerçekleştir:
+
+1. **Çember neden fonksiyon değil?** **x² + y² = 9** butonuna tıkla ve **Düşey Doğru (x = x₀)** modunda sürgüyü $-2$ ile $+2$ arasında gezdir. Düşey doğrunun çemberi her seferinde **2 noktada** kestiğini ve testin kırmızıya döndüğünü gör.
+2. **Parabol fonksiyon ama birebir değil:** **y = x²** eğrisini seç. Düşey doğru testinden her $x_0$ için tam $1$ kesişimle geçtiğini doğrula. Şimdi **Yatay Doğru (y = y₀)** moduna geç ve sürgüyü $y_0 = 2$ yap: yatay doğru parabolü $2$ noktada keser, yani $x^2$ **birebir değildir**!
+3. **Birebir şampiyonları bul:** **y = x³** ve **y = √x** eğrilerini sırayla seçip **Yatay Doğru** sürgüsünü baştan sona kaydır. Kesişim sayısının hiçbir zaman $1$'i geçmediğini doğrula.
+
+<FunctionMachineSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Düşey doğru testi "bu bir fonksiyon mu?" sorusunu, yatay doğru testi ise "bu fonksiyon birebir mi?" sorusunu yanıtlar. **y = sin(x)** eğrisini yatay doğruyla test ettiğinde tek bir $y_0$ çizgisinin eğriyi sonsuz kez kesebildiğini görürsün — bu yüzden trigonometrik fonksiyonların tersini almadan önce tanım kümesini daraltmak gerekir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kümeler Kuramında Fonksiyon ve Çift-Tek Ayrışımı">
+Soyut matematikte bir fonksiyon, Kartezyen çarpım $A \times B$'nin her $a \in A$ için tek bir $(a, b)$ ikilisi içeren bir alt kümesi (bağıntı) olarak tanımlanır. Ayrıca simetrik bir aralıkta tanımlı **herhangi bir** $f(x)$ fonksiyonu, benzersiz biçimde bir çift ve bir tek fonksiyonun toplamı olarak ayrıştırılabilir: $f(x) = \dfrac{f(x)+f(-x)}{2} + \dfrac{f(x)-f(-x)}{2}$. Bu ayrışım Fourier analizi ve kuantum mekaniğinde (parite operatörü) temel bir araçtır!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): En geniş tanım kümesini bulma">
+$f(x) = \dfrac{\sqrt{6 - 2x}}{x - 1}$ fonksiyonunun reel sayılardaki en geniş tanım kümesini bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Kök içi şartını yaz:**
+Karekök çift dereceli ($2$) olduğundan içi negatif olamaz:
+$$
+6 - 2x \ge 0 \implies 6 \ge 2x \implies x \le 3
+$$
+
+**2. Adım — Payda şartını yaz:**
+Payda sıfır olamayacağından:
+$$
+x - 1 \ne 0 \implies x \ne 1
+$$
+
+**3. Adım — İki şartı kesiştir:**
+$3$'ten küçük veya eşit olan tüm gerçek sayılardan $1$'i çıkarmalıyız:
+$$
+D_f = (-\infty,\ 3] \setminus \{1\}
+$$
+
+**Kontrol:** $x = 3$ için $f(3) = 0/2 = 0$ (tanımlı) ✓; $x = 1$ için payda $0$ (tanımsız) ✓; $x = 4$ için $\sqrt{-2}$ reel değil ✓.
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Çift fonksiyon özelliğinden bilinmeyen bulma">
+$f: \mathbb{R} \to \mathbb{R}$ **çift fonksiyon** olmak üzere:
+$$
+f(x) = (a - 3)x^3 + 2x^2 + (b + 4)x + a \cdot b
+$$
+veriliyor. Buna göre $f(2)$ değeri kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Bir polinomun çift fonksiyon ($f(-x) = f(x)$) olabilmesi için **tüm tek dereceli terimlerinin ($x^3, x^1$) katsayıları sıfır** olmalıdır! Sabit terim ise $c \cdot x^0$ olduğundan **çift dereceli** sayılır ve sıfır olmak zorunda değildir.
+
+**1. Adım — Tek dereceli terimlerin katsayılarını sıfırla:**
+- $x^3$'ün katsayısı: $a - 3 = 0 \implies a = 3$.
+- $x^1$'in katsayısı: $b + 4 = 0 \implies b = -4$.
+
+**2. Adım — Fonksiyonun temiz kuralını yaz:**
+Sabit terim $a \cdot b = 3 \cdot (-4) = -12$ olur. Dolayısıyla:
+$$
+f(x) = 2x^2 - 12
+$$
+
+**3. Adım — $f(2)$ değerini hesapla:**
+$$
+f(2) = 2(2)^2 - 12 = 8 - 12 = -4
+$$
+
+**Kontrol:** $f(-2) = 2(-2)^2 - 12 = -4 = f(2)$. Gerçekten çift fonksiyon! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki $f: \mathbb{R} \to \mathbb{R}$ fonksiyonlarından hangisi hem **birebir** hem de **örten**dir?"
+  options={["$f(x) = x^2$", "$f(x) = |x|$", "$f(x) = x^3 - 1$", "$f(x) = 5$"]}
+  answer={2}
+  explanation="$x^2$ ve $|x|$ negatif değerler alamaz (örten değil) ve $f(-1)=f(1)$ (birebir değil). Sabit $5$ fonksiyonu tek bir çıktı verir. $f(x) = x^3 - 1$ ise tüm $\mathbb{R}$ boyunca kesin artandır; hem birebir hem örtendir."
+/>
+
+<NumericQuestion
+  question="$f(2x - 1) = 3x + 4$ olduğuna göre $f(5)$ değeri kaçtır?"
+  answer={13}
+  tolerance={0.02}
+  unit=""
+  hint="İçeriyi $5$ yapmak için $2x - 1 = 5$ denklemini çöz, bulduğun $x$ değerini sağ tarafta yerine yaz."
+  explanation="$2x - 1 = 5 \implies 2x = 6 \implies x = 3$. Sağda yerine koy: $f(5) = 3(3) + 4 = 13$."
+/>
+
+<NumericQuestion
+  question="$f(x)$ bir **tek fonksiyon** ve $f(3) = 7$ olduğuna göre $f(-3) + f(0)$ toplamı kaçtır?"
+  answer={-7}
+  tolerance={0.02}
+  unit=""
+  hint="Tek fonksiyonda $f(-x) = -f(x)$ geçerlidir; $x = 0$ koyarak $f(0)$'ı bul!"
+  explanation="Tek fonksiyon için $f(-3) = -f(3) = -7$. Ayrıca $f(-0) = -f(0) \implies 2f(0) = 0 \implies f(0) = 0$. Toplam: $-7 + 0 = -7$."
+/>
+
+## Özet
+
+- **Fonksiyon şartı:** Tanım kümesinde boşta eleman kalmaz ve her girdi tek bir çıktıya gider (**düşey doğru testi**).
+- **Birebirlik ve örtenlik:** Her yatay doğru grafiği en fazla bir kez kesiyorsa fonksiyon **birebirdir**; görüntü kümesi değer kümesine eşitse **örtendir**.
+- **Simetri:** $f(-x) = f(x)$ olan çift fonksiyonlar $y$-eksenine, $f(-x) = -f(x)$ olan tek fonksiyonlar orijine göre simetriktir.

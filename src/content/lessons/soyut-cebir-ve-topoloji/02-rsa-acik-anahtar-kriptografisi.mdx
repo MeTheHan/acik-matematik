@@ -1,0 +1,157 @@
+---
+title: "RSA Açık Anahtar Kriptografisi ve Modüler Aritmetik"
+description: "İnternet güvenliğinin matematiksel kalbi: Euler totient fonksiyonu φ(N), modüler ters, tek yönlü (trapdoor) fonksiyonlar ve RSA şifreleme-çözme algoritması."
+unit: soyut-cebir-ve-topoloji
+order: 2
+duration: 18
+level: İleri
+objectives:
+  - "İki asal sayı p ve q kullanarak RSA modülü N = pq ve Euler totient değeri φ(N) = (p − 1)(q − 1) hesaplamak"
+  - "Açık anahtar (e, N) ve gizli anahtar d arasındaki e · d ≡ 1 (mod φ(N)) modüler ters ilişkisini kurmak"
+  - "Bir mesajı C = M^e mod N ile şifreleyip M = C^d mod N ile geri çözmek ve RSA güvenliğinin asal çarpanlara ayırma zorluğuna dayandığını açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import RsaCryptoSim from '../../../components/sims/RsaCryptoSim.astro';
+
+## Herkesin dinlediği bir odada fısıldamadan sır nasıl paylaşılır?
+
+İnternetten alışveriş yaparken kredi kartı numaran onlarca yönlendiriciden geçer; üstelik karşı sunucuyla daha önce hiç gizli bir şifre kararlaştırmamışsındır! Peki herkesin dinleyebildiği bir kanalda yabancı biriyle nasıl güvenli iletişim kurarsın?
+
+1977'de Ron Rivest, Adi Shamir ve Leonard Adleman bu bilmeceyi sayılar teorisiyle çözdü: **RSA açık anahtar kriptografisi**. Fikir son derece zariftir: alıcı herkese açık bir **asma kilit** dağıtır, ama kilidi açan tek **anahtarı** cebinde saklar. Sen mesajını kutuya koyup açık kilitle kapatırsın; kilitlendiği anda sen bile açamazsın — sadece gizli anahtarın sahibi açabilir!
+
+### Matematiksel Asma Kilit: Tek Yönlü (Trapdoor) Fonksiyon
+
+Bu mekanizma çarpma ile çarpanlara ayırma arasındaki devasa zorluk farkına dayanır:
+- 300 basamaklı iki asal sayıyı ($p$ ve $q$) çarparak $N = p \cdot q$ bulmak **milisaniyeler** sürer.
+- Sadece o 600 basamaklı $N$ sayısından $p$ ve $q$ asallarını geri bulmak ise süper bilgisayarlarla bile **milyarlarca yıl** alır!
+
+Bir yöne çok hızlı, ters yöne ise gizli bir ipucu ("tuzak kapı") olmadan pratikte imkânsız olan bu yapıya **tek yönlü fonksiyon** denir. RSA'daki gizli ipucu $p$ ve $q$ asalları, yani **Euler totient değeri** $\varphi(N) = (p - 1)(q - 1)$'dir.
+
+### RSA Algoritmasının 5 Adımı
+
+$\varphi(N)$, $1$'den $N$'e kadar $N$ ile aralarında asal olan sayıların adedidir. **Euler Teoremi**, $\gcd(M, N) = 1$ iken $M^{\varphi(N)} \equiv 1 \pmod{N}$ olduğunu söyler. Bu özdeşlik şifreleme ve çözmenin birbirini iptal etmesini sağlar:
+
+| RSA Adımı | Matematiksel İşlem | Kim Görebilir? | Rolü |
+| :--- | :--- | :---: | :--- |
+| 1. Asal Seçimi | İki farklı asal $p$ ve $q$ seçilir | **Sadece Alıcı (Gizli)** | Güvenliğin temeli |
+| 2. Modül Hesabı | $N = p \cdot q$ çarpılır | **Herkese Açık** | Saat aritmetiğinin büyüklüğü |
+| 3. Totient Hesabı | $\varphi(N) = (p - 1)(q - 1)$ | **Sadece Alıcı (Gizli)** | Gizli üs $d$'yi bulma anahtarı |
+| 4. Anahtar Çifti | $\gcd(e, \varphi(N)) = 1$ ve $e \cdot d \equiv 1 \pmod{\varphi(N)}$ | $e$: **Açık**, $d$: **Gizli** | $e$ kilidi kapatır, $d$ kilidi açar |
+| 5. Şifrele / Çöz | $C = M^e \bmod N$ ve $M = C^d \bmod N$ | $C$: **Ağda Açık**, $M$: **Gizli** | Asimetrik veri iletimi |
+
+$e \cdot d \equiv 1 \pmod{\varphi(N)}$ olduğundan $e \cdot d = 1 + k \cdot \varphi(N)$ yazılabilir; böylece:
+
+$$
+C^d \equiv (M^e)^d = M^{1 + k\varphi(N)} = M \cdot \left(M^{\varphi(N)}\right)^k \equiv M \cdot 1^k = M \pmod{N}
+$$
+
+<Callout type="formul" title="RSA Kriptografisinin Altın Denklemleri">
+$$
+N = p \cdot q \qquad\qquad \varphi(N) = (p - 1)(q - 1) \qquad\qquad e \cdot d \equiv 1 \pmod{\varphi(N)}
+$$
+$$
+\text{Şifreleme: } C \equiv M^e \pmod{N} \qquad\qquad \text{Şifre Çözme: } M \equiv C^d \pmod{N}
+$$
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan hata: Mod N ile Mod φ(N) karıştırılır!">
+Şifreleme ve çözmede modül **$N$** değeridir ($C = M^e \bmod N$). Ancak gizli üs $d$'yi bulurken modül **$\varphi(N)$** alınır: $e \cdot d \equiv 1 \pmod{\varphi(N)}$! Ayrıca mesaj daima $0 < M < N$ aralığında olmalıdır.
+</Callout>
+
+## Simülasyonla keşfet: RSA Açık Anahtar Laboratuvarı
+
+Aşağıdaki laboratuvarda gerçek bir RSA hattını 3 adımda çalıştır:
+
+1. **İlk şifreyi gönder:** **`p = 3, q = 11`** ve **$M = 7$** iken $C = 7^3 \bmod 33 = 13$ çıktığını, gizli $d = 7$ ile $13^7 \bmod 33 = 7$ olarak açıldığını gör.
+2. **Kaotik sıçramayı izle:** $M$ sürgüsünü birer birer kaydır; şifreli $C$'nin sayı doğrusunda öngörülemez sıçradığını, ama alttaki yeşil yayın daima $M$'ye döndüğünü gözlemle.
+3. **Asalları büyüt:** **`p = 5, q = 11`** ($N=55, d=27$) ve **`p = 7, q = 11`** ($N=77, d=43$) ön ayarlarına geçerek $e \cdot d \equiv 1 \pmod{\varphi(N)}$ eşitliğini doğrula.
+
+<RsaCryptoSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Şifreleme ($M \to C$) mesajı $\mathbb{Z}_N$ uzayında karıştırıp başka bir konuma fırlatır; gizli üs $d$ ise bu karıştırmanın tam tersi olan modüler dönüşümdür!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Çarpımsal Grup ℤₙ* ve Shor Algoritması">
+Soyut cebirde RSA, mertebesi $\varphi(N)$ olan $\mathbb{Z}_N^\times$ çarpımsal grubunda çalışır ve $d$, **Genişletilmiş Öklid Algoritması** ile $O(\log N)$ zamanda bulunur. 1994'te Peter Shor, büyük bir kuantum bilgisayarın çarpanlara ayırmayı polinom zamanda çözebileceğini (**Shor Algoritması**) gösterdiği için günümüzde kafes tabanlı kuantum-sonrası kriptografi geliştirilmektedir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): RSA anahtar üretimi ve şifreleme">
+$p = 3$, $q = 11$ ve açık üs $e = 3$ için gizli anahtar $d$'yi bul ve $M = 4$ mesajını şifrele.
+
+<Fragment slot="cozum">
+**1. Adım — $N$ ve $\varphi(N)$:**
+$$
+N = 3 \cdot 11 = 33 \qquad\text{ve}\qquad \varphi(33) = (3 - 1)(11 - 1) = 20
+$$
+
+**2. Adım — Gizli anahtar $d$:**
+$$
+3 \cdot d \equiv 1 \pmod{20} \implies 3 \cdot 7 = 21 \equiv 1 \implies d = 7
+$$
+
+**3. Adım — Şifreleme:**
+$$
+C \equiv 4^3 = 64 \equiv 31 \pmod{33}
+$$
+**Kontrol:** $31^7 \equiv (-2)^7 = -128 \equiv 4 \pmod{33}$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Zayıf bir RSA anahtarını kırmak">
+Açık anahtar $(e = 7, N = 77)$ biliniyor. $N$ küçük olduğu için gizli anahtar $d$'yi bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $N$ küçükse asal çarpanlarına ayrılabilir ve gizli kalması gereken $\varphi(N)$ açığa çıkar!
+
+**1. Adım — Çarpanlara ayır ve $\varphi(N)$ bul:**
+$$
+N = 77 = 7 \cdot 11 \implies \varphi(77) = 6 \cdot 10 = 60
+$$
+
+**2. Adım — $7 \cdot d \equiv 1 \pmod{60}$ çöz:**
+$60k + 1$'in $7$'ye bölünen en küçük değeri $k = 5$ için $301 = 7 \cdot 43$ olur; yani **$d = 43$**.
+
+**Kontrol:** $7 \cdot 43 = 301 = 5 \cdot 60 + 1 \equiv 1 \pmod{60}$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir RSA şifreleme sisteminde alıcı aşağıdakilerden hangisini herkese açık olarak paylaşır?"
+  options={[
+    "Seçilen iki büyük asal sayı p ve q",
+    "Euler totient değeri φ(N) = (p − 1)(q − 1)",
+    "Açık anahtar çifti (e, N)",
+    "Şifre çözme üssü d"
+  ]}
+  answer={2}
+  explanation="Göndericilerin mesajı C = M^e mod N ile kilitleyebilmesi için yalnızca (e, N) açık anahtarı paylaşılır. p, q, φ(N) ve d değerlerinden herhangi biri sızarsa sistem anında kırılır."
+/>
+
+<NumericQuestion
+  question="p = 5 ve q = 13 asal sayılarıyla kurulan bir RSA sisteminde Euler totient değeri φ(N) kaçtır?"
+  answer={48}
+  tolerance={0.01}
+  unit=""
+  hint="İki farklı asal için φ(p · q) = (p − 1)(q − 1) formülünü uygula."
+  explanation="φ(65) = (5 − 1)(13 − 1) = 4 · 12 = 48."
+/>
+
+<NumericQuestion
+  question="Açık anahtarı (e = 3, N = 33) olan bir RSA sisteminde M = 5 mesajı şifrelendiğinde oluşan şifreli sayı C = 5³ mod 33 kaçtır?"
+  answer={26}
+  tolerance={0.01}
+  unit=""
+  hint="Önce 5³ = 125 hesapla, ardından 125'in 33 ile bölümünden kalanı bul."
+  explanation="5³ = 125 ve 125 = 3 · 33 + 26 olduğundan C = 26 bulunur."
+/>
+
+## Özet
+
+- **RSA kriptografisi**, büyük asalları çarpmanın kolaylığı ile çarpımı çarpanlarına ayırmanın zorluğu arasındaki uçuruma (tek yönlü fonksiyon) dayanır.
+- Anahtarlar $N = pq$, $\varphi(N) = (p - 1)(q - 1)$ ve $e \cdot d \equiv 1 \pmod{\varphi(N)}$ ilişkileriyle kurulur; $(e, N)$ açık, $(p, q, \varphi(N), d)$ ise kesinlikle gizlidir.
+- Euler Teoremi sayesinde $C = M^e \bmod N$ ile kilitlenen her mesaj, $M = C^d \bmod N$ ile hatasız biçimde geri açılır.

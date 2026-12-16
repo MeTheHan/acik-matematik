@@ -1,0 +1,227 @@
+---
+// De Moivre Teoremi ve Birliğin n. Dereceden Kökleri Simülasyonu: z^n = 1
+---
+
+<am-demoivre class="widget">
+  <div class="widget-header">🔷 Simülasyon: Birliğin n. Kökleri — zⁿ = 1 ve Düzgün Çokgenler</div>
+  <div class="widget-body">
+    <canvas aria-label="Birim çember üzerinde z^n = 1 denkleminin n adet kökünün oluşturduğu düzgün çokgen"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Derece n (kök sayısı) <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="2" max="8" step="1" value="5" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Hızlı kök dereceleri">
+        <button type="button" class="btn-secondary" data-n="3">n = 3 (Üçgen)</button>
+        <button type="button" class="btn-secondary" data-n="4">n = 4 (Kare)</button>
+        <button type="button" class="btn-secondary" data-n="6">n = 6 (Altıgen)</button>
+        <button type="button" class="btn-secondary" data-n="8">n = 8 (Sekizgen)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Denklem: <b data-r="eq">z⁵ = 1</b></span>
+      <span class="readout">Şekil: <b data-r="poly">Düzgün Beşgen</b></span>
+      <span class="readout">Açı adımı Δθ = <b data-r="step">72,0° (2π/5)</b></span>
+      <span class="readout">Kökler toplamı: <b data-r="sum">0</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgüyü kaydırarak <b>n</b> değerini 2'den 8'e kadar değiştir: <b>zⁿ = 1</b> denkleminin tüm kökleri birim çemberi <b>n</b> eşit parçaya böler ve köşelerinden biri daima <b>w₀ = 1</b> olan bir düzgün <b>n</b>-gen oluşturur!
+    </p>
+  </div>
+</am-demoivre>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  const POLY_NAMES: Record<number, string> = {
+    2: 'Doğru Parçası (−1, 1)',
+    3: 'Eşkenar Üçgen',
+    4: 'Kare',
+    5: 'Düzgün Beşgen',
+    6: 'Düzgün Altıgen',
+    7: 'Düzgün Yedigen',
+    8: 'Düzgün Sekizgen',
+  };
+
+  const SUP: Record<number, string> = {
+    2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸',
+  };
+
+  class AmDeMoivre extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const inN = this.querySelector<HTMLInputElement>('input[name="n"]')!;
+      const outN = this.querySelector<HTMLOutputElement>('output[data-for="n"]')!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-n]'));
+
+      const getN = bindRange(this, 'n', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const val = Number(b.dataset.n);
+          inN.value = String(val);
+          outN.textContent = String(val);
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const n = Math.round(getN());
+        btns.forEach((b) => b.classList.toggle('active', Number(b.dataset.n) === n));
+
+        const padT = 30, padB = 26, padX = 28;
+        const R = Math.min((W - padX * 2) / 3.0, (H - padT - padB) / 2.6);
+        const cx = W / 2;
+        const cy = padT + (H - padT - padB) / 2;
+
+        const sx = (x: number) => cx + x * R;
+        const sy = (y: number) => cy - y * R;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(10, 10, W - 20, H - 20);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - R * 1.32, cy);
+        ctx.lineTo(cx + R * 1.32, cy);
+        ctx.moveTo(cx, cy - R * 1.24);
+        ctx.lineTo(cx, cy + R * 1.24);
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Re', cx + R * 1.35, cy);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Im', cx, cy - R * 1.26);
+
+        // Birim çember
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Kök koordinatlarını hesapla
+        const pts: { x: number; y: number; deg: number }[] = [];
+        for (let k = 0; k < n; k++) {
+          const ang = (2 * Math.PI * k) / n;
+          pts.push({
+            x: Math.cos(ang),
+            y: Math.sin(ang),
+            deg: (360 * k) / n,
+          });
+        }
+
+        // Düzgün çokgen dolgusu ve kenarları
+        ctx.save();
+        ctx.fillStyle = c.primary;
+        ctx.globalAlpha = 0.12;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(sx(p.x), sy(p.y));
+          else ctx.lineTo(sx(p.x), sy(p.y));
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(sx(p.x), sy(p.y));
+          else ctx.lineTo(sx(p.x), sy(p.y));
+        });
+        ctx.closePath();
+        ctx.stroke();
+
+        // İlk açı adımı yayı (w₀ -> w₁)
+        const stepRad = (2 * Math.PI) / n;
+        ctx.save();
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.32, 0, -stepRad, true);
+        ctx.stroke();
+        ctx.restore();
+
+        // Kök vektörleri ve köşe noktaları
+        pts.forEach((p, k) => {
+          const px = sx(p.x), py = sy(p.y);
+          const col = k === 0 ? c.success : k === 1 ? c.accent : c.primary;
+          arrow(ctx, cx, cy, px, py, col, '', k <= 1 ? 2.4 : 1.7);
+
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(px, py, k <= 1 ? 6 : 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // Köşe etiketi (çemberin hemen dışında)
+          const labelR = R + 24;
+          const ang = (2 * Math.PI * k) / n;
+          const lx = cx + Math.cos(ang) * labelR;
+          const ly = cy - Math.sin(ang) * labelR;
+          ctx.fillStyle = k === 1 ? c.accent : c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const degStr = Math.abs(p.deg % 1) < 1e-6 ? `${Math.round(p.deg)}°` : `${fmt(p.deg, 1)}°`;
+          ctx.fillText(`w${k} (${degStr})`, lx, ly);
+        });
+
+        // Sol üst özet başlığı
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`z${SUP[n] || '^' + n} = 1 → ${n} kök`, 20, 18);
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText(`Δθ = 360°/${n} = ${fmt(360 / n, 1)}°`, 20, 35);
+
+        // Readout güncelleme
+        out('eq').textContent = `z${SUP[n] || '^' + n} = 1`;
+        out('poly').textContent = POLY_NAMES[n] || `Düzgün ${n}-gen`;
+        out('step').textContent = `${fmt(360 / n, 1)}° (2π/${n})`;
+        out('sum').textContent = '0 (Merkez orijin!)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-demoivre')) customElements.define('am-demoivre', AmDeMoivre);
+</script>
+
+<style>
+  am-demoivre { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

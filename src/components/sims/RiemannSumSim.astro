@@ -1,0 +1,265 @@
+---
+// Riemann Toplamları ve Belirli İntegrale Yakınsama Simülasyonu
+---
+
+<am-riemann class="widget">
+  <div class="widget-header">📐 Simülasyon: Riemann Toplamları — Dikdörtgenlerden Kesin Alana</div>
+  <div class="widget-body">
+    <canvas aria-label="Riemann toplamı dikdörtgenleri ve eğri altı alan görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Fonksiyon seçimi">
+        <button type="button" class="btn-secondary active" data-fn="0">f(x) = x², [0, 3]</button>
+        <button type="button" class="btn-secondary" data-fn="1">f(x) = sin(x), [0, π]</button>
+      </div>
+      <div class="control btn-row" role="group" aria-label="Örnekleme yöntemi">
+        <button type="button" class="btn-secondary" data-mode="left">Sol Toplam</button>
+        <button type="button" class="btn-secondary active" data-mode="mid">Orta Nokta</button>
+        <button type="button" class="btn-secondary" data-mode="right">Sağ Toplam</button>
+      </div>
+      <div class="control">
+        <label>Dikdörtgen sayısı n <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="2" max="60" step="1" value="6" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Riemann Toplamı: <b data-r="sum">8,94</b></span>
+      <span class="readout">Kesin İntegral: <b data-r="exact">9,00</b></span>
+      <span class="readout">Mutlak Hata: <b data-r="err">0,06</b></span>
+      <span class="readout">Bağıl Hata: <b data-r="rel">%0,69</b></span>
+    </div>
+    <p class="sim-note">
+      <b>n</b> sürgüsünü artırarak dikdörtgenleri incelt; <b>Sol</b>, <b>Orta</b> ve <b>Sağ</b> toplamların kesin integrale nasıl farklı hızlarla yakınsadığını karşılaştır.
+    </p>
+  </div>
+</am-riemann>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface FuncSpec {
+    label: string;
+    integralLabel: string;
+    fn: (x: number) => number;
+    a: number;
+    b: number;
+    yMax: number;
+    exact: number;
+  }
+
+  const FUNCS: FuncSpec[] = [
+    {
+      label: 'f(x) = x²',
+      integralLabel: '∫₀³ x² dx = 9',
+      fn: (x) => x * x,
+      a: 0,
+      b: 3,
+      yMax: 10,
+      exact: 9,
+    },
+    {
+      label: 'f(x) = sin(x)',
+      integralLabel: '∫₀^π sin(x) dx = 2',
+      fn: (x) => Math.sin(x),
+      a: 0,
+      b: Math.PI,
+      yMax: 1.25,
+      exact: 2,
+    },
+  ];
+
+  type Mode = 'left' | 'mid' | 'right';
+
+  class AmRiemann extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const fnBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-fn]'));
+      const modeBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+
+      let fnIdx = 0;
+      let mode: Mode = 'mid';
+
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      fnBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          fnIdx = Number(b.dataset.fn);
+          fnBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as Mode;
+          modeBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const spec = FUNCS[fnIdx];
+        const n = Math.round(nIn());
+        const dx = (spec.b - spec.a) / n;
+
+        const padL = 46, padR = 22, padT = 38, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMin = spec.a - (spec.b - spec.a) * 0.06;
+        const xMax = spec.b + (spec.b - spec.a) * 0.06;
+        const yMin = -spec.yMax * 0.08;
+        const yMax = spec.yMax;
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        const xTicks = fnIdx === 0 ? [0, 1, 2, 3] : [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI];
+        const xTickLabels = fnIdx === 0 ? ['0', '1', '2', '3'] : ['0', 'π/4', 'π/2', '3π/4', 'π'];
+        for (const gx of xTicks) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        const yTicks = fnIdx === 0 ? [0, 2, 4, 6, 8, 10] : [0, 0.25, 0.5, 0.75, 1];
+        for (const gy of yTicks) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        const x0 = sx(0), y0 = sy(0);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(padL + plotW, y0);
+        ctx.moveTo(x0, padT);
+        ctx.lineTo(x0, padT + plotH);
+        ctx.stroke();
+
+        // Dikdörtgenler ve toplam
+        let sum = 0;
+        const offset = mode === 'left' ? 0 : mode === 'mid' ? 0.5 : 1;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        for (let i = 0; i < n; i++) {
+          const xl = spec.a + i * dx;
+          const xr = xl + dx;
+          const xSample = xl + offset * dx;
+          const h = spec.fn(xSample);
+          sum += h * dx;
+
+          const pxL = sx(xl);
+          const pxR = sx(xr);
+          const pyTop = sy(h);
+
+          ctx.fillStyle = mode === 'mid' ? 'rgba(16, 185, 129, 0.26)' : mode === 'left' ? 'rgba(59, 130, 246, 0.26)' : 'rgba(245, 158, 11, 0.26)';
+          ctx.fillRect(pxL, pyTop, Math.max(0.5, pxR - pxL), y0 - pyTop);
+
+          ctx.strokeStyle = mode === 'mid' ? c.success : mode === 'left' ? c.primary : c.accent;
+          ctx.lineWidth = n > 35 ? 0.7 : 1.3;
+          ctx.strokeRect(pxL, pyTop, Math.max(0.5, pxR - pxL), y0 - pyTop);
+
+          if (n <= 18) {
+            ctx.fillStyle = mode === 'mid' ? c.success : mode === 'left' ? c.primary : c.accent;
+            ctx.beginPath();
+            ctx.arc(sx(xSample), pyTop, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Gerçek eğri
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        const steps = 200;
+        for (let i = 0; i <= steps; i++) {
+          const x = spec.a + (i / steps) * (spec.b - spec.a);
+          const px = sx(x), py = sy(spec.fn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        xTicks.forEach((gx, idx) => {
+          ctx.fillText(xTickLabels[idx], sx(gx), y0 + 6);
+        });
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (const gy of yTicks) {
+          ctx.fillText(fmt(gy, fnIdx === 0 ? 0 : 2), padL - 6, sy(gy));
+        }
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Başlık bilgisi
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${spec.integralLabel}   (Δx = ${fmt(dx, 3)})`, padL, 18);
+
+        const absErr = Math.abs(sum - spec.exact);
+        const relErr = (absErr / spec.exact) * 100;
+        const modeText = mode === 'left' ? 'Sol' : mode === 'mid' ? 'Orta' : 'Sağ';
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${modeText} Toplam, n = ${n}`, padL + plotW, 18);
+
+        out('sum').textContent = fmt(sum, 4);
+        out('exact').textContent = fmt(spec.exact, 4);
+        out('err').textContent = fmt(absErr, 4);
+        out('rel').textContent = `%${fmt(relErr, 2)}`;
+        out('err').style.color = relErr < 1 ? 'var(--success)' : relErr < 5 ? 'var(--accent)' : 'var(--danger)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-riemann')) customElements.define('am-riemann', AmRiemann);
+</script>
+
+<style>
+  am-riemann { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

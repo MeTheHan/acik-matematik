@@ -1,0 +1,217 @@
+---
+// Dinamik Kosinüs Teoremi, Alan ve Pisagor Özel Durumu Simülasyonu
+---
+
+<am-lawcos class="widget">
+  <div class="widget-header">📐 Simülasyon: Kosinüs Teoremi c² = a² + b² − 2ab·cos C ve Pisagor</div>
+  <div class="widget-body">
+    <canvas aria-label="Kenarları a, b ve aralarındaki açısı C olan dinamik üçgen ve karşı kenar c hesabı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kenar a <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="3" max="10" step="0.5" value="6" />
+      </div>
+      <div class="control">
+        <label>Kenar b <output data-for="b" data-unit=""></output></label>
+        <input type="range" name="b" min="3" max="10" step="0.5" value="8" />
+      </div>
+      <div class="control">
+        <label>Aradaki Açı C <output data-for="C" data-unit="°"></output></label>
+        <input type="range" name="C" min="20" max="160" step="5" value="90" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Karşı kenar c = <b data-r="c">10,00</b></span>
+      <span class="readout">Düzeltme (−2ab cos C): <b data-r="corr">0,00</b></span>
+      <span class="readout">Alan (½ab sin C): <b data-r="area">24,00</b></span>
+      <span class="readout">Üçgen Türü: <b data-r="kind">Dik Üçgen (Pisagor!)</b></span>
+    </div>
+    <p class="sim-note">
+      Açı <b>C = 90°</b> olduğunda <b>cos 90° = 0</b> olur ve kosinüs teoremi tam olarak <b>Pisagor Teoremine (c² = a² + b²)</b> dönüşür! Açıyı daraltıp genişleterek <b>−2ab cos C</b> teriminin işaretinin nasıl değiştiğini gözlemle.
+    </p>
+  </div>
+</am-lawcos>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmLawCos extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      const bIn = bindRange(this, 'b', () => draw(), 1);
+      const cIn = bindRange(this, 'C', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.50);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = aIn();
+        const b = bIn();
+        const Cdeg = cIn();
+        const Crad = (Cdeg * Math.PI) / 180;
+        const cosC = Math.cos(Crad);
+        const sinC = Math.sin(Crad);
+
+        const corr = -2 * a * b * cosC;
+        const cLen = Math.sqrt(Math.max(0.01, a * a + b * b + corr));
+        const area = 0.5 * a * b * sinC;
+        const isRight = Cdeg === 90;
+
+        // Üçgen köşeleri (matematiksel koordinatlar):
+        // C = (0, 0), B = (a, 0), A = (b cos C, b sin C)
+        const rawC = { x: 0, y: 0 };
+        const rawB = { x: a, y: 0 };
+        const rawA = { x: b * cosC, y: b * sinC };
+
+        const minX = Math.min(rawC.x, rawB.x, rawA.x);
+        const maxX = Math.max(rawC.x, rawB.x, rawA.x);
+        const minY = 0;
+        const maxY = Math.max(rawA.y, 1);
+
+        const padL = 34, padR = 34, padT = 40, padB = 34;
+        const availW = W - padL - padR;
+        const availH = H - padT - padB;
+        const spanX = Math.max(maxX - minX, 1);
+        const spanY = Math.max(maxY - minY, 1);
+        const scale = Math.min(availW / spanX, availH / spanY) * 0.88;
+
+        const usedW = spanX * scale;
+        const usedH = spanY * scale;
+        const offX = padL + (availW - usedW) / 2 - minX * scale;
+        const offY = padT + (availH + usedH) / 2;
+
+        const toPx = (p: { x: number; y: number }) => ({
+          x: offX + p.x * scale,
+          y: offY - p.y * scale,
+        });
+
+        const pC = toPx(rawC);
+        const pB = toPx(rawB);
+        const pA = toPx(rawA);
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(10, 28, W - 20, H - 38);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, 28, W - 20, H - 38);
+
+        // Üçgen dolgu
+        ctx.fillStyle = isRight ? c.success + '1f' : c.primary + '18';
+        ctx.beginPath();
+        ctx.moveTo(pC.x, pC.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.lineTo(pA.x, pA.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Açı C işareti (90° ise dik açı karesi, değilse yay)
+        const arcR = Math.min(26, a * scale * 0.3, b * scale * 0.3);
+        if (isRight) {
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(pC.x, pC.y - arcR, arcR, arcR);
+        } else {
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pC.x, pC.y, arcR, 0, -Crad, true);
+          ctx.stroke();
+        }
+
+        // Kenar a (C -> B) ve b (C -> A)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(pC.x, pC.y); ctx.lineTo(pB.x, pB.y);
+        ctx.moveTo(pC.x, pC.y); ctx.lineTo(pA.x, pA.y);
+        ctx.stroke();
+
+        // Karşı kenar c (A -> B)
+        ctx.strokeStyle = isRight ? c.success : c.accent;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y);
+        ctx.stroke();
+
+        // Köşe noktaları
+        for (const [pt, lbl, dx, dy] of [
+          [pC, 'C', -12, 14],
+          [pB, 'B', 12, 14],
+          [pA, 'A', 0, -14],
+        ] as [{ x: number; y: number }, string, number, number][]) {
+          ctx.fillStyle = c.text;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, pt.x + dx, pt.y + dy);
+        }
+
+        // Kenar etiketleri
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillStyle = c.primary;
+        ctx.fillText(`a = ${fmt(a, 1)}`, (pC.x + pB.x) / 2, pC.y + 16);
+        ctx.fillText(`b = ${fmt(b, 1)}`, (pC.x + pA.x) / 2 - 22, (pC.y + pA.y) / 2);
+
+        ctx.fillStyle = isRight ? c.success : c.accent;
+        ctx.fillText(`c = ${fmt(cLen, 2)}`, (pA.x + pB.x) / 2 + 24, (pA.y + pB.y) / 2 - 8);
+
+        // Üst başlık + Pisagor rozeti
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`C = ${Cdeg}°  |  cos C = ${fmt(cosC, 3)}`, 14, 15);
+
+        if (isRight) {
+          const badge = '✓ PİSAGOR: c² = a² + b²';
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 18;
+          const bx = W - 14 - tw;
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.roundRect(bx, 4, tw, 22, 11);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText(badge, bx + tw / 2, 15);
+        }
+
+        // Readout güncelleme
+        out('c').textContent = fmt(cLen, 2);
+        out('corr').textContent = (corr >= 0 ? '+' : '') + fmt(corr, 2);
+        out('area').textContent = fmt(area, 2);
+        const kindEl = out('kind');
+        if (isRight) {
+          kindEl.textContent = 'Dik Üçgen (Pisagor!) ✅';
+          kindEl.style.color = 'var(--success)';
+        } else if (Cdeg < 90) {
+          kindEl.textContent = 'Dar Açı (c² < a² + b²)';
+          kindEl.style.color = 'var(--primary)';
+        } else {
+          kindEl.textContent = 'Geniş Açı (c² > a² + b²)';
+          kindEl.style.color = 'var(--accent)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.50); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-lawcos')) customElements.define('am-lawcos', AmLawCos);
+</script>
+
+<style>
+  am-lawcos { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

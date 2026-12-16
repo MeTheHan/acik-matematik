@@ -1,0 +1,417 @@
+---
+// Topoloji, Cins (Genus) ve Euler Karakteristiği Simülasyonu: Kupa ↔ Simit, Küre, İkili Simit, Möbius
+---
+
+<am-topo class="widget">
+  <div class="widget-header">🍩 Simülasyon: Topolojik Dönüşüm, Cins (g) ve Möbius Şeridi</div>
+  <div class="widget-body">
+    <canvas aria-label="Kahve kupasından simite sürekli topolojik dönüşüm ve yüzeylerin cins keşfi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Topolojik yüzey seçimi">
+        <button type="button" class="btn-secondary active" data-mode="morph">Kupa ↔ Simit (g=1)</button>
+        <button type="button" class="btn-secondary" data-mode="sphere">Küre (g=0, χ=2)</button>
+        <button type="button" class="btn-secondary" data-mode="double">İkili Simit (g=2, χ=−2)</button>
+        <button type="button" class="btn-secondary" data-mode="mobius">Möbius Şeridi (1 yüz, 1 kenar)</button>
+      </div>
+      <div class="control">
+        <label data-r="slider-label">Dönüşüm: %0 Kahve Kupası ↔ %100 Simit <output data-for="morph" data-unit="%"></output></label>
+        <input type="range" name="morph" min="0" max="100" step="1" value="0" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yüzey: <b data-r="surf">Kahve Kupası (Torus)</b></span>
+      <span class="readout">Delik / Cins (g): <b data-r="genus">1</b></span>
+      <span class="readout">Euler Karakteristiği (χ): <b data-r="euler">0</b></span>
+    </div>
+    <p class="sim-note">
+      Yırtmadan ve yapıştırmadan esnettiğinde kupa deliksiz biçimde simite dönüşür: <b>kulpun deliği simitin deliğidir!</b>
+      Diğer yüzeylere geçerek <b>χ = 2 − 2g</b> değişmezini ve tek yüzlü <b>Möbius şeridini</b> incele.
+    </p>
+  </div>
+</am-topo>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type TopoMode = 'morph' | 'sphere' | 'double' | 'mobius';
+
+  class AmTopo extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+      let mode: TopoMode = 'morph';
+
+      const morphIn = bindRange(this, 'morph', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      const updateSliderLabel = () => {
+        const lbl = out('slider-label');
+        const outEl = lbl.querySelector('output');
+        const val = outEl ? outEl.textContent : '';
+        let text = 'Dönüşüm: %0 Kahve Kupası ↔ %100 Simit ';
+        if (mode === 'sphere') text = 'Küre dönüş açısı (yüzey değişmezi sabit) ';
+        else if (mode === 'double') text = 'İkili simit bakış açısı ';
+        else if (mode === 'mobius') text = 'Karınca yürüyüşü (0%→100% = 2 tam tur, tek yüz!) ';
+        lbl.childNodes[0].textContent = text;
+        if (outEl && val) outEl.textContent = val;
+      };
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as TopoMode;
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          updateSliderLabel();
+          draw();
+        });
+      });
+
+      const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+      const drawBadge = (ctx: CanvasRenderingContext2D, W: number, text: string, bg: string) => {
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        const tw = ctx.measureText(text).width + 22;
+        const bx = W - tw - 14;
+        const by = 12;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + tw / 2, by + 12);
+      };
+
+      const drawMorph = (ctx: CanvasRenderingContext2D, W: number, H: number, t: number, c: ReturnType<typeof themeColors>) => {
+        const cx = W * 0.5;
+        const cy = H * 0.54;
+        const sc = Math.min(W, H) * 0.0036;
+
+        // Kupa (t=0) -> Ara hamur (t=0.5) -> Simit / Torus (t=1)
+        // Kulp deliği (sağ taraftan merkeze kayar, hiç kapanmaz!)
+        const holeX = cx + lerp(66, 0, t) * sc;
+        const holeY = cy + lerp(4, 0, t) * sc;
+        const holeRx = lerp(24, 46, t) * sc;
+        const holeRy = lerp(34, 24, t) * sc;
+
+        // Dış gövde: t=0 iken solda silindirik kupa + sağda kulp; t=1 iken eliptik simit
+        const bodyCx = cx + lerp(-24, 0, t) * sc;
+        const bodyRx = lerp(64, 118, t) * sc;
+        const bodyRy = lerp(74, 72, t) * sc;
+        const cornerR = lerp(12, 72, t) * sc;
+
+        ctx.save();
+
+        // Kulp dış yayı (t < 0.85 iken belirgin, sonra simit gövdesiyle birleşir)
+        if (t < 0.96) {
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = lerp(24, 48, t) * sc;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.ellipse(holeX, holeY, holeRx + 10 * sc, holeRy + 6 * sc, 0, -Math.PI * 0.6, Math.PI * 0.6);
+          ctx.stroke();
+        }
+
+        // Ana gövde (kupa gövdesinden simite)
+        const grad = ctx.createRadialGradient(
+          bodyCx - bodyRx * 0.3,
+          cy - bodyRy * 0.35,
+          10 * sc,
+          bodyCx,
+          cy,
+          Math.max(bodyRx, bodyRy) * 1.25,
+        );
+        grad.addColorStop(0, c.primary);
+        grad.addColorStop(1, c.accent);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(bodyCx - bodyRx, cy - bodyRy, bodyRx * 2, bodyRy * 2, cornerR);
+        ctx.fill();
+
+        // Kupa ağız oyuğu (t=0 iken derin çukur; t arttıkça sığlaşıp kaybolur!)
+        if (t < 0.82) {
+          const rimAlpha = Math.max(0, 1 - t / 0.82);
+          const rimRx = bodyRx * lerp(0.84, 0.3, t);
+          const rimRy = lerp(20, 4, t) * sc;
+          const rimY = cy - bodyRy + lerp(14, 26, t) * sc;
+
+          ctx.save();
+          ctx.globalAlpha = rimAlpha;
+          ctx.fillStyle = c.bg;
+          ctx.beginPath();
+          ctx.ellipse(bodyCx, rimY, rimRx, rimRy, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = c.text + '33';
+          ctx.beginPath();
+          ctx.ellipse(bodyCx, rimY + 2 * sc, rimRx * 0.86, rimRy * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Tek topolojik delik (hiç kapanmayan kulp/simit deliği)
+        ctx.fillStyle = c.bg;
+        ctx.beginPath();
+        ctx.ellipse(holeX, holeY, holeRx, holeRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Delik etiketi
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('1 Delik', holeX, holeY);
+
+        // Simit parlama vurgusu (t > 0.4)
+        if (t > 0.35) {
+          ctx.save();
+          ctx.globalAlpha = (t - 0.35) / 0.65 * 0.35;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5 * sc;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.ellipse(bodyCx, cy, bodyRx * 0.76, bodyRy * 0.72, 0, -Math.PI * 0.85, -Math.PI * 0.25);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Başlık ve değişmez rozeti
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const stageTxt = t < 0.2 ? 'Kahve Kupası' : t > 0.8 ? 'Simit (Torus)' : 'Sürekli Deformasyon (Homeomorfizma)';
+        ctx.fillText(`${stageTxt}  (%${fmt(t * 100, 0)})`, 16, 24);
+        drawBadge(ctx, W, 'g = 1  |  χ = 0  (Değişmez ✓)', c.success);
+      };
+
+      const drawSphere = (ctx: CanvasRenderingContext2D, W: number, H: number, t: number, c: ReturnType<typeof themeColors>) => {
+        const cx = W * 0.5;
+        const cy = H * 0.54;
+        const R = Math.min(W, H) * 0.34;
+        const phase = t * Math.PI * 2;
+
+        const grad = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R);
+        grad.addColorStop(0, c.primary);
+        grad.addColorStop(1, c.accent);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Enlem ve boylam çizgileri
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.4;
+        for (const lat of [-0.5, 0, 0.5]) {
+          const ry = R * Math.cos(Math.asin(lat));
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + lat * R, ry, ry * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (let k = 0; k < 4; k++) {
+          const ang = phase + (k * Math.PI) / 4;
+          const rx = Math.abs(Math.cos(ang)) * R;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, Math.max(2, rx), R, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Küre (S²) — Deliksiz Kapalı Yüzey', 16, 24);
+        drawBadge(ctx, W, 'g = 0  |  χ = 2 − 2(0) = 2', c.primary);
+      };
+
+      const drawDoubleTorus = (ctx: CanvasRenderingContext2D, W: number, H: number, t: number, c: ReturnType<typeof themeColors>) => {
+        const cx = W * 0.5;
+        const cy = H * 0.54;
+        const tilt = Math.sin(t * Math.PI * 2) * 0.14;
+        const sc = Math.min(W, H) * 0.0034;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt);
+
+        const grad = ctx.createLinearGradient(-150 * sc, -70 * sc, 150 * sc, 70 * sc);
+        grad.addColorStop(0, c.primary);
+        grad.addColorStop(0.5, c.accent);
+        grad.addColorStop(1, c.primary);
+
+        // İki birleşik halka (sekiz şekli)
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(-68 * sc, 0, 86 * sc, 68 * sc, 0, 0, Math.PI * 2);
+        ctx.ellipse(68 * sc, 0, 86 * sc, 68 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2 adet topolojik delik
+        for (const [dx, lbl] of [[-68 * sc, 'Delik 1'], [68 * sc, 'Delik 2']] as const) {
+          ctx.fillStyle = c.bg;
+          ctx.beginPath();
+          ctx.ellipse(dx, 0, 32 * sc, 22 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = c.success;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, dx, 0);
+        }
+
+        ctx.restore();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('İkili Simit (Genus-2 Yüzeyi)', 16, 24);
+        drawBadge(ctx, W, 'g = 2  |  χ = 2 − 2(2) = −2', c.accent);
+      };
+
+      const drawMobius = (ctx: CanvasRenderingContext2D, W: number, H: number, t: number, c: ReturnType<typeof themeColors>) => {
+        const cx = W * 0.5;
+        const cy = H * 0.54;
+        const R = Math.min(W, H) * 0.29;
+        const halfW = R * 0.38;
+
+        const proj = (u: number, v: number) => {
+          const x0 = (R + v * Math.cos(u / 2)) * Math.cos(u);
+          const y0 = (R + v * Math.cos(u / 2)) * Math.sin(u);
+          const z0 = v * Math.sin(u / 2);
+          // Sabit estetik 3B eğim
+          const tiltX = 0.72;
+          const y1 = y0 * Math.cos(tiltX) - z0 * Math.sin(tiltX);
+          const z1 = y0 * Math.sin(tiltX) + z0 * Math.cos(tiltX);
+          return { x: cx + x0, y: cy + y1, z: z1 };
+        };
+
+        // Derinlik sıralı şerit dilimleri (painter's algorithm)
+        const segs = 72;
+        const quads: { pts: { x: number; y: number }[]; z: number; shade: number }[] = [];
+        for (let i = 0; i < segs; i++) {
+          const u1 = (i / segs) * Math.PI * 2;
+          const u2 = ((i + 1) / segs) * Math.PI * 2;
+          const p1 = proj(u1, -halfW);
+          const p2 = proj(u2, -halfW);
+          const p3 = proj(u2, halfW);
+          const p4 = proj(u1, halfW);
+          const z = (p1.z + p2.z + p3.z + p4.z) / 4;
+          const shade = 0.5 + 0.5 * Math.cos(u1 + 0.6);
+          quads.push({ pts: [p1, p2, p3, p4], z, shade });
+        }
+        quads.sort((a, b) => a.z - b.z);
+
+        for (const q of quads) {
+          ctx.fillStyle = q.shade > 0.5 ? c.primary : c.accent;
+          ctx.globalAlpha = 0.65 + 0.3 * q.shade;
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0].x, q.pts[0].y);
+          ctx.lineTo(q.pts[1].x, q.pts[1].y);
+          ctx.lineTo(q.pts[2].x, q.pts[2].y);
+          ctx.lineTo(q.pts[3].x, q.pts[3].y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Karınca izi: u ∈ [0, 4π] boyunca tüm tek yüzü dolaşır!
+        const antU = t * Math.PI * 4;
+        const antV = Math.cos(antU / 2) * halfW * 0.45;
+        const antP = proj(antU, antV);
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(antP.x, antP.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const deg = Math.round(t * 720);
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Möbius Şeridi — Karınca açısı: ${deg}° / 720°`, 16, 24);
+        drawBadge(ctx, W, '1 Yüz  |  1 Kenar  |  Yönlendirilemez', c.danger);
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Arka plan çerçevesi
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(6, 6, W - 12, H - 12, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        const t = morphIn() / 100;
+        if (mode === 'morph') {
+          drawMorph(ctx, W, H, t, c);
+          out('surf').textContent = t < 0.2 ? 'Kahve Kupası' : t > 0.8 ? 'Simit (Torus)' : `Dönüşüm (%${fmt(t * 100, 0)})`;
+          out('genus').textContent = '1';
+          out('euler').textContent = '0';
+        } else if (mode === 'sphere') {
+          drawSphere(ctx, W, H, t, c);
+          out('surf').textContent = 'Küre (S²)';
+          out('genus').textContent = '0';
+          out('euler').textContent = '2';
+        } else if (mode === 'double') {
+          drawDoubleTorus(ctx, W, H, t, c);
+          out('surf').textContent = 'İkili Simit (Genus-2)';
+          out('genus').textContent = '2';
+          out('euler').textContent = '−2';
+        } else {
+          drawMobius(ctx, W, H, t, c);
+          out('surf').textContent = 'Möbius Şeridi';
+          out('genus').textContent = 'Yönlendirilemez';
+          out('euler').textContent = '0 (1 yüz, 1 kenar)';
+        }
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      updateSliderLabel();
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-topo')) customElements.define('am-topo', AmTopo);
+</script>
+
+<style>
+  am-topo { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

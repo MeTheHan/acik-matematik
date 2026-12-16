@@ -1,0 +1,197 @@
+---
+title: "Önermeler, Bağlaçlar ve Doğruluk Tabloları"
+description: Matematiksel mantığın temel taşı olan önermeleri, doğruluk değerlerini, beş temel bağlacı, koşullu önermenin söz verme mantığını ve De Morgan yasalarını kavra.
+unit: mantik-ve-kumeler
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Bir cümlenin önerme olup olmadığını ayırt etmek ve doğruluk değerini belirlemek
+  - Ve, veya, ya da, ise ve ancak ve ancak bağlaçlarının doğruluk tablolarını kurmak ve $1 \Rightarrow 0 \equiv 0$ kuralını sezgiyle açıklamak
+  - De Morgan yasaları ve $p \Rightarrow q \equiv p' \vee q$ denkliğiyle bileşik önermeleri en sade hâle indirmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TruthTableSim from '../../../components/sims/TruthTableSim.astro';
+
+## Bilgisayarların beyni ile bir arkadaşlık sözünün ortak noktası nedir?
+
+Şu an bu satırları okuduğun ekranın içinde milyarlarca küçücük anahtar — yani transistör — saniyede milyarlarca kez açılıp kapanıyor. Her bir anahtarın yalnızca iki durumu var: elektrik var (**1**, yani **Doğru**) ya da elektrik yok (**0**, yani **Yanlış**). Şaşırtıcı olan şu: en karmaşık oyunlar, yapay zekâ modelleri ve tüm matematiksel teoremler, temelde bu **1 ve 0** dünyasını yöneten birkaç basit mantık kuralının üst üste binmesiyle inşa edilir.
+
+Peki günlük hayatta söylediğimiz her cümle bu 1–0 dünyasına girer mi? Hayır! "Bugün hava çok güzel!" cümlesi kişiden kişiye değişir; "Kapıyı kapat!" bir emirdir; "Saat kaç?" bir sorudur. Bunlara kesin olarak "doğru" ya da "yanlış" diyemeyiz. Matematikte **kesin olarak doğru ya da kesin olarak yanlış hüküm bildiren** ifadelere **önerme** denir. Örneğin "$7$ bir asal sayıdır" doğru ($1$) bir önermedir; "Ankara, Türkiye'nin en kalabalık şehridir" yanlış ($0$) bir önermedir — yanlış olması onun önerme olmasını engellemez!
+
+### Tekil Önermelerden Bileşik Önermelere: Beş Temel Bağlaç
+
+Önermeleri genelde $p, q, r$ gibi küçük harflerle gösteririz. Bir önermenin hükmünü tersine çevirmek (değilini almak) için $p'$ (veya $\sim p$) yazarız: $p \equiv 1$ ise $p' \equiv 0$, $p \equiv 0$ ise $p' \equiv 1$ olur. İki önermeyi birleştirip yeni hükümler kurmak içinse beş temel bağlaç kullanırız.
+
+Bu bağlaçlardan dördü günlük konuşmamızla oldukça uyumludur:
+- **Ve ($\wedge$):** İki koşulun ikisi de sağlandığında doğrudur. "Ehliyetin **ve** ruhsatın varsa geçebilirsin" kuralı gibi; biri bile eksikse sonuç $0$'dır.
+- **Veya ($\vee$):** En az biri sağlandığında doğrudur. "Çay **veya** kahve alabilirsin" dendiğinde ikisini birden istesen de kural bozulmaz; yalnızca ikisi de yoksa $0$ olur.
+- **Ya da ($\veebar$):** İkisinden **tam olarak biri** doğruysa $1$, ikisi aynıysa ($1,1$ veya $0,0$) $0$ verir. "Ya benimle gelirsin **ya da** evde kalırsın" cümlesindeki keskin seçim gibidir.
+- **Ancak ve ancak ($\Leftrightarrow$):** İki önerme aynı doğruluk değerini taşıdığında ($1,1$ ya da $0,0$) $1$ olur; yani tam bir çift yönlü eşdeğerliktir.
+
+### Peki $1 \Rightarrow 0 \equiv 0$ dışındaki tüm "ise" durumları neden $1$?
+
+Öğrencilerin mantıkta en çok takıldığı yer **koşullu önerme ($p \Rightarrow q$)** tablosudur. Özellikle $p \equiv 0$ iken sonucun neden hep $1$ çıktığı ilk bakışta tuhaf gelir. Bunu tek bir **söz verme benzetmesiyle** ömür boyu unutmamak üzere çözebilirsin!
+
+Diyelim ki bir arkadaşın sana şu sözü verdi: *"Matematik sınavından $90$ üstü alırsan ($p$), sana kahve ısmarlayacağım ($q$)."* Şimdi dört senaryoyu test edelim:
+1. $90$ üstü aldın ($p = 1$) ve arkadaşın kahve ısmarladı ($q = 1$). Sözünü tuttu! Sonuç: **$1$**.
+2. $90$ üstü aldın ($p = 1$) ama arkadaşın kahve ısmarlamadı ($q = 0$). İşte! Arkadaşın sözünü açıkça **bozdu**! Sonuç: **$0$**.
+3. $90$ üstü alamadın ($p = 0$), arkadaşın yine de gönlünden kopup kahve ısmarladı ($q = 1$). Sözünü bozmuş sayılır mı? Kesinlikle hayır! Sonuç: **$1$**.
+4. $90$ üstü alamadın ($p = 0$), arkadaşın da kahve ısmarlamadı ($q = 0$). Sözün şartı zaten oluşmamıştı, kimse yalancı çıkmadı. Sonuç: **$1$**.
+
+Gördüğün gibi, bir koşullu önerme **yalnızca hipotez doğru ($1$) iken sonuç yanlış ($0$) çıktığında** çürütülür. Bu yüzden $p \Rightarrow q$ bağlacında akılda tutman gereken tek istisna $1 \Rightarrow 0 \equiv 0$ kuralıdır!
+
+| $p$ | $q$ | $p \wedge q$ (Ve) | $p \vee q$ (Veya) | $p \veebar q$ (Ya da) | $p \Rightarrow q$ (İse) | $p \Leftrightarrow q$ (Ancak ve ancak) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| $1$ | $1$ | $1$ | $1$ | $0$ | $1$ | $1$ |
+| $1$ | $0$ | $0$ | $1$ | $1$ | **$0$** | $0$ |
+| $0$ | $1$ | $0$ | $1$ | $1$ | $1$ | $0$ |
+| $0$ | $0$ | $0$ | $0$ | $0$ | $1$ | $1$ |
+
+### Totoloji, Çelişki ve Mantık Cebiri
+
+Doğruluk değerleri ne olursa olsun sonucu her zaman $1$ çıkan bileşik önermelere **totoloji** (örneğin $p \vee p' \equiv 1$), her zaman $0$ çıkanlara ise **çelişki** (örneğin $p \wedge p' \equiv 0$) denir. Karmaşık mantık ifadelerini uzun tablolar çizmeden sadeleştirmek için aşağıdaki temel denklikleri kullanırız.
+
+<Callout type="formul" title="Temel Mantık Denklikleri ve De Morgan Yasaları">
+$$
+p \Rightarrow q \equiv p' \vee q \qquad\qquad p \Leftrightarrow q \equiv (p \Rightarrow q) \wedge (q \Rightarrow p)
+$$
+$$
+(p \wedge q)' \equiv p' \vee q' \qquad\qquad (p \vee q)' \equiv p' \wedge q' \qquad\text{(De Morgan)}
+$$
+$$
+p \Rightarrow q \equiv q' \Rightarrow p' \qquad\text{(Karşıt Ters)}
+$$
+**Hızlı sadeleştirme stratejisi:**
+1. Önce tüm $\Rightarrow$ bağlaçlarını $p' \vee q$ biçimine çevir.
+2. Parantez dışındaki değilleri De Morgan yasasıyla içeri dağıt ($\wedge$ ile $\vee$ yer değiştirir!).
+3. $p \vee 1 \equiv 1$, $p \wedge 0 \equiv 0$, $p \vee p' \equiv 1$ ve $p \wedge p' \equiv 0$ özdeşlikleriyle ifadeyi küçült.
+</Callout>
+
+<Callout type="dikkat" title="Sınavda en sık düşülen iki tuzak: (p ⇒ q)' ve 'Veya' vs 'Ya da'">
+Birincisi, $(p \Rightarrow q)'$ ifadesini alırken sakın $p' \Rightarrow q'$ yazma! Önce $p \Rightarrow q \equiv p' \vee q$ dönüşümünü yap, sonra De Morgan uygula: $(p' \vee q)' \equiv p \wedge q'$. Yani bir sözün bozulması, şartın gerçekleşip ($p$) sonucun gerçekleşmemesi ($q'$) demektir. İkincisi, $n$ farklı önerme için doğruluk tablosunda $2n$ değil, **$2^n$ satır** bulunur; örneğin $4$ önerme için $2^4 = 16$ farklı durum vardır!
+</Callout>
+
+## Simülasyonla keşfet: Mantık kapıları ve canlı doğruluk tablosu
+
+Aşağıdaki laboratuvarda giriş değerlerini ve bağlaçları değiştirerek 3 adımlı deneyi yap:
+
+1. **Söz bozulma anını yakala:** Başlangıçta $p = 1$, $q = 0$ ve bağlaç **$\Rightarrow$ İse** seçiliyken çıkışın $0$ (kırmızı) olduğunu gör. Şimdi **p** butonuna basıp $p = 0$ yap: çıkışın anında $1$'e (yeşil) döndüğünü izle.
+2. **"Veya" ile "Ya da" farkını test et:** İki girişi de $p = 1$ ve $q = 1$ yap. Önce **$\vee$ Veya**, ardından **$\veebar$ Ya da** butonuna bas. İki tablonun yalnızca ilk satırda $(1, 1)$ farklılaştığını fark et.
+3. **Çift yönlü eşdeğerliği incele:** **$\Leftrightarrow$ Ancak ve Ancak** bağlacını seç ve $(p, q)$ çiftlerini $(1,1)$ ile $(0,0)$ arasında değiştir. Sonucun tam olarak iki giriş eşitken $1$ verdiğini doğrula.
+
+<TruthTableSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Her bağlaç aslında $(p, q)$ ikililerini $0$ veya $1$ sonucuna eşleyen bir kuraldır. $p \Rightarrow q$ tablosunun yalnızca $(1, 0)$ satırında $0$ üretmesi, $p' \vee q$ ifadesiyle birebir aynıdır; çünkü $p' \vee q$ da yalnızca $p' = 0$ (yani $p = 1$) ve $q = 0$ olduğunda $0$ olur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Boole cebiri ve işlevsel tamlık">
+İki elemanlı $\{0, 1\}$ kümesi üzerinde tanımlı $\wedge, \vee, '$ işlemleri bir **Boole cebiri** oluşturur. Sayısal elektronik tasarımda daha da şaşırtıcı bir teorem vardır: **NAND** (Ve-Değil, $(p \wedge q)'$) veya **NOR** (Veya-Değil, $(p \vee q)'$) kapılarından **tek bir tanesi** bile tek başına "işlevsel olarak tamdır" (*functionally complete*). Yani bir mikroişlemcinin içindeki tüm toplama, karşılaştırma ve bellek devreleri yalnızca NAND kapıları birbirine bağlanarak inşa edilebilir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bileşik önermenin doğruluk değerini bulma">
+$p \equiv 1$, $q \equiv 0$ ve $r \equiv 1$ olduğuna göre,
+$$
+\bigl[(p \Rightarrow q)' \wedge (q \vee r)\bigr] \Leftrightarrow (p \veebar r)
+$$
+bileşik önermesinin doğruluk değeri kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — İç parantezleri tek tek hesapla:**
+- $p \Rightarrow q \equiv 1 \Rightarrow 0 \equiv 0$. Bunun değili: $(p \Rightarrow q)' \equiv 0' \equiv 1$.
+- $q \vee r \equiv 0 \vee 1 \equiv 1$.
+- $p \veebar r \equiv 1 \veebar 1 \equiv 0$ (çünkü "ya da" bağlacında iki değer aynıysa sonuç $0$'dır).
+
+**2. Adım — Köşeli parantezi birleştir:**
+$$
+(p \Rightarrow q)' \wedge (q \vee r) \equiv 1 \wedge 1 \equiv 1
+$$
+
+**3. Adım — Son bağlacı uygula:**
+$$
+1 \Leftrightarrow 0 \equiv 0
+$$
+
+**Kontrol:** Sol taraf $1$, sağ taraf $0$ çıktı; "ancak ve ancak" bağlacı farklı değerlerde $0$ verir. Sonuç **$0$**. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İse bağlacını sadeleştirme">
+$$
+\bigl[(p' \Rightarrow q)' \vee (p \wedge q)\bigr] \Rightarrow p
+$$
+bileşik önermesinin en sade hâlini (veya totoloji/çelişki durumunu) bulunuz.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $(p' \Rightarrow q)'$ ifadesini doğrudan $p \Rightarrow q'$ diye açmak hatadır; önce $\Rightarrow$ bağlacını $\vee$'ye çevirmeliyiz!
+
+**1. Adım — İçteki koşullu önermeyi dönüştür ve değilini al:**
+$$
+p' \Rightarrow q \equiv (p')' \vee q \equiv p \vee q
+$$
+Şimdi De Morgan ile değilini alalım:
+$$
+(p' \Rightarrow q)' \equiv (p \vee q)' \equiv p' \wedge q'
+$$
+
+**2. Adım — Köşeli parantezin tamamına bak:**
+$$
+(p' \wedge q') \vee (p \wedge q)
+$$
+Dikkat: Bu ifade $p$ ve $q$ aynıyken $1$, farklıyken $0$ verir (yani $p \Leftrightarrow q$). Şimdi bunu $p$'ye bağlayalım:
+$$
+\bigl[(p' \wedge q') \vee (p \wedge q)\bigr] \Rightarrow p
+$$
+
+**3. Adım — Dıştaki $\Rightarrow$ bağlacını $\vee$'ye çevir ve sadeleştir:**
+$$
+\bigl[(p' \wedge q') \vee (p \wedge q)\bigr]' \vee p \equiv \bigl[(p \vee q) \wedge (p' \vee q')\bigr] \vee p
+$$
+Dağılma özelliğini $p$ ile uygulayalım:
+$$
+\bigl[(p \vee q) \vee p\bigr] \wedge \bigl[(p' \vee q') \vee p\bigr] \equiv (p \vee q) \wedge \bigl[(p \vee p') \vee q'\bigr]
+$$
+$p \vee p' \equiv 1$ ve $1 \vee q' \equiv 1$ olduğundan:
+$$
+(p \vee q) \wedge 1 \equiv p \vee q
+$$
+
+**Kontrol:** $p = 0, q = 0$ denersek köşeli parantez $(1 \wedge 1) \vee 0 = 1$, tüm ifade $1 \Rightarrow 0 = 0$; $p \vee q$ da $0 \vee 0 = 0$ verir. $p = 0, q = 1$ için köşeli parantez $0$, $0 \Rightarrow 0 = 1$; $p \vee q = 1$ verir. Tam uyum! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki önermelerden hangisi $(p \Rightarrow q)'$ önermesine mantıksal olarak denktir?"
+  options={["$p' \\Rightarrow q'$", "$p' \\wedge q$", "$p \\wedge q'$", "$p' \\vee q'$"]}
+  answer={2}
+  explanation="Önce $p \\Rightarrow q \\equiv p' \\vee q$ yazılır. De Morgan yasasıyla değili alındığında $(p' \\vee q)' \\equiv (p')' \\wedge q' \\equiv p \\wedge q'$ elde edilir."
+/>
+
+<NumericQuestion
+  question="Birbirinden farklı $5$ basit önermenin oluşturduğu bir doğruluk tablosunda toplam kaç farklı satır bulunur?"
+  answer={32}
+  tolerance={0.01}
+  unit="satır"
+  hint="Her önerme $2$ farklı değer ($1$ veya $0$) alabilir; $n$ önerme için $2^n$ satır vardır."
+  explanation="$n = 5$ önerme için satır sayısı $2^5 = 32$ olur."
+/>
+
+<NumericQuestion
+  question="$(p \Rightarrow q) \equiv 0$ ve $(r \vee q) \equiv 1$ olduğu biliniyor. Buna göre $p + q + r$ toplamı kaçtır? (Doğru için $1$, yanlış için $0$ alınız.)"
+  answer={2}
+  tolerance={0.01}
+  unit=""
+  hint="$p \Rightarrow q \equiv 0$ olmasının tek yolu $p = 1$ ve $q = 0$ olmasıdır."
+  explanation="$p \Rightarrow q \equiv 0 \implies p = 1, q = 0$. Bunu $r \vee q \equiv 1$ içinde yerine yazarsak $r \vee 0 \equiv 1 \implies r = 1$. Toplam $1 + 0 + 1 = 2$."
+/>
+
+## Özet
+
+- **Önerme**, kesin olarak doğru ($1$) ya da yanlış ($0$) hüküm bildiren ifadedir; $n$ önermenin doğruluk tablosunda $2^n$ satır bulunur.
+- Koşullu önerme ($p \Rightarrow q$) yalnızca **$1 \Rightarrow 0 \equiv 0$** durumunda yanlıştır ve daima **$p' \vee q$** ifadesine denktir.
+- **De Morgan yasaları** ($(p \wedge q)' \equiv p' \vee q'$ ve $(p \vee q)' \equiv p' \wedge q'$) bileşik önermelerin değilini almanın ve ifadeleri sadeleştirmenin anahtarıdır.

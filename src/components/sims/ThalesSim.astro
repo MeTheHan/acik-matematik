@@ -1,0 +1,251 @@
+---
+// Thales Paralel Kesme ve Benzerlik Oranı (k vs k²) Simülasyonu
+---
+
+<am-thales class="widget">
+  <div class="widget-header">📐 Simülasyon: Thales Paraleli — Kenar Oranı k ve Alan Oranı k²</div>
+  <div class="widget-body">
+    <canvas aria-label="Thales paraleliyle oluşturulan benzer üçgenlerde kenar oranı k ile alan oranı k kare karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Benzerlik oranı k = |AD| / |AB| <output data-for="k" data-unit=""></output></label>
+        <input type="range" name="k" min="0.3" max="0.9" step="0.05" value="0.5" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kenar oranı k = <b data-r="k">0,50</b></span>
+      <span class="readout">Taban |DE| = <b data-r="de">6,00</b> (|BC| = 12)</span>
+      <span class="readout">Alan oranı k² = <b data-r="k2">0,25</b></span>
+      <span class="readout">Alan(ADE) / Alan(ABC) = <b data-r="area">12,00 / 48,00</b></span>
+    </div>
+    <p class="sim-note">
+      <b>DE ∥ BC</b> paraleli <b>△ADE ~ △ABC</b> benzerliğini kurar. Kenarlar <b>k</b> katına indiğinde alanın neden <b>k²</b> katına düştüğünü sağdaki çubuklardan karşılaştır!
+    </p>
+  </div>
+</am-thales>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmThales extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (key: string) => this.querySelector<HTMLElement>(`[data-r="${key}"]`)!;
+
+      const kIn = bindRange(this, 'k', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.5);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const k = kIn();
+        const k2 = k * k;
+
+        // Sol panel: Üçgen (~64% genişlik), Sağ panel: k vs k² çubuk grafiği
+        const splitX = W * 0.64;
+        const padT = 26, padB = 30;
+        const triH = H - padT - padB;
+        const triW = Math.min(splitX - 48, triH * 1.45);
+        const cx = splitX / 2;
+
+        const Ax = cx - triW * 0.08;
+        const Ay = padT;
+        const Bx = cx - triW / 2;
+        const By = H - padB;
+        const Cx = cx + triW / 2;
+        const Cy = H - padB;
+
+        const Dx = Ax + k * (Bx - Ax);
+        const Dy = Ay + k * (By - Ay);
+        const Ex = Ax + k * (Cx - Ax);
+        const Ey = Ay + k * (Cy - Ay);
+
+        // Alt yamuk DBCE (1 - k²)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(Dx, Dy);
+        ctx.lineTo(Ex, Ey);
+        ctx.lineTo(Cx, Cy);
+        ctx.lineTo(Bx, By);
+        ctx.closePath();
+        ctx.fillStyle = c.accent;
+        ctx.globalAlpha = 0.16;
+        ctx.fill();
+        ctx.restore();
+
+        // Üst benzer üçgen ADE (k²)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(Ax, Ay);
+        ctx.lineTo(Dx, Dy);
+        ctx.lineTo(Ex, Ey);
+        ctx.closePath();
+        ctx.fillStyle = c.primary;
+        ctx.globalAlpha = 0.28;
+        ctx.fill();
+        ctx.restore();
+
+        // Büyük üçgen çerçevesi
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(Ax, Ay);
+        ctx.lineTo(Bx, By);
+        ctx.lineTo(Cx, Cy);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Paralel kesen DE
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(Dx, Dy);
+        ctx.lineTo(Ex, Ey);
+        ctx.stroke();
+
+        // Paralellik ok işaretleri (DE ve BC ortasında)
+        const drawParallelMark = (mx: number, my: number, col: string) => {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(mx - 5, my - 4);
+          ctx.lineTo(mx + 2, my);
+          ctx.lineTo(mx - 5, my + 4);
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawParallelMark((Dx + Ex) / 2, Dy, c.primary);
+        drawParallelMark((Bx + Cx) / 2, By, c.text);
+
+        // Yöndeş açı yayları (D ve B'de)
+        const angB = Math.atan2(Ay - By, Ax - Bx);
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(Bx, By, 18, angB, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(Dx, Dy, 15, angB, 0);
+        ctx.stroke();
+
+        // Noktalar
+        const dot = (x: number, y: number, col: string) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        dot(Ax, Ay, c.text);
+        dot(Bx, By, c.text);
+        dot(Cx, Cy, c.text);
+        dot(Dx, Dy, c.primary);
+        dot(Ex, Ey, c.primary);
+
+        // Köşe ve alan etiketleri
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('A', Ax, Ay - 6);
+        ctx.textBaseline = 'top';
+        ctx.fillText('B', Bx - 8, By + 6);
+        ctx.fillText('C', Cx + 8, Cy + 6);
+
+        ctx.fillStyle = c.primary;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'right';
+        ctx.fillText('D', Dx - 10, Dy);
+        ctx.textAlign = 'left';
+        ctx.fillText('E', Ex + 10, Ey);
+
+        // Alan içi yazılar
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        if (k >= 0.4) {
+          ctx.fillStyle = c.primary;
+          ctx.fillText(`S₁ = ${fmt(48 * k2, 1)}`, (Ax + Dx + Ex) / 3, (Ay + Dy + Ey) / 3 + 4);
+        }
+        if (k <= 0.8) {
+          ctx.fillStyle = c.accent;
+          ctx.fillText(`Yamuk = ${fmt(48 * (1 - k2), 1)}`, (Dx + Ex + Bx + Cx) / 4, (Dy + By) / 2);
+        }
+
+        // Sağ panel: Kenar oranı (k) vs Alan oranı (k²) çubuk karşılaştırması
+        const panelX = splitX + 12;
+        const panelW = W - panelX - 16;
+        const panelY = padT;
+        const panelH = H - padT - padB;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(panelX, panelY, panelW, panelH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Oran Karşılaştırması', panelX + panelW / 2, panelY + 10);
+
+        const barAreaTop = panelY + 38;
+        const barAreaH = panelH - 72;
+        const barW = Math.min(44, panelW * 0.28);
+        const b1x = panelX + panelW * 0.28 - barW / 2;
+        const b2x = panelX + panelW * 0.72 - barW / 2;
+
+        // Arka plan %100 çubukları
+        ctx.fillStyle = c.border;
+        ctx.fillRect(b1x, barAreaTop, barW, barAreaH);
+        ctx.fillRect(b2x, barAreaTop, barW, barAreaH);
+
+        // k çubuğu
+        const h1 = barAreaH * k;
+        ctx.fillStyle = c.primary;
+        ctx.fillRect(b1x, barAreaTop + barAreaH - h1, barW, h1);
+
+        // k² çubuğu
+        const h2 = barAreaH * k2;
+        ctx.fillStyle = c.accent;
+        ctx.fillRect(b2x, barAreaTop + barAreaH - h2, barW, h2);
+
+        // Yüzde etiketleri
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = c.primary;
+        ctx.fillText(`%${Math.round(k * 100)}`, b1x + barW / 2, barAreaTop + barAreaH - h1 - 4);
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`%${Math.round(k2 * 100)}`, b2x + barW / 2, barAreaTop + barAreaH - h2 - 4);
+
+        // Alt başlıklar
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = c.text;
+        ctx.fillText('Kenar (k)', b1x + barW / 2, barAreaTop + barAreaH + 6);
+        ctx.fillText('Alan (k²)', b2x + barW / 2, barAreaTop + barAreaH + 6);
+
+        // Readout güncelleme
+        out('k').textContent = fmt(k, 2);
+        out('de').textContent = fmt(12 * k, 2);
+        out('k2').textContent = fmt(k2, 2);
+        out('area').textContent = `${fmt(48 * k2, 2)} / 48,00`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-thales')) customElements.define('am-thales', AmThales);
+</script>
+
+<style>
+  am-thales { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

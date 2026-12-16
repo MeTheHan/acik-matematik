@@ -1,0 +1,198 @@
+---
+// Modüler Aritmetik Saati (a ≡ r mod m) ve Öklid Algoritması ile EBOB
+---
+
+<am-modclock class="widget">
+  <div class="widget-header">🕒 Simülasyon: Modüler Aritmetik Saati ve Öklid EBOB Adımları</div>
+  <div class="widget-body">
+    <canvas aria-label="Modüler saat kadranı, sarma yayı ve Öklid EBOB adımları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Modül (m) <output data-for="m" data-unit=""></output></label>
+        <input type="range" name="m" min="5" max="12" step="1" value="12" />
+      </div>
+      <div class="control">
+        <label>Sayı (a) <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="0" max="48" step="1" value="29" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Denklik: <b data-r="mod">29 ≡ 5 (mod 12)</b></span>
+      <span class="readout">Tam Tur: <b data-r="turns">2 tur + 5 kalan</b></span>
+      <span class="readout">EBOB(a, m): <b data-r="gcd">1</b></span>
+    </div>
+    <p class="sim-note">
+      <b>a</b> sürgüsünü kaydırdıkça kadran etrafındaki spiralin nasıl sarıldığını gör! Her tam tur <b>m</b> kadar ilerler; ibrenin durduğu sayı ise <b>a'nın m ile bölümünden kalandır</b>.
+    </p>
+  </div>
+</am-modclock>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  function euclidSteps(x: number, y: number): { steps: string[]; gcd: number } {
+    let a = Math.max(x, y);
+    let b = Math.min(x, y);
+    if (b === 0) return { steps: [`EBOB(${a}, 0) = ${a}`], gcd: a };
+    const steps: string[] = [];
+    while (b > 0) {
+      const q = Math.floor(a / b);
+      const r = a % b;
+      steps.push(`${a} = ${q}·${b} + ${r}`);
+      a = b;
+      b = r;
+    }
+    return { steps, gcd: a };
+  }
+
+  class AmModclock extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const mIn = bindRange(this, 'm', () => draw(), 0);
+      const aIn = bindRange(this, 'a', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const m = Math.round(mIn());
+        const a = Math.round(aIn());
+        const q = Math.floor(a / m);
+        const r = a % m;
+
+        // Sol panel: Modüler saat
+        const cx = W * 0.30;
+        const cy = H * 0.52;
+        const rad = Math.min(W * 0.22, H * 0.37);
+
+        // Saat çemberi
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sarma spirali (0'dan a'ya)
+        if (a > 0) {
+          ctx.save();
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const samples = Math.max(24, a * 8);
+          for (let i = 0; i <= samples; i++) {
+            const frac = i / samples;
+            const stepsVal = frac * a;
+            const ang = -Math.PI / 2 + (stepsVal / m) * Math.PI * 2;
+            const spiralR = rad * (0.28 + 0.50 * frac);
+            const sx = cx + Math.cos(ang) * spiralR;
+            const sy = cy + Math.sin(ang) * spiralR;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Saat sayıları (0 .. m-1)
+        for (let k = 0; k < m; k++) {
+          const ang = -Math.PI / 2 + (k / m) * Math.PI * 2;
+          const nx = cx + Math.cos(ang) * (rad + 15);
+          const ny = cy + Math.sin(ang) * (rad + 15);
+          const isRem = k === r;
+
+          ctx.fillStyle = isRem ? c.primary : c.muted;
+          ctx.font = isRem ? 'bold 14px system-ui' : '11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(k), nx, ny);
+
+          const tx = cx + Math.cos(ang) * rad;
+          const ty = cy + Math.sin(ang) * rad;
+          ctx.fillStyle = isRem ? c.primary : c.border;
+          ctx.beginPath();
+          ctx.arc(tx, ty, isRem ? 5 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Kalan ibresi
+        const rAng = -Math.PI / 2 + (r / m) * Math.PI * 2;
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(rAng) * (rad * 0.85), cy + Math.sin(rAng) * (rad * 0.85));
+        ctx.stroke();
+
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sağ panel: Bölme özeti + Öklid EBOB adımları
+        const rx = W * 0.56;
+        const rw = W - rx - 16;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(rx, 16, rw, H - 32, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 13px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Bölme Özdeşliği (mod ${m})`, rx + 12, 26);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 14px system-ui';
+        ctx.fillText(`${a} = ${q} · ${m} + ${r}`, rx + 12, 48);
+
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 13px system-ui';
+        ctx.fillText(`${a} ≡ ${r} (mod ${m})`, rx + 12, 70);
+
+        // Öklid algoritması
+        const { steps, gcd } = euclidSteps(a, m);
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 12px system-ui';
+        ctx.fillText(`Öklid Algoritması: EBOB(${a}, ${m})`, rx + 12, 100);
+
+        ctx.fillStyle = c.text;
+        ctx.font = '12px monospace';
+        steps.slice(0, 5).forEach((st, i) => {
+          ctx.fillText(st, rx + 12, 122 + i * 19);
+        });
+
+        ctx.fillStyle = gcd === 1 ? c.success : c.accent;
+        ctx.font = 'bold 12px system-ui';
+        ctx.fillText(
+          gcd === 1 ? `⇒ EBOB = 1 (Aralarında asal ✓)` : `⇒ EBOB(${a}, ${m}) = ${gcd}`,
+          rx + 12,
+          H - 36,
+        );
+
+        out('mod').textContent = `${fmt(a, 0)} ≡ ${fmt(r, 0)} (mod ${fmt(m, 0)})`;
+        out('turns').textContent = `${q} tam tur + ${r} kalan`;
+        out('gcd').textContent = String(gcd);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-modclock')) customElements.define('am-modclock', AmModclock);
+</script>
+
+<style>
+  am-modclock { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

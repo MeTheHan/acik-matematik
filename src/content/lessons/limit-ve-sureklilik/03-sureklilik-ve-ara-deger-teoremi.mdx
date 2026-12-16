@@ -1,0 +1,143 @@
+---
+title: "Süreklilik, Süreksizlik Türleri ve Ara Değer Teoremi"
+description: "Bir noktada sürekliliğin üç şartı; kaldırılabilir delik, sıçrama ve sonsuz süreksizlik; Ara Değer Teoremi (Bolzano) ile kök varlığı kanıtı ve ikiye bölme yöntemi."
+unit: limit-ve-sureklilik
+order: 3
+duration: 18
+level: Orta
+objectives:
+  - "Bir fonksiyonun bir noktada sürekli olması için gereken üç şartı (tanım, limit, eşitlik) sırayla test etmek"
+  - "Kaldırılabilir (delik), sıçrama ve sonsuz (asimptot) süreksizlik türlerini grafikten ve cebirsel ifadeden ayırt etmek"
+  - "Ara Değer Teoremi (ADT) ile bir denklemin belirli bir aralıkta en az bir gerçel kökü olduğunu kanıtlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ContinuityIvtSim from '../../../components/sims/ContinuityIvtSim.astro';
+
+## Kalemini kağıttan kaldırmadan çizebilir misin?
+
+Sabah hava sıcaklığı $-2^\circ\text{C}$, öğlen $+6^\circ\text{C}$ olduysa gün içinde sıcaklığın tam $0^\circ\text{C}$ olduğu bir an mutlaka yaşanmıştır; çünkü sıcaklık ışınlanamaz, aradaki tüm değerlerden geçer. Matematikte bu kopmama özelliğine **süreklilik** diyoruz.
+
+Sezgisel olarak kalemi kaldırmadan çizebildiğin grafik süreklidir. Kesin tanımda $f$'nin $x = a$'da **sürekli** olması için **üç şart** birlikte sağlanmalıdır:
+1. $f(a)$ **tanımlı** olmalıdır.
+2. $\lim_{x \to a} f(x)$ **var ve sonlu** olmalıdır.
+3. $\lim_{x \to a} f(x) = f(a)$ olmalıdır.
+
+Polinomlar, $\sin x$, $\cos x$ ve $e^x$ tüm $\mathbb{R}$'de süreklidir; rasyonel fonksiyonlar yalnızca paydayı sıfır yapan noktalarda süreksizdir.
+
+### Süreksizlik Türleri: Nerede Kopuyor?
+
+Yukarıdaki üç şarttan biri bile aksarsa fonksiyon $x = a$'da **süreksizdir**. Hangi şartın bozulduğuna göre karşımıza üç farklı süreksizlik türü çıkar:
+
+| Süreksizlik Türü | Bozulma Nedeni | Grafik Görünümü | Örnek |
+| :--- | :--- | :--- | :---: |
+| **Kaldırılabilir (Delik)** | Limit var ama $f(a)$ tanımsız veya limite eşit değil | Tek bir içi boş nokta (delik) | $f(x) = \frac{x^2 - 1}{x - 1}$ ($x = 1$) |
+| **Sıçrama** | Sol limit ve sağ limit sonlu ama birbirine **eşit değil** | Grafik bir yükseklikten diğerine atlar | $f(x) = \frac{\|x\|}{x}$ ($x = 0$) |
+| **Sonsuz (Asimptot)** | Sol veya sağ limit $\pm\infty$'a kaçar | Düşey asimptot çizgisi | $f(x) = \frac{1}{x - 1}$ ($x = 1$) |
+
+Kaldırılabilir süreksizliğe bu adın verilmesinin güzel bir sebebi vardır: Sadece o tek noktadaki $f(a)$ değerini limit değerine eşitleyerek deliği "yamayıp" fonksiyonu sürekli hale getirebilirsin! Sıçrama ve sonsuz süreksizlikte ise tek bir noktayı değiştirerek kopukluğu onarman mümkün değildir.
+
+### Ara Değer Teoremi (Bolzano) ve Kök Avı
+
+Sürekliliğin en güçlü sonuçlarından biri **Ara Değer Teoremi (ADT)**'dir: $f$ kapalı $[a, b]$ aralığında sürekliyse ve $k$ sayısı $f(a)$ ile $f(b)$ arasındaysa, $(a, b)$ içinde $f(c) = k$ yapan **en az bir $c$** vardır.
+
+Bunun ünlü özel hali **Bolzano Kök Teoremi**'dir: $f$ kapalı $[a, b]$'de sürekli ve uçlarda **zıt işaretliyse** ($f(a) \cdot f(b) < 0$), $(a, b)$ içinde mutlaka en az bir $f(c) = 0$ kökü vardır! Bilgisayarların kullandığı **ikiye bölme (bisection)** algoritması her adımda orta nokta $m = \frac{a+b}{2}$'de işarete bakarak kök aralığını yarı yarıya daraltır.
+
+<Callout type="formul" title="Süreklilik Şartı ve Ara Değer Teoremi (ADT)">
+$$
+f,\; x = a\text{'da sürekli} \iff \lim_{x \to a^-} f(x) = \lim_{x \to a^+} f(x) = f(a)
+$$
+$$
+f \in C[a, b] \text{ ve } f(a) \cdot f(b) < 0 \implies \exists\,c \in (a, b) \text{ öyle ki } f(c) = 0
+$$
+</Callout>
+
+<Callout type="dikkat" title="ADT'nin iki kritik sınırı: Süreklilik ve 'en az bir'!">
+1. Fonksiyon $[a, b]$'de **sürekli değilse** $f(a) \cdot f(b) < 0$ olsa da kök olmayabilir: $f(x) = 1/x$ için $f(-1) < 0$ ve $f(1) > 0$'dır ama $x = 0$'daki asimptot yüzünden kök yoktur!
+2. ADT kökün **tek** olduğunu değil, **en az bir** tane olduğunu garanti eder.
+</Callout>
+
+## Simülasyonla keşfet: Süreklilik Türleri ve Kök Kıstırma
+
+Aşağıdaki simülasyonda ADT kök avını ve üç süreksizlik türünü 3 adımda incele:
+
+1. **İkiye bölme (Bisection):** **`Sürekli (ADT Kök Avı)`** modunda **`n` sürgüsünü** $0$'dan $7$'ye artır; $[1; 2,5]$ aralığının $c \approx 1,879$ köküne nasıl kilitlendiğini izle.
+2. **Delik ve sıçrama:** **`Delik`** modunda limitin $2$ olmasına rağmen $f(1) = 3,5$ olduğu için kopukluk oluştuğunu; **`Sıçrama`** modunda ise sol ($2$) ve sağ ($-1$) limitlerin uyuşmadığını gör.
+3. **Asimptot:** **`Asimptot (Sonsuz)`** butonunda $x = 1$ etrafında işaret değişmesine rağmen eğrinin $x$-eksenini kesmediğini fark et.
+
+<ContinuityIvtSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Bisection yönteminde her adımda aralık uzunluğu yarıya iner; yalnızca $7$ adımda $1,5$ birimlik belirsizlik $1,5 / 2^7 \approx 0,012$ birime kadar daralır — bu da sürekli fonksiyonların sayısal gücünü gösterir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Aşırı Değer Teoremi ve bağlantılılık">
+Topolojide Ara Değer Teoremi, *"bağlantılı bir kümenin sürekli bir fonksiyon altındaki görüntüsü yine bağlantılıdır"* gerçeğinin $\mathbb{R}$'deki özel halidir. Kapalı ve sınırlı $[a, b]$ aralığının tıkız (kompakt) olması ise **Weierstrass Aşırı Değer Teoremi**'ni doğurur: $[a, b]$ üzerinde sürekli her fonksiyon bu aralıkta mutlaka bir **mutlak maksimum** ve bir **mutlak minimum** değerine ulaşır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Parçalı fonksiyonu her yerde sürekli yapma">
+Aşağıdaki fonksiyon tüm $\mathbb{R}$'de sürekli olduğuna göre $a + b$ kaçtır?
+
+$$
+f(x) = \begin{cases} 2x + a, & x < 1 \\ 7, & x = 1 \\ bx^2 + 3, & x > 1 \end{cases}
+$$
+
+<Fragment slot="cozum">
+**1. Adım — $x = 1$'de süreklilik şartını yaz:**
+$\lim_{x \to 1^-} f(x) = \lim_{x \to 1^+} f(x) = f(1) = 7$.
+
+**2. Adım — $a$ ve $b$'yi bul:**
+- Sol limit: $2(1) + a = 7 \implies a = 5$
+- Sağ limit: $b(1)^2 + 3 = 7 \implies b = 4$
+
+**3. Adım — Topla:** $a + b = 5 + 4 = 9$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Her yerde sürekli rasyonel fonksiyon ve ADT">
+$f(x) = \frac{3x + 1}{x^2 - 4x + m}$ tüm $\mathbb{R}$'de sürekli olduğuna göre en küçük tam sayı $m$ kaçtır? Ayrıca $g(x) = x^3 + 2x - 5$'in $[1, 2]$'de kökü olduğunu göster.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Paydanın hiçbir gerçel kökü olmamalı, yani **$\Delta < 0$** olmalıdır!
+
+**1. Adım — Diskriminant:**
+$\Delta = (-4)^2 - 4(1)(m) = 16 - 4m < 0 \implies m > 4$. En küçük tam sayı **$m = 5$**'tir.
+
+**2. Adım — ADT uygula:**
+Polinom $g(x)$ süreklidir; $g(1) = -2 < 0$ ve $g(2) = 7 > 0$ zıt işaretli olduğundan $(1, 2)$'de en az bir kök vardır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$f(x) = \frac{x^2 - 4}{x^2 - 5x + 6}$ fonksiyonunun $x = 2$ ve $x = 3$ noktalarındaki süreksizlik türleri sırasıyla nedir?"
+  options={["İkisi de kaldırılabilir", "İkisi de sonsuz (asimptot)", "$x = 2$ kaldırılabilir (delik), $x = 3$ sonsuz (asimptot)", "$x = 2$ sıçrama, $x = 3$ kaldırılabilir"]}
+  answer={2}
+  explanation="Pay ve paydayı çarpanlarına ayırırsan $\\frac{(x-2)(x+2)}{(x-2)(x-3)}$ elde edilir. $(x-2)$ sadeleştiği için $x = 2$'de sonlu limit ($-4$) vardır — yani kaldırılabilir deliktir. $x = 3$'te payda sıfır, pay sıfırdan farklı olduğundan sonsuz süreksizlik (asimptot) oluşur."
+/>
+
+<NumericQuestion
+  question="$f(x) = \begin{cases} 4x - 3, & x \le 2 \\ kx + 1, & x > 2 \end{cases}$ fonksiyonu $x = 2$'de sürekli olduğuna göre $k$ kaçtır?"
+  answer={2}
+  tolerance={0.01}
+  unit=""
+  hint="$x = 2$'de sol limit $f(2)$ ile sağ limiti eşitle."
+  explanation="Sol limit ve $f(2) = 4(2) - 3 = 5$. Sağ limit $2k + 1 = 5 \implies 2k = 4 \implies k = 2$."
+/>
+
+<NumericQuestion
+  question="$f(x) = \frac{x + 7}{x^2 - 6x + m}$ fonksiyonu tüm gerçel sayılarda sürekli olduğuna göre $m$'in alabileceği en küçük tam sayı değeri kaçtır?"
+  answer={10}
+  tolerance={0.01}
+  unit=""
+  hint="Paydanın gerçel kökü olmaması için $\Delta = b^2 - 4ac < 0$ şartını kur."
+  explanation="$\Delta = (-6)^2 - 4(1)(m) = 36 - 4m < 0 \implies m > 9$. En küçük tam sayı $m = 10$'dur."
+/>
+
+## Özet
+
+- Bir fonksiyonun $x = a$'da **sürekli** olması için $f(a)$ tanımlı, $\lim_{x \to a} f(x)$ var ve $\lim_{x \to a} f(x) = f(a)$ olmalıdır.
+- Süreksizlikler üç grupta toplanır: **kaldırılabilir (delik)**, **sıçrama** ve **sonsuz (düşey asimptot)**.
+- **Ara Değer Teoremi**, $[a, b]$'de sürekli ve uçlarda zıt işaretli her fonksiyonun $(a, b)$'de en az bir kökü olduğunu garanti eder ve ikiye bölme yönteminin temelini oluşturur.

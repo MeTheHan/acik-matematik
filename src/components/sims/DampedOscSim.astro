@@ -1,0 +1,262 @@
+---
+// İkinci Derece Diferansiyel Denklem ve Sönümlü Salınım Simülasyonu
+// y'' + 2·ζ·ω₀·y' + ω₀²·y = 0,  y(0) = 1, y'(0) = 0
+---
+
+<am-damped class="widget">
+  <div class="widget-header">〰️ Simülasyon: Sönümlü Salınımlar — y″ + 2ζω₀y′ + ω₀²y = 0</div>
+  <div class="widget-body">
+    <canvas aria-label="İkinci derece sönümlü salınım grafiği ve kritik sönüm karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Sönüm rejimleri">
+        <button type="button" class="btn-secondary" data-z="0">Sönümsüz (ζ=0)</button>
+        <button type="button" class="btn-secondary active" data-z="0.25">Az Sönümlü (ζ=0,25)</button>
+        <button type="button" class="btn-secondary" data-z="1">Kritik Sönüm (ζ=1)</button>
+        <button type="button" class="btn-secondary" data-z="1.75">Aşırı Sönümlü (ζ=1,75)</button>
+      </div>
+      <div class="control">
+        <label>Sönüm oranı ζ (zeta) <output data-for="zeta" data-unit=""></output></label>
+        <input type="range" name="zeta" min="0" max="2" step="0.05" value="0.25" />
+      </div>
+      <div class="control">
+        <label>Doğal frekans ω₀ <output data-for="w0" data-unit="rad/s"></output></label>
+        <input type="range" name="w0" min="1" max="5" step="0.5" value="2.5" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Rejim: <b data-r="reg">Az Sönümlü</b></span>
+      <span class="readout">Diskriminant Δ: <b data-r="disc">−23,44</b></span>
+      <span class="readout">Kökler r₁,₂: <b data-r="roots">−0,63 ± 2,42i</b></span>
+    </div>
+    <p class="sim-note">
+      Kesikli gri eğri <b>kritik sönümü (ζ = 1)</b> gösterir: salınım yapmadan dengeye en hızlı ulaşan sınırdır! <b>ζ</b> sürgüsünü 0’dan 2’ye kaydırarak köklerin karmaşıktan gerçele geçişini izle.
+    </p>
+  </div>
+</am-damped>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  function evalDamped(t: number, z: number, w0: number): number {
+    if (z < 1 - 1e-4) {
+      const s = Math.sqrt(1 - z * z);
+      const wd = w0 * s;
+      return Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z / s) * Math.sin(wd * t));
+    }
+    if (Math.abs(z - 1) <= 1e-4) {
+      return (1 + w0 * t) * Math.exp(-w0 * t);
+    }
+    const s = Math.sqrt(z * z - 1);
+    const r1 = w0 * (-z + s);
+    const r2 = w0 * (-z - s);
+    return (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1);
+  }
+
+  class AmDamped extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-z]'));
+      const zetaInput = this.querySelector<HTMLInputElement>('input[name="zeta"]')!;
+
+      const zIn = bindRange(this, 'zeta', () => { syncBtns(); draw(); }, 2);
+      const wIn = bindRange(this, 'w0', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.52);
+
+      const syncBtns = () => {
+        const z = zIn();
+        btns.forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.z) - z) < 0.02));
+      };
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          zetaInput.value = b.dataset.z!;
+          zetaInput.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const z = zIn();
+        const w0 = wIn();
+        const tMax = 8;
+        const yMin = -1.2, yMax = 1.25;
+
+        const padL = 44, padR = 20, padT = 32, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const sx = (t: number) => padL + (t / tMax) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        // Arka plan & ızgara
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gt = 1; gt < tMax; gt++) {
+          const px = sx(gt);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        for (const gy of [-1, -0.5, 0.5, 1]) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Denge çizgisi y = 0
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, sy(0));
+        ctx.lineTo(padL + plotW, sy(0));
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        const steps = 260;
+
+        // Referans: Kritik sönüm (ζ = 1) hayalet eğrisi
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const y = evalDamped(t, 1, w0);
+          if (i === 0) ctx.moveTo(sx(t), sy(y));
+          else ctx.lineTo(sx(t), sy(y));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Az sönümlü zarf (envelope) ±(1/√(1-ζ²)) e^(-ζω₀t)
+        if (z > 0.01 && z < 0.99) {
+          const amp = 1 / Math.sqrt(1 - z * z);
+          ctx.strokeStyle = c.accent;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 4]);
+          for (const sign of [1, -1]) {
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const t = (i / steps) * tMax;
+              const env = sign * amp * Math.exp(-z * w0 * t);
+              if (i === 0) ctx.moveTo(sx(t), sy(env));
+              else ctx.lineTo(sx(t), sy(env));
+            }
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+
+        // Ana çözüm eğrisi
+        const curveColor =
+          z < 0.01 ? c.accent : z < 0.99 ? c.primary : Math.abs(z - 1) <= 0.01 ? c.success : c.danger;
+        ctx.strokeStyle = curveColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const y = evalDamped(t, z, w0);
+          if (i === 0) ctx.moveTo(sx(t), sy(y));
+          else ctx.lineTo(sx(t), sy(y));
+        }
+        ctx.stroke();
+
+        // Başlangıç noktası (0, 1)
+        ctx.fillStyle = curveColor;
+        ctx.beginPath();
+        ctx.arc(sx(0), sy(1), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gt = 0; gt <= tMax; gt += 2) {
+          ctx.fillText(`${gt}s`, sx(gt), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (const gy of [-1, 0, 1]) {
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Üst başlık ve rejim rozeti
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`y(0) = 1, y′(0) = 0   |   ζ = ${fmt(z, 2)}, ω₀ = ${fmt(w0, 1)}`, padL, 16);
+
+        let regText = '';
+        let rootsText = '';
+        const disc = 4 * w0 * w0 * (z * z - 1);
+
+        if (z < 1e-4) {
+          regText = 'Sönümsüz Harmonik (ζ = 0)';
+          rootsText = `± ${fmt(w0, 2)}i`;
+        } else if (z < 1 - 1e-4) {
+          regText = 'Az Sönümlü (0 < ζ < 1)';
+          const re = -z * w0;
+          const im = w0 * Math.sqrt(1 - z * z);
+          rootsText = `${fmt(re, 2)} ± ${fmt(im, 2)}i`;
+        } else if (Math.abs(z - 1) <= 1e-4) {
+          regText = 'Kritik Sönüm (ζ = 1) ✓';
+          rootsText = `r₁ = r₂ = ${fmt(-w0, 2)}`;
+        } else {
+          regText = 'Aşırı Sönümlü (ζ > 1)';
+          const s = Math.sqrt(z * z - 1);
+          const r1 = w0 * (-z + s);
+          const r2 = w0 * (-z - s);
+          rootsText = `${fmt(r1, 2)} ve ${fmt(r2, 2)}`;
+        }
+
+        const regEl = out('reg');
+        regEl.textContent = regText;
+        regEl.style.color =
+          Math.abs(z - 1) <= 1e-4 ? 'var(--success)' : z > 1 ? 'var(--danger)' : 'var(--primary)';
+        out('disc').textContent = fmt(disc, 2);
+        out('roots').textContent = rootsText;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-damped')) customElements.define('am-damped', AmDamped);
+</script>
+
+<style>
+  am-damped { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

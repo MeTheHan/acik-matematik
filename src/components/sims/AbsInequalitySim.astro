@@ -1,0 +1,202 @@
+---
+// Mutlak Değerli Eşitsizlikler: |x - c| < r ve |x - c| ≥ r Sayı Doğrusu Stüdyosu
+---
+
+<am-absineq class="widget">
+  <div class="widget-header">📏 Simülasyon: Mutlak Değerli Eşitsizlik ve Uzaklık Yorumu</div>
+  <div class="widget-body">
+    <canvas aria-label="Sayı doğrusu üzerinde |x - c| < r veya |x - c| ≥ r çözüm kümesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Merkez c <output data-for="center"></output></label>
+        <input type="range" name="center" min="-4" max="4" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>Yarıçap (uzaklık) r <output data-for="radius"></output></label>
+        <input type="range" name="radius" min="0.5" max="5" step="0.5" value="2.5" />
+      </div>
+      <div class="control btn-row" style="grid-column: 1 / -1;">
+        <button type="button" class="btn-secondary active" data-mode="lt">|x − c| &lt; r (İç Aralık)</button>
+        <button type="button" class="btn-secondary" data-mode="ge">|x − c| ≥ r (Dış Aralık)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Eşitsizlik: <b data-r="ineq">|x − 1,0| &lt; 2,5</b></span>
+      <span class="readout">Çözüm Kümesi: <b data-r="interval">(−1,5 ; 3,5)</b></span>
+      <span class="readout">Anlamı: <b data-r="meaning">1,0 noktasına uzaklığı 2,5'ten küçük</b></span>
+    </div>
+    <p class="sim-note"><b>|x − c|</b> ifadesi, sayı doğrusunda <b>x</b> sayısının <b>c</b> merkezine olan uzaklığıdır. <b>&lt; r</b> bu merkezin <i>r</i> yarıçaplı komşuluğunu (açık uçlu iç aralık), <b>≥ r</b> ise merkeze en az <i>r</i> uzaklıktaki iki dış ışını (kapalı uçlu) tarar.</p>
+  </div>
+</am-absineq>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmAbsineq extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let mode: 'lt' | 'ge' = 'lt';
+      const cIn = bindRange(this, 'center', () => draw(), 1);
+      const rIn = bindRange(this, 'radius', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.36);
+
+      const modeBtns = this.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode as 'lt' | 'ge';
+          modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const center = cIn(), radius = rIn();
+        const lo = center - radius, hi = center + radius;
+        const xMin = -10, xMax = 10;
+        const pad = 28;
+        const toX = (x: number) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+        const midY = H * 0.58;
+
+        // Ana sayı doğrusu
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pad - 12, midY);
+        ctx.lineTo(W - pad + 12, midY);
+        ctx.stroke();
+
+        // Ok uçları
+        ctx.fillStyle = c.muted;
+        ctx.beginPath();
+        ctx.moveTo(pad - 16, midY); ctx.lineTo(pad - 8, midY - 5); ctx.lineTo(pad - 8, midY + 5); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(W - pad + 16, midY); ctx.lineTo(W - pad + 8, midY - 5); ctx.lineTo(W - pad + 8, midY + 5); ctx.closePath(); ctx.fill();
+
+        // Bölmeler
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let t = xMin; t <= xMax; t++) {
+          const px = toX(t);
+          const major = t % 2 === 0;
+          ctx.strokeStyle = major ? c.muted : c.border;
+          ctx.lineWidth = major ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(px, midY - (major ? 7 : 4));
+          ctx.lineTo(px, midY + (major ? 7 : 4));
+          ctx.stroke();
+          if (major) {
+            ctx.fillStyle = t === 0 ? c.text : c.muted;
+            ctx.fillText(String(t), px, midY + 12);
+          }
+        }
+
+        // Taralı çözüm bölgesi
+        const pxLo = toX(Math.max(xMin, lo));
+        const pxHi = toX(Math.min(xMax, hi));
+        const pxC = toX(center);
+
+        ctx.save();
+        if (mode === 'lt') {
+          ctx.fillStyle = c.primary;
+          ctx.globalAlpha = 0.2;
+          ctx.fillRect(pxLo, midY - 14, pxHi - pxLo, 28);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(pxLo, midY); ctx.lineTo(pxHi, midY); ctx.stroke();
+        } else {
+          ctx.fillStyle = c.accent;
+          ctx.globalAlpha = 0.2;
+          ctx.fillRect(pad - 10, midY - 14, Math.max(0, pxLo - (pad - 10)), 28);
+          ctx.fillRect(pxHi, midY - 14, Math.max(0, (W - pad + 10) - pxHi), 28);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(pad - 10, midY); ctx.lineTo(pxLo, midY);
+          ctx.moveTo(pxHi, midY); ctx.lineTo(W - pad + 10, midY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Yarıçap yayları (c -> c-r ve c -> c+r)
+        ctx.save();
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        const arcY = midY - 32;
+        ctx.beginPath();
+        ctx.moveTo(pxC, midY - 8); ctx.lineTo(pxC, arcY);
+        ctx.lineTo(pxLo, arcY); ctx.lineTo(pxLo, midY - 8);
+        ctx.moveTo(pxC, arcY); ctx.lineTo(pxHi, arcY); ctx.lineTo(pxHi, midY - 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`r = ${fmt(radius, 1)}`, (pxC + pxLo) / 2, arcY - 3);
+        ctx.fillText(`r = ${fmt(radius, 1)}`, (pxC + pxHi) / 2, arcY - 3);
+        ctx.restore();
+
+        // Merkez işareti
+        ctx.fillStyle = c.success;
+        ctx.beginPath(); ctx.arc(pxC, midY, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(`c=${fmt(center, 1)}`, pxC, midY + 26);
+
+        // Sınır noktaları (açık veya kapalı daire)
+        const drawDot = (val: number, px: number) => {
+          const col = mode === 'lt' ? c.primary : c.accent;
+          ctx.beginPath();
+          ctx.arc(px, midY, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = mode === 'lt' ? c.surface : col;
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText(fmt(val, 1), px, midY - 12);
+        };
+        drawDot(lo, pxLo);
+        drawDot(hi, pxHi);
+
+        // Readout güncelleme
+        const cStr = Math.abs(center) < 1e-9 ? '|x|' : center > 0 ? `|x − ${fmt(center, 1)}|` : `|x + ${fmt(-center, 1)}|`;
+        const sym = mode === 'lt' ? '<' : '≥';
+        out('ineq').textContent = `${cStr} ${sym} ${fmt(radius, 1)}`;
+        out('interval').textContent =
+          mode === 'lt'
+            ? `(${fmt(lo, 1)} ; ${fmt(hi, 1)})`
+            : `(−∞ ; ${fmt(lo, 1)}] ∪ [${fmt(hi, 1)} ; +∞)`;
+        out('meaning').textContent =
+          mode === 'lt'
+            ? `${fmt(center, 1)} merkezine uzaklığı ${fmt(radius, 1)}'ten küçük`
+            : `${fmt(center, 1)} merkezine uzaklığı en az ${fmt(radius, 1)}`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.36); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-absineq')) customElements.define('am-absineq', AmAbsineq);
+</script>
+
+<style>
+  am-absineq { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

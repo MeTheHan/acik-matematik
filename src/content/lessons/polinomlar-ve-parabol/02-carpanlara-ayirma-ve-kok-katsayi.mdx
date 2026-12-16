@@ -1,0 +1,153 @@
+---
+title: "Çarpanlara Ayırma, Kök Katlılığı ve Cebirin Temel Teoremi"
+description: Temel özdeşlikler, Rasyonel Kök Teoremi, tek ve çift katlı köklerin grafik davranışı ile Gauss'un Cebirin Temel Teoremi.
+unit: polinomlar-ve-parabol
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - İki kare farkı, tam kare ve küp açılımlarıyla polinomları hızla çarpanlarına ayırmak
+  - Rasyonel Kök Teoremi ile üçüncü ve yüksek dereceli polinomların olası köklerini taramak
+  - Tek ve çift katlı köklerin grafikteki ($x$-ekseni) davranışını ve Cebirin Temel Teoremini yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PolyRootsSim from '../../../components/sims/PolyRootsSim.astro';
+
+## Asal çarpanlara ayırmakla bir polinomu parçalamak
+
+Sana $210$ sayısını verdiğimde iç yapısını hemen göremezsin; ama $210 = 2 \cdot 3 \cdot 5 \cdot 7$ yazdığım anda tüm DNA'sı ortaya çıkar: $15$'e bölünür ($3 \cdot 5$), $4$'e bölünmez. **Çarpanlara ayırma**, polinomlar dünyasında asal çarpanlara ayırmanın birebir karşılığıdır!
+
+Karmaşık görünen $P(x) = x^3 - 3x^2 + 4$ polinomunu $(x + 1)(x - 2)^2$ biçiminde yazdığın anda üç sır birden çözülür: köklerin yeri ($-1$ ve $2$), polinomun hangi aralıkta pozitif/negatif olduğu ve grafiğin $x$-eksenini nerede **kesip** nerede **teğet dönerek** geçtiği!
+
+### Özdeşlikler: Cebirin Hızlı Alet Çantası
+
+İki kare farkı ve küp açılımları sadece polinomlarda değil, limit, türev ve trigonometri sadeleştirmelerinde de en sık kullandığın araçlardır.
+
+| Özdeşlik Adı | Formül | Örnek |
+| :--- | :---: | :--- |
+| **İki kare farkı** | $a^2 - b^2 = (a - b)(a + b)$ | $4x^2 - 9 = (2x - 3)(2x + 3)$ |
+| **Tam kare** | $(a \pm b)^2 = a^2 \pm 2ab + b^2$ | $x^2 - 6x + 9 = (x - 3)^2$ |
+| **İki küp farkı** | $a^3 - b^3 = (a - b)(a^2 + ab + b^2)$ | $x^3 - 8 = (x - 2)(x^2 + 2x + 4)$ |
+| **İki küp toplamı** | $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$ | $x^3 + 27 = (x + 3)(x^2 - 3x + 9)$ |
+| **Tam küp** | $(a \pm b)^3 = a^3 \pm 3a^2b + 3ab^2 \pm b^3$ | $x^3 + 3x^2 + 3x + 1 = (x + 1)^3$ |
+
+### Rasyonel Kök Teoremi ve Kök Katlılığı
+
+Üçüncü veya dördüncü derece bir polinomda bariz bir özdeşlik yoksa rastgele sayı denemek zorunda değilsin. **Rasyonel Kök Teoremi**'ne göre tam sayı katsayılı $P(x) = a_n x^n + \dots + a_0$ polinomunun sadeleşmiş her rasyonel kökü $p/q$ için pay $p$ sabit terim $a_0$'ı, payda $q$ ise başkatsayı $a_n$'i böler.
+
+Bir $(x - r)^m$ çarpanındaki $m$ sayısına $x = r$ kökünün **katlılığı** denir ve grafiğin $x$-eksenindeki imzasını belirler:
+- **$m = 1$ (Tek katlı):** Eğri $x$-eksenini düz **keser** ve işaret değiştirir.
+- **$m = 2$ (Çift katlı):** Eğri eksene **teğet olup geri döner**; işaret değişmez!
+- **$m = 3$ (Üç katlı):** Yine tek olduğu için ekseni **keser**, ancak tam kökte anlık yataylaşıp **bükülerek** geçer.
+
+<Callout type="formul" title="Rasyonel Kök Teoremi ve Cebirin Temel Teoremi">
+Tam sayı katsayılı $P(x) = a_n x^n + \dots + a_0$ ($a_0, a_n \neq 0$) için her rasyonel kök $\dfrac{p}{q}$:
+$$
+p \mid a_0 \qquad \text{ve} \qquad q \mid a_n
+$$
+**Cebirin Temel Teoremi (Gauss, 1799):**
+Derecesi $n \ge 1$ olan her polinomun, katlılıkları da sayıldığında karmaşık sayılarda ($\mathbb{C}$) **tam $n$ kökü** vardır:
+$$
+P(x) = a_n (x - r_1)(x - r_2)\cdots(x - r_n)
+$$
+</Callout>
+
+<Callout type="dikkat" title="İki klasik hata: Çift katlı kök ve küp açılımı!">
+İşaret tablosu çizerken **çift katlı kökte işaret değişmez**; çünkü $(x - 2)^2$ ifadesi $x = 2$'nin iki yanında da pozitiftir. İkinci tuzak iki küp açılımıdır: $x^3 - 8 = (x - 2)(x^2 + 2x + 4)$ yazarken ortadaki terim $4x$ değil **$2x$**'tir ($2ab$ değil $ab$!). Ayrıca $x^2 + 2x + 4$'ün diskriminantı $\Delta < 0$ olduğundan gerçel sayılarda bir daha ayrılmaz.
+</Callout>
+
+## Simülasyonla keşfet: Kök Katlılığı Stüdyosu
+
+Aşağıdaki stüdyoda $P(x) = c(x + 2)^{m_1}(x - 1)^{m_2}$ polinomunun katlılıklarını değiştirerek 3 adımlı deneyi yap:
+
+1. **Tek vs çift:** Başlangıçta ($m_1 = 1, m_2 = 2$) eğrinin $x = -2$'de ekseni düz kesip geçtiğini, $x = 1$'de ise **teğet olup geri sektiğini** incele.
+2. **İki kökü de çift yap:** $m_1 = 2, m_2 = 2$ seç; $4$. derece grafiğin hiçbir zaman $x$-ekseninin altına inmediğini ($P(x) \ge 0$) gör.
+3. **Üç katlı bükülme:** $m_1 = 3, m_2 = 1$ seç; $x = -2$'deki yataylaşarak S-kıvrımıyla geçişi, $x = 1$'deki keskin geçişle karşılaştır.
+
+<PolyRootsSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Grafiğe bakarak üslerin tek mi çift mi olduğunu anında okuyabilirsin: ekseni kesiyorsa üs **tek**, teğet dönüyorsa **çift**tir. Katlılık büyüdükçe eğri kökte eksene daha uzun yaslanır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Eşlenik kökler ve Abel–Ruffini Teoremi">
+Gerçel katsayılı bir polinomda karmaşık kökler daima **eşlenik çiftler** ($a \pm bi$) hâlinde gelir; bu yüzden tek dereceli her gerçel polinomun en az **bir gerçel kökü** vardır. İkinci, üçüncü (Cardano) ve dördüncü (Ferrari) derece için genel kök formülleri mevcuttur; ancak **Abel–Ruffini Teoremi** (ve Galois Teorisi), $5$. ve daha yüksek dereceli polinomlar için sadece dört işlem ve kök alma kullanan genel bir formülün **var olmadığını** kanıtlar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Rasyonel Kök Teoremi ile çarpanlara ayırma">
+$P(x) = x^3 - 2x^2 - 5x + 6$ polinomunu çarpanlarına ayırıp köklerini bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Olası rasyonel kökler:**
+$a_3 = 1, a_0 = 6$ olduğundan adaylar $\pm 1, \pm 2, \pm 3, \pm 6$'dır.
+
+**2. Adım — İlk kökü yakala:**
+$P(1) = 1 - 2 - 5 + 6 = 0 \implies (x - 1)$ bir çarpandır.
+
+**3. Adım — Böl ve parçala:**
+$$
+P(x) = (x - 1)(x^2 - x - 6) = (x - 1)(x - 3)(x + 2)
+$$
+Kökler: $x_1 = -2,\ x_2 = 1,\ x_3 = 3$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Kök katlılığından polinom kurma">
+Üçüncü dereceden $P(x)$ polinomunun grafiği $x$-eksenini $x = -1$'de kesmekte, $x = 2$'de $x$-eksenine teğet olmakta ve $y$-eksenini $(0, 8)$ noktasında kesmektedir. $P(3)$ kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Başkatsayı **$a$**'yı unutmak! Kökler tek başına polinomu belirlemez; $(0, 8)$ noktası $a$'yı bulmak için verilmiştir.
+
+**1. Adım — Şablonu kur:**
+$x = -1$ tek katlı, $x = 2$ çift katlı olduğundan:
+$$
+P(x) = a(x + 1)(x - 2)^2
+$$
+
+**2. Adım — $P(0) = 8$ ile $a$'yı bul:**
+$$
+a(1)(-2)^2 = 4a = 8 \implies a = 2
+$$
+
+**3. Adım — $P(3)$'ü hesapla:**
+$$
+P(3) = 2(3 + 1)(3 - 2)^2 = 2 \cdot 4 \cdot 1 = 8
+$$
+Kontrol: $P(0) = 8$, $P(-1) = 0$, $P(2) = 0$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$P(x) = -2(x + 3)^2(x - 1)^3(x - 4)$ polinomunun grafiği $x$-eksenine kaç noktada teğet olup geri döner?"
+  options={["0", "1", "2", "3"]}
+  answer={1}
+  explanation="Grafik yalnızca çift katlı köklerde teğet döner. Katlılıklar $2$ (çift), $3$ (tek) ve $1$ (tek) olduğundan sadece $x = -3$ noktasında ($1$ nokta) teğet döner."
+/>
+
+<NumericQuestion
+  question="$x^3 - 27 = (x - 3)(x^2 + ax + b)$ özdeşliğine göre $a + b$ toplamı kaçtır?"
+  answer={12}
+  tolerance={0.02}
+  unit=""
+  hint="İki küp farkı: $x^3 - 3^3 = (x - 3)(x^2 + 3x + 9)$."
+  explanation="$a = 3$ ve $b = 9$ olduğundan $a + b = 12$."
+/>
+
+<NumericQuestion
+  question="$P(x) = x^3 - 4x^2 + x + 6$ polinomunun en büyük gerçel kökü kaçtır?"
+  answer={3}
+  tolerance={0.02}
+  unit=""
+  hint="$P(-1) = 0$ olduğunu görüp polinomu $(x + 1)$'e böl."
+  explanation="$P(x) = (x + 1)(x^2 - 5x + 6) = (x + 1)(x - 2)(x - 3)$. En büyük kök $3$'tür."
+/>
+
+## Özet
+
+- **Özdeşlikler** ve **Rasyonel Kök Teoremi** ($p \mid a_0$, $q \mid a_n$), yüksek dereceli polinomları çarpanlarına ayırmanın anahtarıdır.
+- Kök katlılığı tekse grafik $x$-eksenini **keser**, çiftse **teğet olup geri döner**.
+- **Cebirin Temel Teoremi**'ne göre $n$. derece her polinomun $\mathbb{C}$'de katlılıklarıyla birlikte tam $n$ kökü vardır.

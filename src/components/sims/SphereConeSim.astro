@@ -1,0 +1,237 @@
+---
+// Arşimet'in 1 : 2 : 3 Hacim Oranı Simülasyonu (Koni : Küre : Silindir)
+---
+
+<am-sphere class="widget">
+  <div class="widget-header">📐 Simülasyon: Arşimet'in Mezar Taşı — Koni : Küre : Silindir = 1 : 2 : 3</div>
+  <div class="widget-body">
+    <canvas aria-label="Aynı yarıçap r ve yükseklik 2r değerlerine sahip koni, küre ve silindirin hacim karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Ortak yarıçap r (yükseklik h = 2r) <output data-for="r" data-unit="br"></output></label>
+        <input type="range" name="r" min="1" max="6" step="0.5" value="3" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Koni (1 pay): <b data-r="cone">18,00π ≈ 56,5</b></span>
+      <span class="readout">Küre (2 pay): <b data-r="sphere">36,00π ≈ 113,1</b></span>
+      <span class="readout">Silindir (3 pay): <b data-r="cyl">54,00π ≈ 169,6</b></span>
+      <span class="readout">Arşimet oranı: <b data-r="ratio">1 : 2 : 3</b></span>
+    </div>
+    <p class="sim-note">
+      Yarıçap <b>r</b> değiştikçe tüm hacimler <b>r³</b> ile orantılı olarak hızla büyür; ancak taban yarıçapı <b>r</b> ve yüksekliği <b>2r</b> olan <b>Koni : Küre : Silindir</b> oranı her zaman tam olarak <b>1 : 2 : 3</b> kalır! Üstelik <b>V(Koni) + V(Küre) = V(Silindir)</b>.
+    </p>
+  </div>
+</am-sphere>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmSphere extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const rIn = bindRange(this, 'r', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const r = rIn();
+        const r3 = r * r * r;
+        const kCone = (2 / 3) * r3;
+        const kSphere = (4 / 3) * r3;
+        const kCyl = 2 * r3;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        // Görsel yarıçap ölçeği (r=1..6 arası estetik büyüme)
+        const maxRpx = Math.min(W / 10.5, H * 0.25);
+        const R = maxRpx * (0.38 + 0.62 * ((r - 1) / 5));
+        const ry = R * 0.3; // elips dikey yarıçapı
+
+        const baseY = H * 0.64;
+        const topY = baseY - 2 * R;
+        const x1 = W * 0.2;
+        const x2 = W * 0.5;
+        const x3 = W * 0.8;
+
+        // Ortak yükseklik h = 2r rehber çizgileri
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(W * 0.06, topY);
+        ctx.lineTo(W * 0.94, topY);
+        ctx.moveTo(W * 0.06, baseY);
+        ctx.lineTo(W * 0.94, baseY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`h = 2r = ${fmt(2 * r, 1)}`, 10, (topY + baseY) / 2);
+
+        // --- 1. KONİ ---
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(x1, topY);
+        ctx.lineTo(x1 - R, baseY);
+        ctx.ellipse(x1, baseY, R, ry, 0, Math.PI, 0, true);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x1 - R, baseY);
+        ctx.lineTo(x1, topY);
+        ctx.lineTo(x1 + R, baseY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(x1, baseY, R, ry, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.ellipse(x1, baseY, R, ry, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // --- 2. KÜRE ---
+        const cySphere = baseY - R;
+        const grad = ctx.createRadialGradient(x2 - R * 0.3, cySphere - R * 0.3, R * 0.1, x2, cySphere, R);
+        grad.addColorStop(0, 'rgba(59, 130, 246, 0.36)');
+        grad.addColorStop(1, 'rgba(59, 130, 246, 0.10)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x2, cySphere, R, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(x2, cySphere, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Ekvator elipsi
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(x2, cySphere, R, ry, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.ellipse(x2, cySphere, R, ry, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Yarıçap çizgisi
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x2, cySphere);
+        ctx.lineTo(x2 + R, cySphere);
+        ctx.stroke();
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`r=${fmt(r, 1)}`, x2 + R * 0.5, cySphere - 4);
+
+        // --- 3. SİLİNDİR ---
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+        ctx.beginPath();
+        ctx.rect(x3 - R, topY, 2 * R, 2 * R);
+        ctx.fill();
+
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x3 - R, topY);
+        ctx.lineTo(x3 - R, baseY);
+        ctx.moveTo(x3 + R, topY);
+        ctx.lineTo(x3 + R, baseY);
+        ctx.stroke();
+
+        // Üst kapak
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(x3, topY, R, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Alt kapak
+        ctx.beginPath();
+        ctx.ellipse(x3, baseY, R, ry, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.ellipse(x3, baseY, R, ry, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Alt oran çubukları (1 : 2 : 3)
+        const barY = H * 0.79;
+        const barMaxW = W * 0.22;
+        const barH = 14;
+        const items = [
+          { x: x1, label: 'Koni (1 pay)', frac: 1 / 3, color: c.accent, val: `${fmt(kCone, 2)}π` },
+          { x: x2, label: 'Küre (2 pay)', frac: 2 / 3, color: c.primary, val: `${fmt(kSphere, 2)}π` },
+          { x: x3, label: 'Silindir (3 pay)', frac: 1, color: c.success, val: `${fmt(kCyl, 2)}π` },
+        ];
+
+        items.forEach((it) => {
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(it.label, it.x, barY - 4);
+
+          const bx = it.x - barMaxW / 2;
+          ctx.fillStyle = c.border;
+          ctx.beginPath();
+          ctx.roundRect(bx, barY, barMaxW, barH, 6);
+          ctx.fill();
+
+          ctx.fillStyle = it.color;
+          ctx.beginPath();
+          ctx.roundRect(bx, barY, barMaxW * it.frac, barH, 6);
+          ctx.fill();
+
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`V = ${it.val}`, it.x, barY + barH + 5);
+        });
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+
+        // Readoutlar
+        out('cone').textContent = `${fmt(kCone, 2)}π ≈ ${fmt(kCone * Math.PI, 1)}`;
+        out('sphere').textContent = `${fmt(kSphere, 2)}π ≈ ${fmt(kSphere * Math.PI, 1)}`;
+        out('cyl').textContent = `${fmt(kCyl, 2)}π ≈ ${fmt(kCyl * Math.PI, 1)}`;
+        out('ratio').textContent = `1 : 2 : 3  (${fmt(kCone, 2)} + ${fmt(kSphere, 2)} = ${fmt(kCyl, 2)})`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-sphere')) customElements.define('am-sphere', AmSphere);
+</script>
+
+<style>
+  am-sphere { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

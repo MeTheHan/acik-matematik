@@ -1,0 +1,151 @@
+---
+title: "Üstel-Logaritmik Denklemler ve Gerçek Hayat Uygulamaları"
+description: Üstel ve logaritmik denklem-eşitsizlik çözüm stratejileri, yabancı kök kontrolü, bileşik ve sürekli büyüme, yarı ömür, pH, desibel ve Richter ölçeği.
+unit: ustel-ve-logaritma
+order: 3
+duration: 20
+level: Orta
+objectives:
+  - Üstel ve logaritmik denklemleri ortak taban, değişken değiştirme ve üstel forma geçiş yöntemleriyle çözmek
+  - Logaritmik eşitsizliklerde tabana ($a > 1$ vs $0 < a < 1$) göre yön değişimini ve tanım kümesi kesişimini uygulamak
+  - Bileşik faiz ($P_0 e^{rt}$), 72 Kuralı, radyoaktif yarı ömür ve pH/desibel/Richter ölçeklerini modellemek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CompoundInterestSim from '../../../components/sims/CompoundInterestSim.astro';
+
+## Bir arkeolog 15.000 yıllık bir fosilin yaşını nasıl bilir?
+
+Bir mağarada bulunan antik bir odun parçasının yaşını ölçmek için kimse kronometre tutmamıştı; ama doğanın kendi atomik saati vardır: **Karbon-14 ($^{14}\text{C}$)**. Canlılar öldüğünde Karbon-14 alımı durur ve mevcut miktar her $5730$ yılda bir **yarıya iner**: $N(t) = N_0 \cdot (1/2)^{t/5730}$. Bilinmeyen $t$ üssün tepesinde oturduğu için onu aşağı indirmenin tek yolu **logaritma** almaktır!
+
+### Üstel ve Logaritmik Denklem Çözüm Stratejileri
+
+Karşına çıkan her denklemde izleyeceğin dört temel hamle vardır:
+
+1. **Ortak Taban:** $a^{f(x)} = a^{g(x)} \implies f(x) = g(x)$. Tabanlar eşitlenemiyorsa ($3^x = 5$) iki tarafın logaritmasını al: $x = \frac{\ln 5}{\ln 3}$.
+2. **Değişken Değiştirme:** $4^x - 5 \cdot 2^x + 6 = 0$ gibi denklemlerde $u = 2^x > 0$ diyerek $u^2 - 5u + 6 = 0$ çöz.
+3. **Üstel Forma Geçiş:** $\log_a f(x) = c \implies f(x) = a^c$. Bulduğun her kökü **ilk denklemde ($f(x) > 0$) kontrol et!**
+4. **Eşitsizlikte Yön:** Taban **$a > 1$** ise yön **değişmez**; **$0 < a < 1$** ise yön **değişir!**
+
+### Gerçek Hayatta Logaritmik ve Üstel Modeller
+
+Aşağıdaki tablo, günlük hayatta ve fen bilimlerinde en sık karşılaşılan beş logaritmik/üstel modeli tek bakışta özetler:
+
+| Alan / Ölçek | Matematiksel Model | Pratik Anlamı |
+| :--- | :--- | :--- |
+| **Bileşik Faiz (Yıllık / Sürekli)** | $A = P_0\left(1 + \frac{r}{n}\right)^{nt}$, $\; A = P_0 e^{rt}$ | Para veya nüfus kendi büyüklüğüyle orantılı artar |
+| **72 Kuralı (İkiye Katlanma)** | $t_{2\times} = \frac{\ln 2}{r} \approx \frac{72}{r\%}$ | $\%12$ bileşik büyümede miktar $\approx 6$ yılda ikiye katlanır |
+| **Radyoaktif Yarı Ömür** | $N(t) = N_0 \cdot \left(\frac{1}{2}\right)^{t / T_{1/2}}$ | Her $T_{1/2}$ sürede madde miktarı yarıya düşer |
+| **Deprem (Richter) & Ses (dB)** | $M = \log\left(\frac{I}{I_0}\right)$, $\; L = 10\log\left(\frac{I}{I_0}\right)$ | Richter'de $+1$ artış **10 kat** genlik; $+10\text{ dB}$ **10 kat** ses şiddeti |
+| **Kimya (pH Ölçeği)** | $\text{pH} = -\log[\text{H}^+]$ | $\text{pH}$ $1$ birim düştüğünde asitlik **10 kat** artar |
+
+<Callout type="formul" title="İkiye Katlanma ve Logaritmik Eşitsizlik Kuralları">
+$$
+P_0 e^{rt} = 2P_0 \implies e^{rt} = 2 \implies t_{2\times} = \frac{\ln 2}{r} \approx \frac{0{,}693}{r}
+$$
+$$
+\log_a f(x) < \log_a g(x) \iff \begin{cases} 0 < f(x) < g(x), & a > 1 \\ f(x) > g(x) > 0, & 0 < a < 1 \end{cases}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Yabancı kök ve eşitsizlikte alt sınır tuzağı!">
+$\log_2(x - 1) + \log_2(x - 3) = 3$ denkleminde terimleri birleştirip $(x - 1)(x - 3) = 8$ çözdüğünde $x = 5$ ve $x = -1$ çıkar. $x = -1$ değerini ilk denkleme yazarsan $\log_2(-2)$ tanımsız olur — **$x = -1$ yabancı köktür, atılmalıdır!** Aynı şekilde $\log_3(x - 2) < 2$ eşitsizliğinde sadece $x - 2 < 9$ yazıp $x < 11$ demek eksiktir; $x - 2 > 0$ şartını ekleyerek **$2 < x < 11$** bulmalısın!
+</Callout>
+
+## Simülasyonla keşfet: Basit, Bileşik ve Sürekli Büyüme Yarışı
+
+Aşağıdaki finans ve büyüme laboratuvarında aynı oranla ($r\%$) basit, yıllık bileşik ve sürekli ($P_0 e^{rt}$) büyümenin zamanla nasıl ayrıştığını 3 adımda dene:
+
+1. **Kısa ve uzun vadeyi kıyasla:** Oran $r = \%12$ iken süreyi $t = 3$ yıl yap; üç eğrinin neredeyse yapışık olduğunu gör. Şimdi süreyi $t = 25$ yıla çek ve doğrusal basit büyüme ile üstel bileşik eğriler arasındaki devasa uçuruma bak!
+2. **72 Kuralını test et:** $r = \%12$ için 72 Kuralı $72 / 12 = 6{,}0$ yıl verir; grafikteki yeşil **$2\times$** noktasının gerçekten $5{,}8$ yıl civarına (gerçek $\ln 2 / 0{,}12$) oturduğunu doğrula.
+3. **Oranı iki katına çıkar:** $r = \%6$ ve $r = \%12$ değerlerinde $t = 20$ yıl sonundaki sürekli büyüme tutarlarını karşılaştır; oranın iki katına çıkması sonucu iki katına değil, çok daha büyük bir kata fırlatır!
+
+<CompoundInterestSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Yıllık bileşik ile sürekli bileşik ($P_0 e^{rt}$) arasındaki fark başlangıçta küçüktür ama ikisi de basit faizi uzun vadede ezer geçer. Üstel büyümede erken başlamak, yüksek miktar yatırmaktan çoğu zaman daha etkilidir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Lojistik büyüme ve Newton'un soğuma yasası">
+Gerçek ekosistemlerde kaynaklar sınırlı olduğundan sınırsız $P_0 e^{rt}$ büyümesi bir süre sonra yavaşlar ve taşıma kapasitesi $K$'ye yaklaşan **lojistik denklem** $P(t) = \frac{K}{1 + A e^{-rt}}$ ile modellenir. Benzer biçimde sıcak bir kahvenin oda sıcaklığına ($T_o$) inişi de **Newton'un soğuma yasası** $T(t) = T_o + (T_0 - T_o)e^{-kt}$ ile üstel azalma gösterir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Değişken değiştirmeli üstel denklem">
+$9^x - 4 \cdot 3^x + 3 = 0$ denkleminin kökler toplamı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Değişken değiştir:**
+$9^x = (3^x)^2$ olduğundan $u = 3^x$ ($u > 0$) diyelim:
+$$
+u^2 - 4u + 3 = 0 \implies (u - 1)(u - 3) = 0
+$$
+Buradan $u_1 = 1$ ve $u_2 = 3$ bulunur (ikisi de pozitif, geçerli).
+
+**2. Adım — $x$ değerlerine dön:**
+- $3^{x_1} = 1 = 3^0 \implies x_1 = 0$
+- $3^{x_2} = 3 = 3^1 \implies x_2 = 1$
+
+**3. Adım — Topla:**
+$x_1 + x_2 = 0 + 1 = 1$.
+
+**Kısayol kontrolü:** İkinci derece denklemde $u_1 \cdot u_2 = 3^{x_1 + x_2} = \frac{c}{a} = 3 \implies x_1 + x_2 = 1$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Azalan tabanlı logaritmik eşitsizlik">
+$\log_{1/2}(2x - 6) \ge -2$ eşitsizliğini sağlayan $x$ tam sayılarının toplamı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Burada **iki tuzak** bir arada! Hem taban $1/2 \in (0, 1)$ olduğu için eşitsizlik **yön değiştirecek**, hem de argüman $2x - 6 > 0$ **alt sınırını** unutmayacağız!
+
+**1. Adım — Tanım şartı (alt sınır):**
+$$
+2x - 6 > 0 \implies x > 3
+$$
+
+**2. Adım — Üstel forma geçerken yönü çevir:**
+Taban $1/2 < 1$ olduğundan $\ge$ işareti $\le$ olur:
+$$
+2x - 6 \le \left(\frac{1}{2}\right)^{-2} = 4 \implies 2x \le 10 \implies x \le 5
+$$
+
+**3. Adım — İki eşitsizliği kesiştir:**
+$3 < x \le 5$ aralığındaki tam sayılar $x \in \{4, 5\}$ olur. Toplamları $4 + 5 = 9$'dur.
+
+**Kontrol:** $x = 4$ için $\log_{1/2}(2) = -1 \ge -2$ ✓; $x = 5$ için $\log_{1/2}(4) = -2 \ge -2$ ✓; $x = 3$ için $\log_{1/2}(0)$ tanımsız!
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\log_2(x - 1) + \log_2(x - 3) = 3$ denkleminin çözüm kümesi aşağıdakilerden hangisidir?"
+  options={["{-1, 5}", "{5}", "{-1}", "{4}"]}
+  answer={1}
+  explanation="log₂((x - 1)(x - 3)) = 3 ⇒ x² - 4x + 3 = 8 ⇒ x² - 4x - 5 = 0 ⇒ x = 5 veya x = -1. Tanım kümesi x > 3 olduğundan x = -1 yabancı köktür; çözüm yalnızca {5}'tir."
+/>
+
+<NumericQuestion
+  question="Yarı ömrü 4 gün olan radyoaktif bir maddeden başlangıçta 640 gram vardır. 12 gün sonra kaç gram kalır?"
+  answer={80}
+  tolerance={0.1}
+  unit="gram"
+  hint="12 gün içinde kaç tane yarı ömür (4 gün) geçer? N(12) = 640 · (1/2)^(12/4)."
+  explanation="12 / 4 = 3 yarı ömür geçer: 640 · (1/2)³ = 640 / 8 = 80 gram kalır."
+/>
+
+<NumericQuestion
+  question="72 Kuralına göre yıllık %8 bileşik büyüme hızıyla bir yatırımın ikiye katlanması yaklaşık kaç yıl sürer?"
+  answer={9}
+  tolerance={0.5}
+  unit="yıl"
+  hint="72 Kuralı: t ≈ 72 / r% formülünde r% = 8 yaz."
+  explanation="72 / 8 = 9 yıl (tam değer ln(2) / 0,08 ≈ 8,66 yıldır)."
+/>
+
+## Özet
+
+- Üstel denklemlerde **ortak taban**, **logaritma alma** ve **değişken değiştirme** ($u = a^x > 0$) temel araçlardır.
+- Logaritmik denklemlerde bulunan her kök **tanım kümesinde kontrol edilmeli**, eşitsizliklerde ise taban $0 < a < 1$ ise **yön değiştirilip** argüman $> 0$ alt sınırı mutlaka eklenmelidir.
+- Sürekli bileşik büyüme ($P_0 e^{rt}$), 72 Kuralı ($72/r\%$), yarı ömür, Richter, desibel ve pH ölçekleri üstel-logaritmik matematiğin gerçek dünyadaki imzalarıdır.

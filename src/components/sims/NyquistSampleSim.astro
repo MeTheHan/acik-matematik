@@ -1,0 +1,197 @@
+---
+// Nyquist–Shannon Örnekleme Teoremi (fs >= 2 f_max) ve Örtüşme (Aliasing) Simülasyonu
+---
+
+<am-nyquist class="widget">
+  <div class="widget-header">📡 Simülasyon: Nyquist–Shannon Örnekleme Teoremi ve Örtüşme (Aliasing)</div>
+  <div class="widget-body">
+    <canvas aria-label="Gerçek sinyal, ayrık örnek noktaları ve Nyquist altı örneklemede oluşan sahte alias dalgası"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Gerçek sinyal frekansı f <output data-for="f" data-unit="Hz"></output></label>
+        <input type="range" name="f" min="1" max="5" step="0.5" value="3" />
+      </div>
+      <div class="control">
+        <label>Örnekleme hızı fₛ <output data-for="fs" data-unit="Hz"></output></label>
+        <input type="range" name="fs" min="2" max="14" step="0.5" value="8" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Nyquist Sınırı (2f): <b data-r="nyq">6,0 Hz</b></span>
+      <span class="readout">Algılanan Frekans: <b data-r="alias">3,0 Hz</b></span>
+      <span class="readout">Durum: <b data-r="st">Güvenli Örnekleme ✓</b></span>
+    </div>
+    <p class="sim-note">
+      Mavi eğri <b>gerçek sinyali</b>, noktalar ise saniyede <b>fₛ</b> kez alınan dijital örnekleri gösterir. <b>fₛ</b> değerini <b>2f</b> sınırının altına indir ve tüm örnek noktalarından geçen <b>kırmızı sahte (alias) dalganın</b> nasıl belirdiğini izle!
+    </p>
+  </div>
+</am-nyquist>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmNyquist extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const fIn = bindRange(this, 'f', () => draw(), 1);
+      const fsIn = bindRange(this, 'fs', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.50);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const f = fIn();
+        const fs = fsIn();
+        const nyquist = 2 * f;
+        const isAliased = fs < nyquist - 1e-9;
+
+        // Örneklerden geçen en düşük frekanslı (alias) dalga: f_signed = f - round(f/fs)*fs
+        const m = Math.round(f / fs);
+        const fSigned = f - m * fs;
+        const fApparent = Math.abs(fSigned);
+
+        const padL = 36, padR = 16, padT = 36, padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const tMax = 1.0; // 1 saniyelik pencere
+        const midY = padT + plotH / 2;
+        const ampPx = plotH * 0.40;
+
+        const sx = (t: number) => padL + (t / tMax) * plotW;
+        const sy = (v: number) => midY - v * ampPx;
+
+        // Arka plan & çerçeve
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Sıfır çizgisi
+        ctx.strokeStyle = c.muted;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, midY);
+        ctx.lineTo(padL + plotW, midY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Gerçek sürekli sinyal sin(2πft)
+        ctx.save();
+        ctx.strokeStyle = c.primary;
+        ctx.globalAlpha = isAliased ? 0.45 : 1.0;
+        ctx.lineWidth = isAliased ? 2 : 2.6;
+        ctx.beginPath();
+        const steps = 300;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const v = Math.sin(2 * Math.PI * f * t);
+          if (i === 0) ctx.moveTo(sx(t), sy(v));
+          else ctx.lineTo(sx(t), sy(v));
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Eğer örtüşme (aliasing) varsa sahte düşük frekanslı dalgayı kırmızı çiz
+        if (isAliased) {
+          ctx.save();
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * tMax;
+            const v = Math.sin(2 * Math.PI * fSigned * t);
+            if (i === 0) ctx.moveTo(sx(t), sy(v));
+            else ctx.lineTo(sx(t), sy(v));
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Örnekleme noktaları (k / fs)
+        const nSamples = Math.floor(tMax * fs + 1e-6);
+        for (let k = 0; k <= nSamples; k++) {
+          const t = k / fs;
+          if (t > tMax + 1e-9) break;
+          const v = Math.sin(2 * Math.PI * f * t);
+          const px = sx(t);
+          const py = sy(v);
+
+          // Dikey örnek çubuğu
+          ctx.strokeStyle = isAliased ? c.danger : c.success;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(px, midY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          // Örnek noktası
+          ctx.fillStyle = isAliased ? c.danger : c.success;
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        // Üst başlık ve durum rozeti
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Gerçek: ${fmt(f, 1)} Hz  |  Örnekleme: ${fmt(fs, 1)} Hz`, padL, 18);
+
+        const badge = isAliased
+          ? `⚠ ÖRTÜŞME! Sahte: ${fmt(fApparent, 1)} Hz`
+          : `✓ NYQUIST SAĞLANDI (fₛ ≥ ${fmt(nyquist, 1)} Hz)`;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        const tw = ctx.measureText(badge).width + 18;
+        ctx.fillStyle = isAliased ? c.danger : c.success;
+        ctx.beginPath();
+        ctx.roundRect(W - tw - 14, 7, tw, 22, 11);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badge, W - tw / 2 - 14, 18);
+
+        // Zaman ekseni etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let t = 0; t <= 1.001; t += 0.25) {
+          ctx.fillText(`${fmt(t, 2)} s`, sx(t), padT + plotH + 5);
+        }
+
+        // Readout güncelleme
+        out('nyq').textContent = `${fmt(nyquist, 1)} Hz`;
+        out('alias').textContent = `${fmt(fApparent, 1)} Hz`;
+        const stEl = out('st');
+        if (isAliased) {
+          stEl.textContent = `Örtüşme (Aliasing)! ${fmt(f, 1)} Hz → ${fmt(fApparent, 1)} Hz ✕`;
+          stEl.style.color = 'var(--danger)';
+        } else {
+          stEl.textContent = 'Güvenli Örnekleme (Kayıpsız) ✓';
+          stEl.style.color = 'var(--success)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.50); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-nyquist')) customElements.define('am-nyquist', AmNyquist);
+</script>
+
+<style>
+  am-nyquist { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

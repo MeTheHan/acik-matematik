@@ -1,0 +1,260 @@
+---
+// Euler Formülü ve Özdeşliği Simülasyonu: e^(iθ) = cos θ + i sin θ
+---
+
+<am-euler class="widget">
+  <div class="widget-header">✨ Simülasyon: Euler Formülü — e^(iθ) = cos θ + i sin θ</div>
+  <div class="widget-body">
+    <canvas aria-label="Birim çember üzerinde Euler formülü ve Euler özdeşliği görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Açı θ (derece) <output data-for="theta" data-unit="°"></output></label>
+        <input type="range" name="theta" min="0" max="360" step="1" value="60" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Özel açılar">
+        <button type="button" class="btn-secondary" data-deg="60">θ = π/3 (60°)</button>
+        <button type="button" class="btn-secondary" data-deg="90">θ = π/2 (i)</button>
+        <button type="button" class="btn-secondary" data-deg="180">✨ θ = π (Euler Özdeşliği)</button>
+        <button type="button" class="btn-secondary" data-deg="270">θ = 3π/2 (−i)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">θ (rad) = <b data-r="rad">π/3 ≈ 1,05</b></span>
+      <span class="readout">cos θ = <b data-r="cos">0,50</b></span>
+      <span class="readout">sin θ = <b data-r="sin">0,87</b></span>
+      <span class="readout">e^(iθ) = <b data-r="val">0,50 + 0,87i</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgüyü kaydırarak birim çemberde dönen <b>e^(iθ)</b> noktasını izle. <b>✨ θ = π (Euler Özdeşliği)</b> butonuna bastığında matematiğin beş temel sabitini tek denklemde birleştiren <b>e^(iπ) + 1 = 0</b> mucizesini gör!
+    </p>
+  </div>
+</am-euler>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  function radLabel(deg: number): string {
+    const exact: Record<number, string> = {
+      0: '0',
+      30: 'π/6',
+      45: 'π/4',
+      60: 'π/3',
+      90: 'π/2',
+      120: '2π/3',
+      135: '3π/4',
+      150: '5π/6',
+      180: 'π',
+      210: '7π/6',
+      225: '5π/4',
+      240: '4π/3',
+      270: '3π/2',
+      300: '5π/3',
+      315: '7π/4',
+      330: '11π/6',
+      360: '2π',
+    };
+    const rad = (deg * Math.PI) / 180;
+    return exact[deg] ? `${exact[deg]} (${fmt(rad, 2)})` : `${fmt(rad, 2)} rad`;
+  }
+
+  class AmEuler extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const inTheta = this.querySelector<HTMLInputElement>('input[name="theta"]')!;
+      const outTheta = this.querySelector<HTMLOutputElement>('output[data-for="theta"]')!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-deg]'));
+
+      const getDeg = bindRange(this, 'theta', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const d = Number(b.dataset.deg);
+          inTheta.value = String(d);
+          outTheta.textContent = `${d.toFixed(0)} °`;
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const deg = getDeg();
+        const rad = (deg * Math.PI) / 180;
+        const cosT = Math.cos(rad);
+        const sinT = Math.sin(rad);
+        const isEuler = deg === 180;
+
+        btns.forEach((b) => b.classList.toggle('active', Number(b.dataset.deg) === deg));
+
+        const padT = 36, padB = 26, padX = 28;
+        const R = Math.min((W - padX * 2) / 2.8, (H - padT - padB) / 2.5);
+        const cx = W / 2;
+        const cy = padT + (H - padT - padB) / 2;
+
+        const sx = (x: number) => cx + x * R;
+        const sy = (y: number) => cy - y * R;
+
+        // Arka plan kutusu
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(10, 10, W - 20, H - 20);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - R * 1.32, cy);
+        ctx.lineTo(cx + R * 1.32, cy);
+        ctx.moveTo(cx, cy - R * 1.24);
+        ctx.lineTo(cx, cy + R * 1.24);
+        ctx.stroke();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Re', cx + R * 1.35, cy);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Im', cx, cy - R * 1.26);
+
+        // Birim çember
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Birim çember üzerindeki 1, i, -1, -i işaretleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('1', sx(1) + 5, cy + 4);
+        ctx.textAlign = 'right';
+        ctx.fillText('−1', sx(-1) - 5, cy + 4);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('i', cx + 5, sy(1) - 4);
+        ctx.textBaseline = 'top';
+        ctx.fillText('−i', cx + 5, sy(-1) + 4);
+
+        // Açı dilimi ve yayı
+        if (deg > 0) {
+          ctx.save();
+          ctx.fillStyle = isEuler ? c.accent : c.primary;
+          ctx.globalAlpha = 0.14;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, R * 0.34, 0, -rad, true);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = isEuler ? c.accent : c.primary;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 0.34, 0, -rad, true);
+          ctx.stroke();
+        }
+
+        const px = sx(cosT);
+        const py = sy(sinT);
+
+        // cos θ yatay izdüşüm (accent)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+
+        // sin θ dikey izdüşüm (success)
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(px, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Yarıçap vektörü e^(iθ)
+        arrow(ctx, cx, cy, px, py, isEuler ? c.danger : c.primary, '', 3);
+
+        // Nokta
+        ctx.fillStyle = isEuler ? c.danger : c.primary;
+        ctx.beginPath();
+        ctx.arc(px, py, isEuler ? 7.5 : 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Nokta etiketi
+        const lx = px + cosT * 20;
+        const ly = py - sinT * 18;
+        ctx.fillStyle = isEuler ? c.danger : c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = cosT >= 0 ? 'left' : 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isEuler ? 'e^(iπ) = −1' : 'e^(iθ)', lx, ly);
+
+        // Sol üst renk açıklaması
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`━ cos θ = ${fmt(cosT, 2)}`, 20, 18);
+        ctx.fillStyle = c.success;
+        ctx.fillText(`━ sin θ = ${fmt(sinT, 2)}`, 20, 34);
+
+        // Euler Özdeşliği rozeti (θ = 180°)
+        if (isEuler) {
+          const badge = '✨ Euler Özdeşliği: e^(iπ) + 1 = 0';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          const tw = ctx.measureText(badge).width + 22;
+          const bx = W - tw - 18;
+          const by = 16;
+          ctx.fillStyle = c.danger;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw, 26, 13);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badge, bx + tw / 2, by + 13);
+        }
+
+        // Readout güncelleme
+        out('rad').textContent = radLabel(deg);
+        out('cos').textContent = fmt(cosT, 2);
+        out('sin').textContent = fmt(sinT, 2);
+        const sSign = sinT < -1e-6 ? '−' : '+';
+        out('val').textContent = `${fmt(cosT, 2)} ${sSign} ${fmt(Math.abs(sinT), 2)}i`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-euler')) customElements.define('am-euler', AmEuler);
+</script>
+
+<style>
+  am-euler { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

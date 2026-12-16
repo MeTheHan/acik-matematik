@@ -1,0 +1,155 @@
+---
+title: "Üstel Fonksiyon ve Euler Sayısı e"
+description: Üstel fonksiyon tanımı, taban şartları, büyüme ve azalma grafikleri, yatay asimptot ve Euler sayısı e'nin bileşik büyüme limiti olarak doğuşu.
+unit: ustel-ve-logaritma
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Bir fonksiyonun üstel olma şartını ($a > 0$, $a \neq 1$) ayırt etmek ve değer kümesini ($y > 0$) okumak
+  - Taban $a > 1$ (üstel büyüme) ile $0 < a < 1$ (üstel azalma) grafiklerinin davranışını ve asimptotunu yorumlamak
+  - Euler sayısı $e \approx 2{,}71828$'in $(1 + 1/n)^n$ sürekli bileşik büyüme limitinden nasıl doğduğunu kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ExpGrowthSim from '../../../components/sims/ExpGrowthSim.astro';
+
+## Bir kâğıdı 42 kez katlayabilsen nereye ulaşırsın?
+
+Eline $0{,}1\text{ mm}$ kalınlığında sıradan bir defter kâğıdı aldığını hayal et. Bir kez katladığında $0{,}2\text{ mm}$, ikinci katlamada $0{,}4\text{ mm}$, üçüncüde $0{,}8\text{ mm}$ olur. Peki bu kâğıdı fiziksel sınırları zorlayıp tam **42 kez** ikiye katlayabilsen kalınlığı ne olurdu? Everest Dağı kadar mı? Hayır: $0{,}1 \times 2^{42}\text{ mm} \approx 440.000\text{ km}$ — yani **Ay'a olan mesafeyi bile aşardın!**
+
+Bu akıl almaz sıçramanın motoru **üstel fonksiyon**dur. Doğrusal fonksiyonlarda her adımda sabit bir sayı *ekleriz*; polinomlarda değişken altta, sabit üs tepededir ($x^2, x^3$). Üstel fonksiyonda roller tersine döner: sabit sayı tabana oturur, değişken $x$ **üssün ta kendisi** olur! Her adımda önceki miktarı sabit bir çarpanla *çarparız*. Bakteri bölünmesinden radyoaktif yarılanmaya ve bileşik faize kadar "mevcut miktarıyla orantılı değişen" her süreç üstel fonksiyonla modellenir.
+
+### Üstel Fonksiyonun Tanımı ve Taban Şartları
+
+$a \in \mathbb{R}^+ \setminus \{1\}$ olmak üzere $f : \mathbb{R} \to \mathbb{R}^+$ şeklinde tanımlanan
+
+$$
+f(x) = a^x
+$$
+
+fonksiyonuna **üstel fonksiyon** denir. İki şart zorunludur: **$a > 0$** ve **$a \neq 1$**. Çünkü $a < 0$ olsaydı $(-2)^{1/2} = \sqrt{-2}$ gerçel olmazdı; $a = 0$ için $0^{-1}$ tanımsızdır; $a = 1$ içinse $1^x = 1$ sabit kalır ve bire bir olmadığı için tersini (logaritmayı) tanımlayamayız.
+
+Tabanın $1$'den büyük ya da küçük olması grafiğin bütün kaderini değiştirir:
+
+| Özellik | Üstel Büyüme ($a > 1$) | Üstel Azalma ($0 < a < 1$) |
+| :--- | :---: | :---: |
+| **Monotonluk** | Daima **kesin artan** | Daima **kesin azalan** |
+| **Sabit geçilen nokta** | $(0, 1)$ ve $(1, a)$ | $(0, 1)$ ve $(1, a)$ |
+| **Tanım → Görüntü** | $\mathbb{R} \to (0, +\infty)$ | $\mathbb{R} \to (0, +\infty)$ |
+| **Yatay asimptot ($y = 0$)** | $x \to -\infty$ iken $a^x \to 0^+$ | $x \to +\infty$ iken $a^x \to 0^+$ |
+| **Doğal örnek** | Bakteri çoğalması, bileşik faiz | Radyoaktif bozunma, ilaç atılımı |
+
+### Doğanın Özel Tabanı: Euler Sayısı $e$
+
+Elinde $1\text{ TL}$ var ve bir banka yılda $\%100$ faiz veriyor. Faiz yılda bir ($n = 1$) eklenirse $(1 + 1)^1 = 2\text{ TL}$, ayda bir ($n = 12$) eklenirse $(1 + \tfrac{1}{12})^{12} \approx 2{,}613\text{ TL}$, günde bir ($n = 365$) eklenirse $(1 + \tfrac{1}{365})^{365} \approx 2{,}7146\text{ TL}$ olur. Peki faiz **kesintisiz her an** ($n \to \infty$) eklense paran sonsuza mı fırlardı? Hayır! Bernoulli'nin keşfettiği ve Euler'in adını koyduğu şu tavan değere kilitlenir:
+
+$$
+e = \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n \approx 2{,}718281828\dots
+$$
+
+İrrasyonel **$e$ sayısı**, doğanın büyüme tabanıdır: $f(x) = e^x$, her $x$ noktasında **eğimi kendi yüksekliğine eşit** olan tek sıfırdan farklı üstel fonksiyondur.
+
+<Callout type="formul" title="Üstel Fonksiyonun Temel Özellikleri ve Euler Sayısı">
+$$
+f(x) = a^x \quad (a > 0,\; a \neq 1) \implies a^x > 0 \text{ (her } x \in \mathbb{R} \text{ için)}
+$$
+$$
+a^{x_1} = a^{x_2} \iff x_1 = x_2 \quad \text{(bire birlik)}
+$$
+$$
+e = \lim_{n \to \infty}\left(1 + \frac{1}{n}\right)^n = \sum_{k=0}^{\infty}\frac{1}{k!} \approx 2{,}71828
+$$
+</Callout>
+
+<Callout type="dikkat" title="Üstel fonksiyon asla sıfır veya negatif olmaz!">
+Sınavlarda $3^x = -9$ veya $2^x = 0$ gibi denklemlere çözüm aramak klasik tuzaktır. Taban pozitif olduğundan her gerçel $x$ için **$a^x > 0$** sağlanır; grafik $x$-eksenine ($y = 0$ yatay asimptotu) asla dokunmaz. Ayrıca $(-3)^x$ ve $x^3$ üstel fonksiyon değildir.
+</Callout>
+
+## Simülasyonla keşfet: Tabanın Gücü ve $e$'ye Kilitlenme
+
+Aşağıdaki etkileşimli simülasyonda hem $y = a^x$ eğrisinin davranışını hem de $(1 + 1/n)^n$ ifadesinin $e$'ye yakınsamasını 3 adımda gözlemle:
+
+1. **Büyümeden azalmaya geç:** Sürgüyü $a = 2{,}0$'dan $a = 1{,}0$'a (yatay çizgi), sonra $a = 0{,}5$'e indir; eğri azalana dönerken $(0, 1)$ noktasının sabit kaldığını gör.
+2. **Doğal tabanı yakala:** Sürgüyü $a = 2{,}70$'e getir; $y = a^x$ eğrisinin kesikli $y = e^x$ eğrisiyle neredeyse çakıştığını gözlemle.
+3. **Sürekli limite ulaş:** **$n = 1 \to 4 \to 12 \to 365 \to \infty$** butonlarına basarak çubuğun $2{,}7183$ sınırına kilitlenmesini izle.
+
+<ExpGrowthSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$a > 1$ iken $a$ büyüdükçe eğri sağda daha dik tırmanır; $0 < a < 1$ iken $a$ küçüldükçe solda daha dik tırmanır. Her iki durumda da $(0, 1)$ sabit kalır ve $n$ büyüdükçe $(1 + 1/n)^n$ asla $e \approx 2{,}7183$'ü aşamaz.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Diferansiyel denklem ve Taylor serisi">
+Kalkülüs ve diferansiyel denklemlerde $y' = k \cdot y$ temel büyüme-azalma denkleminin genel çözümü $y(t) = y_0 e^{kt}$'dir. Bunun nedeni $\frac{d}{dx}(e^x) = e^x$ özdeşliğidir; bu özellik $e^x$'in tüm gerçel (ve karmaşık) eksende yakınsayan $e^x = \sum_{k=0}^{\infty} \frac{x^k}{k!}$ Maclaurin serisinin terim terim türevlendiğinde kendisine eşit çıkmasından gelir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Üstel fonksiyon olma şartı">
+$f(x) = (2m - 5)^x$ ifadesi **azalan bir üstel fonksiyon** belirttiğine göre $m$'in alabileceği gerçel değerlerin aralığı nedir?
+
+<Fragment slot="cozum">
+**1. Adım — Azalan üstel fonksiyon şartını yaz:**
+Bir $a^x$ fonksiyonunun azalan üstel fonksiyon olması için taban $0$ ile $1$ arasında olmalıdır:
+$$
+0 < 2m - 5 < 1
+$$
+
+**2. Adım — Eşitsizliği çöz:**
+Her tarafa $5$ ekleyelim:
+$$
+5 < 2m < 6
+$$
+Her tarafı $2$'ye bölelim:
+$$
+\frac{5}{2} < m < 3
+$$
+
+**Sonuç:** $m \in \left(\frac{5}{2},\; 3\right)$ aralığındadır. Örneğin $m = 2{,}75$ için taban $2(2{,}75) - 5 = 0{,}5$ olur ve $f(x) = (0{,}5)^x$ azalandır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Ötelenmiş üstel fonksiyon ve asimptot">
+$f(x) = 3^{x - 1} + 2$ fonksiyonunun görüntü kümesini, $y$-eksenini kestiği noktayı ve ters fonksiyonu için yatay asimptotunu bul; ardından $f(k) = 29$ denklemini sağlayan $k$ değerini hesapla.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $3^{x-1} > 0$ olduğundan $+2$ eklenince grafik $2$ birim yukarı çıkar ve yatay asimptot **$y = 2$** olur!
+
+**1. Adım — Görüntü ve asimptot:** $3^{x-1} + 2 > 2 \implies$ görüntü $(2, +\infty)$, yatay asimptot $y = 2$.
+**2. Adım — $y$-ekseni ($x = 0$):** $f(0) = 3^{-1} + 2 = \frac{7}{3}$.
+**3. Adım — $f(k) = 29$:** $3^{k-1} = 27 = 3^3 \implies k - 1 = 3 \implies k = 4$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki fonksiyonlardan hangisi bir **üstel fonksiyon** belirtir?"
+  options={["f(x) = x³", "f(x) = (-2)ˣ", "f(x) = 1ˣ", "f(x) = (2/3)ˣ"]}
+  answer={3}
+  explanation="Üstel fonksiyonda değişken üste gelmeli ve taban a > 0, a ≠ 1 olmalıdır. x³ polinomdur, (-2)ˣ negatif tabanlıdır, 1ˣ sabittir. Yalnızca (2/3)ˣ azalan bir üstel fonksiyondur."
+/>
+
+<NumericQuestion
+  question="Bir bakteri kültürü her 3 saatte bir ikiye katlanıyor. Başlangıçta 500 bakteri varsa 12 saat sonra kaç bakteri olur?"
+  answer={8000}
+  tolerance={1}
+  unit="bakteri"
+  hint="12 saatte kaç tane 3 saatlik dönem geçer? N(t) = 500 · 2^(t/3) formülünü kullan."
+  explanation="12 / 3 = 4 dönem geçer: N(12) = 500 · 2⁴ = 500 · 16 = 8000 bakteri."
+/>
+
+<NumericQuestion
+  question="f(x) = 2^(x + 1) - 5 fonksiyonunun yatay asimptotu y = c doğrusu olduğuna göre c değeri kaçtır?"
+  answer={-5}
+  tolerance={0.01}
+  unit=""
+  hint="x → -∞ iken 2^(x + 1) sıfıra yaklaşır; f(x) hangi sayıya yaklaşır?"
+  explanation="x → -∞ iken 2^(x + 1) → 0⁺ olduğundan f(x) → 0 - 5 = -5 olur. Yatay asimptot y = -5 doğrusudur."
+/>
+
+## Özet
+
+- $f(x) = a^x$ fonksiyonunun üstel olması için **$a > 0$ ve $a \neq 1$** şartı zorunludur; tüm değerleri kesinlikle pozitiftir ($a^x > 0$).
+- $a > 1$ için fonksiyon **artan** (üstel büyüme), $0 < a < 1$ için **azalan** (üstel azalma) olur; her ikisi de $(0, 1)$ noktasından geçer ve $y = 0$ yatay asimptotuna sahiptir.
+- **Euler sayısı $e = \lim_{n \to \infty}(1 + 1/n)^n \approx 2{,}71828$**, sürekli bileşik büyümenin doğal sınırı ve yüksek matematiğin en temel sabitlerinden biridir.

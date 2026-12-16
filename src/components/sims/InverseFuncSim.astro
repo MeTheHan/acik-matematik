@@ -1,0 +1,230 @@
+---
+// Ters Fonksiyon ve y = x Aynası Simülasyonu
+---
+
+<am-invfunc class="widget">
+  <div class="widget-header">🪞 Simülasyon: Ters Fonksiyon (f ve f⁻¹) — y = x Aynası</div>
+  <div class="widget-body">
+    <canvas aria-label="f(x), f⁻¹(x) ve y = x simetri ekseni ile ayna noktaları"></canvas>
+    <div class="controls">
+      <div class="control btn-row" style="grid-column: 1 / -1;">
+        <button type="button" class="btn-secondary active" data-fn="lin">f(x) = 2x + 1</button>
+        <button type="button" class="btn-secondary" data-fn="sq">f(x) = x² (x ≥ 0)</button>
+        <button type="button" class="btn-secondary" data-fn="cube">f(x) = x³</button>
+        <button type="button" class="btn-secondary" data-fn="exp">f(x) = eˣ</button>
+      </div>
+      <div class="control" style="grid-column: 1 / -1;">
+        <label>Girdi değeri a <output data-for="a"></output></label>
+        <input type="range" name="a" min="-2.5" max="2.5" step="0.1" value="1.2" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">f üzerinde: <b data-r="pt1">(1,2 ; 3,4)</b></span>
+      <span class="readout">f⁻¹ üzerinde: <b data-r="pt2">(3,4 ; 1,2)</b></span>
+      <span class="readout">Ters Kural: <b data-r="inv">f⁻¹(x) = (x − 1) / 2</b></span>
+    </div>
+    <p class="sim-note">Bir fonksiyonun tersini almak, tüm <b>(a, b)</b> noktalarını <b>(b, a)</b> noktalarına çevirmektir. Geometrik olarak bu işlem, grafiği <b>y = x</b> doğrusuna göre aynalamaktır; iki nokta arasındaki kesikli doğru parçası her zaman <b>y = x</b> doğrusuna diktir.</p>
+  </div>
+</am-invfunc>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type FnId = 'lin' | 'sq' | 'cube' | 'exp';
+
+  const FNS: Record<FnId, {
+    f: (x: number) => number;
+    inv: (x: number) => number;
+    minA: number;
+    maxA: number;
+    fLabel: string;
+    invLabel: string;
+  }> = {
+    lin: {
+      f: (x) => 2 * x + 1,
+      inv: (x) => (x - 1) / 2,
+      minA: -2.5, maxA: 2.0,
+      fLabel: 'f(x) = 2x + 1',
+      invLabel: 'f⁻¹(x) = (x − 1) / 2',
+    },
+    sq: {
+      f: (x) => x * x,
+      inv: (x) => (x >= 0 ? Math.sqrt(x) : NaN),
+      minA: 0, maxA: 2.3,
+      fLabel: 'f(x) = x² (x ≥ 0)',
+      invLabel: 'f⁻¹(x) = √x (x ≥ 0)',
+    },
+    cube: {
+      f: (x) => 0.4 * x * x * x,
+      inv: (x) => Math.cbrt(x / 0.4),
+      minA: -2.2, maxA: 2.2,
+      fLabel: 'f(x) = 0,4x³',
+      invLabel: 'f⁻¹(x) = ∛(2,5x)',
+    },
+    exp: {
+      f: (x) => Math.exp(x),
+      inv: (x) => (x > 0 ? Math.log(x) : NaN),
+      minA: -2.2, maxA: 1.7,
+      fLabel: 'f(x) = eˣ',
+      invLabel: 'f⁻¹(x) = ln(x) (x > 0)',
+    },
+  };
+
+  class AmInvfunc extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="a"]')!;
+      let fnId: FnId = 'lin';
+      const aIn = bindRange(this, 'a', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.68);
+
+      const btns = this.querySelectorAll<HTMLButtonElement>('[data-fn]');
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fnId = btn.dataset.fn as FnId;
+          btns.forEach((b) => b.classList.toggle('active', b === btn));
+          const cfg = FNS[fnId];
+          slider.min = String(cfg.minA);
+          slider.max = String(cfg.maxA);
+          const cur = Number(slider.value);
+          if (cur < cfg.minA || cur > cfg.maxA) {
+            slider.value = String(Math.max(cfg.minA, Math.min(cfg.maxA, 1.2)));
+          }
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        // Kare ölçek (y = x tam 45° olsun)
+        const scale = Math.min(W, H) / 11;
+        const cx = W / 2, cy = H / 2;
+        const toX = (x: number) => cx + x * scale;
+        const toY = (y: number) => cy - y * scale;
+        const xMax = W / (2 * scale);
+        const yMax = H / (2 * scale);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let g = -Math.ceil(xMax); g <= Math.ceil(xMax); g++) {
+          ctx.beginPath(); ctx.moveTo(toX(g), 0); ctx.lineTo(toX(g), H); ctx.stroke();
+        }
+        for (let g = -Math.ceil(yMax); g <= Math.ceil(yMax); g++) {
+          ctx.beginPath(); ctx.moveTo(0, toY(g)); ctx.lineTo(W, toY(g)); ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, cy); ctx.lineTo(W, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, H);
+        ctx.stroke();
+
+        // y = x ayna doğrusu
+        ctx.save();
+        ctx.strokeStyle = c.muted;
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.8;
+        const diag = Math.max(xMax, yMax);
+        ctx.beginPath();
+        ctx.moveTo(toX(-diag), toY(-diag));
+        ctx.lineTo(toX(diag), toY(diag));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('y = x', toX(Math.min(xMax, yMax) - 0.3), toY(Math.min(xMax, yMax) - 0.1));
+
+        const cfg = FNS[fnId];
+
+        const plotCurve = (fn: (x: number) => number, color: string, xStart: number, xEnd: number) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          let started = false;
+          const steps = 260;
+          for (let i = 0; i <= steps; i++) {
+            const x = xStart + (i / steps) * (xEnd - xStart);
+            const y = fn(x);
+            if (Number.isFinite(y) && Math.abs(y) < yMax + 2) {
+              const px = toX(x), py = toY(y);
+              if (!started) { ctx.moveTo(px, py); started = true; }
+              else ctx.lineTo(px, py);
+            } else {
+              started = false;
+            }
+          }
+          ctx.stroke();
+        };
+
+        plotCurve(cfg.f, c.primary, fnId === 'sq' ? 0 : -xMax, xMax);
+        plotCurve(cfg.inv, c.accent, fnId === 'sq' || fnId === 'exp' ? 0.001 : -xMax, xMax);
+
+        // Ayna nokta çifti (a, b) ve (b, a)
+        const a = aIn();
+        const b = cfg.f(a);
+        const p1x = toX(a), p1y = toY(b);
+        const p2x = toX(b), p2y = toY(a);
+
+        // Bağlayıcı dik kesikli çizgi
+        ctx.save();
+        ctx.strokeStyle = c.success;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(p1x, p1y);
+        ctx.lineTo(p2x, p2y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Noktalar
+        const drawPt = (px: number, py: number, col: string, label: string) => {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = c.surface;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+          ctx.fillText(label, px + 8, py - 6);
+        };
+
+        drawPt(p1x, p1y, c.primary, `P(${fmt(a, 1)}; ${fmt(b, 1)})`);
+        drawPt(p2x, p2y, c.accent, `P'(${fmt(b, 1)}; ${fmt(a, 1)})`);
+
+        // Lejant
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillStyle = c.primary; ctx.fillText(`● ${cfg.fLabel}`, 12, 10);
+        ctx.fillStyle = c.accent; ctx.fillText(`● ${cfg.invLabel}`, 12, 28);
+
+        out('pt1').textContent = `(${fmt(a, 1)} ; ${fmt(b, 2)})`;
+        out('pt2').textContent = `(${fmt(b, 2)} ; ${fmt(a, 1)})`;
+        out('inv').textContent = cfg.invLabel;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.68); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-invfunc')) customElements.define('am-invfunc', AmInvfunc);
+</script>
+
+<style>
+  am-invfunc { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

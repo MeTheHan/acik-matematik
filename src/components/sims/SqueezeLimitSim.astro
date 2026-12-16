@@ -1,0 +1,251 @@
+---
+// Sıkıştırma (Sandviç) Teoremi ve sin(x)/x -> 1 Yakınlaştırma Simülasyonu
+---
+
+<am-squeeze class="widget">
+  <div class="widget-header">🥪 Simülasyon: Sıkıştırma Teoremi ve sin(x)/x → 1 Yakınlaştırması</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıkıştırma teoremi alt ve üst sınır fonksiyonları ile ortadaki eğri"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Sıkıştırma örneği seçimi">
+        <button type="button" class="btn-secondary active" data-mode="0">−|x| ≤ x·sin(1/x) ≤ |x|</button>
+        <button type="button" class="btn-secondary" data-mode="1">cos(x) ≤ sin(x)/x ≤ 1</button>
+      </div>
+      <div class="control">
+        <label>Yakınlaştırma (Zoom) <output data-for="zoom" data-unit="×"></output></label>
+        <input type="range" name="zoom" min="1" max="15" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>Örnek nokta x <output data-for="xv" data-unit=""></output></label>
+        <input type="range" name="xv" min="0.02" max="1.0" step="0.02" value="0.30" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Alt g(x) = <b data-r="lo">−0,300</b></span>
+      <span class="readout">Orta f(x) = <b data-r="mid">−0,057</b></span>
+      <span class="readout">Üst h(x) = <b data-r="hi">0,300</b></span>
+      <span class="readout">Limit (x→0) = <b data-r="lim">0</b></span>
+    </div>
+    <p class="sim-note">
+      <b>Yakınlaştırma</b> sürgüsünü artırdıkça alt ve üst sınırlar (kesikli eğriler) ortadaki fonksiyonu tek bir limit değerine nasıl sıkıştırıyor izle!
+    </p>
+  </div>
+</am-squeeze>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmSqueeze extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+      let mode = 0;
+
+      const zoomIn = bindRange(this, 'zoom', () => draw(), 1);
+      const xIn = bindRange(this, 'xv', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.52);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = Number(b.dataset.mode);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const zoom = zoomIn();
+        const xv = xIn();
+
+        const isOsc = mode === 0;
+        const limitVal = isOsc ? 0 : 1;
+
+        const loFn = isOsc ? (x: number) => -Math.abs(x) : (x: number) => Math.cos(x);
+        const hiFn = isOsc ? (x: number) => Math.abs(x) : (_x: number) => 1;
+        const midFn = isOsc
+          ? (x: number) => (Math.abs(x) < 1e-7 ? 0 : x * Math.sin(1 / x))
+          : (x: number) => (Math.abs(x) < 1e-7 ? 1 : Math.sin(x) / x);
+
+        const xSpan = (isOsc ? 1.2 : 3.2) / zoom;
+        const xMin = -xSpan, xMax = xSpan;
+        const yMin = isOsc ? -1.2 / zoom : 1 - 1.35 / Math.sqrt(zoom);
+        const yMax = isOsc ? 1.2 / zoom : 1 + 0.35 / Math.sqrt(zoom);
+
+        const padL = 50, padR = 20, padT = 36, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Eksenler
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sx(0), padT);
+        ctx.lineTo(sx(0), padT + plotH);
+        if (yMin <= 0 && yMax >= 0) {
+          ctx.moveTo(padL, sy(0));
+          ctx.lineTo(padL + plotW, sy(0));
+        }
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // Sıkıştırma (sandviç) gölgeli bölgesi
+        const steps = 360;
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const px = sx(x), py = sy(hiFn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          ctx.lineTo(sx(x), sy(loFn(x)));
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Üst ve alt sınır eğrileri (kesikli)
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = c.success;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const px = sx(x), py = sy(hiFn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = c.accent;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const px = sx(x), py = sy(loFn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Ortadaki fonksiyon f(x)
+        const midSteps = isOsc ? 900 : 360;
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = isOsc ? 1.8 : 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= midSteps; i++) {
+          const x = xMin + (i / midSteps) * (xMax - xMin);
+          const px = sx(x), py = sy(midFn(x));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Limit noktası (0, L) — içi boş daire (x = 0 tanımsız!)
+        ctx.beginPath();
+        ctx.arc(sx(0), sy(limitVal), 6, 0, Math.PI * 2);
+        ctx.fillStyle = c.surface;
+        ctx.fill();
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Test noktası x (eğer ekrandaysa göster)
+        const loV = loFn(xv), midV = midFn(xv), hiV = hiFn(xv);
+        if (xv >= xMin && xv <= xMax) {
+          const px = sx(xv);
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, sy(loV));
+          ctx.lineTo(px, sy(hiV));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          for (const [val, col] of [
+            [loV, c.accent],
+            [hiV, c.success],
+            [midV, c.primary],
+          ] as [number, string][]) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(px, sy(val), 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Köşe eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(fmt(xMin, 2), padL + 8, padT + plotH + 6);
+        ctx.fillText('0', sx(0), padT + plotH + 6);
+        ctx.fillText(fmt(xMax, 2), padL + plotW - 8, padT + plotH + 6);
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmt(yMax, 2), padL - 6, padT + 8);
+        ctx.fillText(fmt(limitVal, 2), padL - 6, sy(limitVal));
+        ctx.fillText(fmt(yMin, 2), padL - 6, padT + plotH - 8);
+
+        // Üst başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          isOsc ? '−|x| ≤ x·sin(1/x) ≤ |x|   →   Limit = 0' : 'cos(x) ≤ sin(x)/x ≤ 1   →   Limit = 1',
+          padL,
+          18,
+        );
+
+        // Readout güncelleme
+        out('lo').textContent = fmt(loV, 4);
+        out('mid').textContent = fmt(midV, 4);
+        out('hi').textContent = fmt(hiV, 4);
+        out('lim').textContent = String(limitVal);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-squeeze')) customElements.define('am-squeeze', AmSqueeze);
+</script>
+
+<style>
+  am-squeeze { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

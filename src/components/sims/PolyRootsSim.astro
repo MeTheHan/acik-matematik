@@ -1,0 +1,236 @@
+---
+// Polinom Kök Katlılığı Stüdyosu: P(x) = c·(x + 2)^m₁ · (x - 1)^m₂
+---
+
+<am-polyroots class="widget">
+  <div class="widget-header">🎛️ Simülasyon: Kök Katlılığı Stüdyosu — Tek Katlı Keser, Çift Katlı Teğet Döner!</div>
+  <div class="widget-body">
+    <canvas aria-label="Tek ve çift katlı köklerin x-eksenindeki grafik davranışı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>x₁ = −2 kökünün katlılığı (m₁)</label>
+        <div class="btn-row" role="group" aria-label="m1 seçimi">
+          <button type="button" class="btn-secondary active" data-m1="1">m₁ = 1 (Tek)</button>
+          <button type="button" class="btn-secondary" data-m1="2">m₁ = 2 (Çift)</button>
+          <button type="button" class="btn-secondary" data-m1="3">m₁ = 3 (Tek)</button>
+        </div>
+      </div>
+      <div class="control">
+        <label>x₂ = 1 kökünün katlılığı (m₂)</label>
+        <div class="btn-row" role="group" aria-label="m2 seçimi">
+          <button type="button" class="btn-secondary" data-m2="1">m₂ = 1 (Tek)</button>
+          <button type="button" class="btn-secondary active" data-m2="2">m₂ = 2 (Çift)</button>
+          <button type="button" class="btn-secondary" data-m2="3">m₂ = 3 (Tek)</button>
+        </div>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Polinom: <b data-r="eq">c·(x + 2)¹(x − 1)²</b></span>
+      <span class="readout">Derece: <b data-r="deg">3</b></span>
+      <span class="readout">x = −2: <b data-r="b1">Keser</b> · x = 1: <b data-r="b2">Teğet döner</b></span>
+    </div>
+    <p class="sim-note">
+      <b>m = 1</b> iken eğri x-eksenini düz bir çizgi gibi <b>keser</b>; <b>m = 2</b> iken eksene <b>teğet olup geri döner</b> (işaret değiştirmez); <b>m = 3</b> iken eksende hafifçe <b>bükülerek (yataylaşıp) keser</b>!
+    </p>
+  </div>
+</am-polyroots>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  const SUP: Record<number, string> = { 1: '', 2: '²', 3: '³' };
+  const behaviorText = (m: number) =>
+    m === 1 ? 'Düz keser' : m === 2 ? 'Teğet döner' : 'Bükülerek keser';
+
+  class AmPolyRoots extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const m1Btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-m1]'));
+      const m2Btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-m2]'));
+
+      let m1 = 1;
+      let m2 = 2;
+      let cv = fitCanvas(canvas, 0.52);
+
+      m1Btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          m1 = Number(b.dataset.m1);
+          m1Btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      m2Btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          m2 = Number(b.dataset.m2);
+          m2Btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 36, padR = 20, padT = 34, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMin = -3.4, xMax = 2.6;
+
+        // [-2.6, 1.8] aralığında maksimum mutlak değere göre ölçekle (her katlılık net görünsün)
+        const raw = (x: number) => Math.pow(x + 2, m1) * Math.pow(x - 1, m2);
+        let peak = 1;
+        for (let i = 0; i <= 120; i++) {
+          const x = -2.55 + (i / 120) * (1.75 - (-2.55));
+          peak = Math.max(peak, Math.abs(raw(x)));
+        }
+        const scale = 3.2 / peak;
+        const fn = (x: number) => raw(x) * scale;
+        const yMin = -4.5, yMax = 4.5;
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        // Arka plan & ızgara
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = -3; gx <= 2; gx++) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = -4; gy <= 4; gy += 2) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        const x0 = sx(0), y0 = sy(0);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padL, y0);
+        ctx.lineTo(padL + plotW, y0);
+        ctx.moveTo(x0, padT);
+        ctx.lineTo(x0, padT + plotH);
+        ctx.stroke();
+
+        // x ekseni sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = -3; gx <= 2; gx++) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), sx(gx), y0 + 6);
+        }
+
+        // Eğri (kırpılmış)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const steps = 260;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const y = fn(x);
+          const px = sx(x), py = sy(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // İki kökü vurgula
+        const roots = [
+          { x: -2, m: m1, color: m1 % 2 === 0 ? c.accent : c.success },
+          { x: 1, m: m2, color: m2 % 2 === 0 ? c.accent : c.success },
+        ];
+        roots.forEach((r) => {
+          const rx = sx(r.x);
+          // Dış halka
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(rx, y0, 11, 0, Math.PI * 2);
+          ctx.stroke();
+          // İç nokta
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.arc(rx, y0, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Etiket kutusu
+          const tag = `x = ${r.x} (m=${r.m}: ${behaviorText(r.m)})`;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          const tw = ctx.measureText(tag).width + 14;
+          const bx = Math.min(Math.max(rx - tw / 2, padL + 4), padL + plotW - tw - 4);
+          const by = r.x === -2 ? padT + 10 : padT + plotH - 32;
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, tw, 22, 6);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tag, bx + tw / 2, by + 11);
+        });
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst bilgi
+        const eq = `P(x) = c·(x + 2)${SUP[m1]}(x − 1)${SUP[m2]}`;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(eq, padL, 17);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Toplam derece: ${m1 + m2}`, padL + plotW, 17);
+
+        out('eq').textContent = eq.replace('P(x) = ', '');
+        out('deg').textContent = String(m1 + m2);
+        out('b1').textContent = behaviorText(m1);
+        out('b2').textContent = behaviorText(m2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-polyroots')) customElements.define('am-polyroots', AmPolyRoots);
+</script>
+
+<style>
+  am-polyroots { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

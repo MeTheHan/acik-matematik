@@ -1,0 +1,226 @@
+---
+// Birinci Derece Denklem Sistemleri: İki Doğrunun Kesişimi, Paralelliği ve Çakışması
+---
+
+<am-linbal class="widget">
+  <div class="widget-header">⚖️ Simülasyon: İki Doğru, Bir Sistem — Kesişim, Paralellik ve Çakışma</div>
+  <div class="widget-body">
+    <canvas aria-label="İki doğrusal denklemin Kartezyen düzlemdeki grafiği ve kesişim noktası"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>1. Doğru eğimi (m₁) <output data-for="m1"></output></label>
+        <input type="range" name="m1" min="-3" max="3" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>1. Doğru kesimi (b₁) <output data-for="b1"></output></label>
+        <input type="range" name="b1" min="-5" max="5" step="0.5" value="1" />
+      </div>
+      <div class="control">
+        <label>2. Doğru eğimi (m₂) <output data-for="m2"></output></label>
+        <input type="range" name="m2" min="-3" max="3" step="0.5" value="-1" />
+      </div>
+      <div class="control">
+        <label>2. Doğru kesimi (b₂) <output data-for="b2"></output></label>
+        <input type="range" name="b2" min="-5" max="5" step="0.5" value="3" />
+      </div>
+      <div class="control btn-row" style="grid-column: 1 / -1;">
+        <button type="button" class="btn-secondary" data-preset="intersect">🎯 Tek Kesişim</button>
+        <button type="button" class="btn-secondary" data-preset="parallel">⏸️ Paralel / Çözüm Yok</button>
+        <button type="button" class="btn-secondary" data-preset="coincident">♾️ Çakışık / Sonsuz Çözüm</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">d₁: <b data-r="eq1">y = x + 1</b></span>
+      <span class="readout">d₂: <b data-r="eq2">y = -x + 3</b></span>
+      <span class="readout">Çözüm: <b data-r="sol">(1,0 ; 2,0)</b></span>
+      <span class="readout">det = m₁ − m₂ = <b data-r="det">2,0</b></span>
+    </div>
+    <p class="sim-note">İki doğrunun eğimleri farklıysa (<b>m₁ ≠ m₂</b>) tek bir kesişim noktası vardır. Eğimler eşit (<b>m₁ = m₂</b>) ama kesimler farklıysa doğrular paraleldir (çözüm yok); hem eğimler hem kesimler eşitse doğrular çakışır (sonsuz çözüm).</p>
+  </div>
+</am-linbal>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  const PRESETS: Record<string, [number, number, number, number]> = {
+    intersect: [1, 1, -1, 3],
+    parallel: [1.5, 2, 1.5, -2],
+    coincident: [-1, 2, -1, 2],
+  };
+
+  function formatLine(m: number, b: number) {
+    const mPart =
+      Math.abs(m) < 1e-9 ? '' : Math.abs(m - 1) < 1e-9 ? 'x' : Math.abs(m + 1) < 1e-9 ? '-x' : `${fmt(m, 1)}x`;
+    if (!mPart) return `y = ${fmt(b, 1)}`;
+    if (Math.abs(b) < 1e-9) return `y = ${mPart}`;
+    return b > 0 ? `y = ${mPart} + ${fmt(b, 1)}` : `y = ${mPart} - ${fmt(-b, 1)}`;
+  }
+
+  class AmLinbal extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const m1In = bindRange(this, 'm1', () => draw(), 1);
+      const b1In = bindRange(this, 'b1', () => draw(), 1);
+      const m2In = bindRange(this, 'm2', () => draw(), 1);
+      const b2In = bindRange(this, 'b2', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const vals = PRESETS[btn.dataset.preset!];
+          if (!vals) return;
+          (['m1', 'b1', 'm2', 'b2'] as const).forEach((name, i) => {
+            const el = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+            el.value = String(vals[i]);
+            el.dispatchEvent(new Event('input'));
+          });
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const m1 = m1In(), b1 = b1In(), m2 = m2In(), b2 = b2In();
+        const xRange = 7;
+        const yRange = xRange * (H / W);
+        const toX = (x: number) => (W / 2) + (x / xRange) * (W / 2);
+        const toY = (y: number) => (H / 2) - (y / yRange) * (H / 2);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = -Math.ceil(xRange); gx <= Math.ceil(xRange); gx++) {
+          const px = toX(gx);
+          ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+        }
+        for (let gy = -Math.ceil(yRange); gy <= Math.ceil(yRange); gy++) {
+          const py = toY(gy);
+          ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0));
+        ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H);
+        ctx.stroke();
+
+        // Eksen sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = -6; gx <= 6; gx += 2) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), toX(gx), toY(0) + 4);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = -4; gy <= 4; gy += 2) {
+          if (gy === 0) continue;
+          ctx.fillText(String(gy), toX(0) - 5, toY(gy));
+        }
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('x', W - 8, toY(0) - 5);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText('y', toX(0) + 6, 6);
+
+        // Doğru çizici
+        const drawLine = (m: number, b: number, color: string, width: number, dashed = false) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (dashed) ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(toX(-xRange), toY(m * -xRange + b));
+          ctx.lineTo(toX(xRange), toY(m * xRange + b));
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const det = m1 - m2;
+        const coincident = Math.abs(det) < 1e-9 && Math.abs(b1 - b2) < 1e-9;
+
+        drawLine(m1, b1, c.primary, coincident ? 5 : 2.8, false);
+        drawLine(m2, b2, c.accent, 2.8, coincident);
+
+        // Kesişim veya durum göstergesi
+        if (Math.abs(det) > 1e-9) {
+          const xi = (b2 - b1) / det;
+          const yi = m1 * xi + b1;
+          const px = toX(xi), py = toY(yi);
+
+          if (px >= -10 && px <= W + 10 && py >= -10 && py <= H + 10) {
+            // İzdüşüm kesikli çizgiler
+            ctx.save();
+            ctx.strokeStyle = c.success;
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(px, toY(0)); ctx.lineTo(px, py);
+            ctx.moveTo(toX(0), py); ctx.lineTo(px, py);
+            ctx.stroke();
+            ctx.restore();
+
+            // Parlayan kesişim noktası
+            ctx.save();
+            ctx.fillStyle = c.success;
+            ctx.globalAlpha = 0.25;
+            ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = c.surface;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = c.text;
+            ctx.font = 'bold 12px system-ui, sans-serif';
+            ctx.textAlign = px > W * 0.72 ? 'right' : 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(`(${fmt(xi, 1)}; ${fmt(yi, 1)})`, px + (px > W * 0.72 ? -10 : 10), py - 8);
+            ctx.restore();
+          }
+
+          out('sol').textContent = `Tek çözüm: (${fmt(xi, 2)} ; ${fmt(yi, 2)})`;
+        } else if (coincident) {
+          ctx.fillStyle = c.success;
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('♾️ Çakışık doğrular — sonsuz çözüm!', 14, 14);
+          out('sol').textContent = 'Sonsuz çözüm (çakışık)';
+        } else {
+          ctx.fillStyle = c.danger;
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('⏸️ Paralel doğrular — kesişim yok (Ø)', 14, 14);
+          out('sol').textContent = 'Çözüm yok (Ø)';
+        }
+
+        out('eq1').textContent = formatLine(m1, b1);
+        out('eq2').textContent = formatLine(m2, b2);
+        out('det').textContent = fmt(det, 1);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-linbal')) customElements.define('am-linbal', AmLinbal);
+</script>
+
+<style>
+  am-linbal { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

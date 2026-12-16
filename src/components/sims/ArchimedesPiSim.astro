@@ -1,0 +1,217 @@
+---
+// Arşimet'in İç ve Dış Çokgenle π Yaklaşımı + Daire Dilimi Alanı ve Yay Uzunluğu Simülasyonu
+---
+
+<am-archpi class="widget">
+  <div class="widget-header">📐 Simülasyon: Arşimet'in π Kapanı (n-gen) ve Daire Dilimi</div>
+  <div class="widget-body">
+    <canvas aria-label="Çember içine ve dışına çizilen düzgün n-genlerle pi sayısını sıkıştırma ve daire dilimi alanı görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Çokgen kenar sayısı n <output data-for="n" data-unit="kenar"></output></label>
+        <input type="range" name="n" min="3" max="48" step="1" value="6" />
+      </div>
+      <div class="control">
+        <label>Daire dilimi merkez açısı α <output data-for="ang" data-unit="°"></output></label>
+        <input type="range" name="ang" min="30" max="360" step="15" value="90" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Alt sınır (iç n-gen): <b data-r="lo">3,0000</b></span>
+      <span class="readout">Gerçek π = <b>3,1416</b></span>
+      <span class="readout">Üst sınır (dış n-gen): <b data-r="hi">3,4641</b></span>
+      <span class="readout">Dilim Alanı (r=1): <b data-r="sec">0,785</b></span>
+    </div>
+    <p class="sim-note">
+      Kenar sayısı <b>n</b> arttıkça mavi iç çokgen ve turuncu dış çokgen çemberi iki yandan sıkıştırır: <b>n·sin(180°/n) &lt; π &lt; n·tan(180°/n)</b>. Sağdaki dilim sürgüsü ise <b>α</b> açılı yay ve alanı gösterir!
+    </p>
+  </div>
+</am-archpi>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmArchPi extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      const angIn = bindRange(this, 'ang', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const n = Math.round(nIn());
+        const angDeg = angIn();
+        const piLo = n * Math.sin(Math.PI / n);
+        const piHi = n * Math.tan(Math.PI / n);
+        const secArea = (Math.PI * angDeg) / 360;
+        const arcLen = (2 * Math.PI * angDeg) / 360;
+
+        // Sol: Arşimet çokgenleri (~56%), Sağ: Daire dilimi + π sıkıştırma göstergesi
+        const leftCx = W * 0.30;
+        const cy = H * 0.50;
+        const R = Math.min(W * 0.21, H * 0.36);
+
+        // 1) Dış teğet n-gen (yarıçap R / cos(π/n))
+        const ROut = R / Math.cos(Math.PI / n);
+        const drawPoly = (rad: number, stroke: string, fill: string, alpha: number, phase = -Math.PI / 2) => {
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i < n; i++) {
+            const a = phase + (i * 2 * Math.PI) / n;
+            const px = leftCx + rad * Math.cos(a);
+            const py = cy + rad * Math.sin(a);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          if (alpha > 0) {
+            ctx.fillStyle = fill;
+            ctx.globalAlpha = alpha;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Dış çokgenin aşırı büyümemesi için n=3 iken bile ekrana sığdır
+        const drawScale = n === 3 ? 0.72 : n === 4 ? 0.85 : 1;
+        const rDraw = R * drawScale;
+        const rOutDraw = ROut * drawScale;
+
+        drawPoly(rOutDraw, c.accent, c.accent, 0.12, -Math.PI / 2 + Math.PI / n);
+
+        // Gerçek çember
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(leftCx, cy, rDraw, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // İç çokgen
+        drawPoly(rDraw, c.primary, c.primary, 0.20, -Math.PI / 2);
+
+        // Sol başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Arşimet Kapanı (n = ${n})`, leftCx, 8);
+
+        // Sağ panel: Daire Dilimi + π Aralık Çubuğu
+        const rightCx = W * 0.74;
+        const rightCy = H * 0.42;
+        const rSec = Math.min(W * 0.16, H * 0.27);
+        const startA = -Math.PI / 2;
+        const endA = startA + (angDeg * Math.PI) / 180;
+
+        // Daire dilimi dolgusu
+        ctx.save();
+        ctx.fillStyle = c.success;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.moveTo(rightCx, rightCy);
+        ctx.arc(rightCx, rightCy, rSec, startA, endA);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Tam çember çevresi
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rightCx, rightCy, rSec, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Vurgulu yay ve yarıçaplar
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(rightCx, rightCy, rSec, startA, endA);
+        ctx.stroke();
+
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rightCx, rightCy);
+        ctx.lineTo(rightCx + rSec * Math.cos(startA), rightCy + rSec * Math.sin(startA));
+        ctx.moveTo(rightCx, rightCy);
+        ctx.lineTo(rightCx + rSec * Math.cos(endA), rightCy + rSec * Math.sin(endA));
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Daire Dilimi (α = ${angDeg}°, r = 1)`, rightCx, 8);
+
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText(`Yay L = ${fmt(arcLen, 3)} | Alan = ${fmt(secArea, 3)}`, rightCx, rightCy + rSec + 8);
+
+        // Sağ alt: π sayı doğrusu sıkıştırma çubuğu (2.5 .. 4.0)
+        const barX = W * 0.54;
+        const barW = W * 0.41;
+        const barY = H - 30;
+        const mapPi = (v: number) => barX + (Math.max(0, Math.min(1, (v - 2.5) / 1.5))) * barW;
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(barX, barY);
+        ctx.lineTo(barX + barW, barY);
+        ctx.stroke();
+
+        // Sıkışan aralık [piLo, piHi]
+        const xLo = mapPi(piLo);
+        const xHi = mapPi(Math.min(4.0, piHi));
+        const xPi = mapPi(Math.PI);
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(xLo, barY);
+        ctx.lineTo(xHi, barY);
+        ctx.stroke();
+
+        // Gerçek π çizgisi
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xPi, barY - 10);
+        ctx.lineTo(xPi, barY + 10);
+        ctx.stroke();
+
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('π ≈ 3,1416', xPi, barY - 11);
+
+        // Readout güncelleme
+        out('lo').textContent = fmt(piLo, 4);
+        out('hi').textContent = fmt(piHi, 4);
+        out('sec').textContent = fmt(secArea, 3);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-archpi')) customElements.define('am-archpi', AmArchPi);
+</script>
+
+<style>
+  am-archpi { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

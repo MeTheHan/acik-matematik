@@ -1,0 +1,151 @@
+---
+title: "Limit Kavramı, Sağ-Sol Limit ve ε–δ Tanımı"
+description: "Yaklaşma sezgisi, kaldırılabilir delik örneği, sağdan ve soldan limit eşitliği, temel limit kuralları ve Cauchy–Weierstrass ε–δ tanımı."
+unit: limit-ve-sureklilik
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Bir fonksiyonun x₀ noktasındaki limiti ile o noktadaki değeri f(x₀) arasındaki farkı ayırt etmek"
+  - "Sağdan ve soldan limitleri inceleyerek bir noktada limitin var olup olmadığına karar vermek"
+  - "ε–δ limit tanımını geometrik bant ve koridor oyunu olarak yorumlayıp doğrusal fonksiyonlarda δ seçmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EpsilonDeltaSim from '../../../components/sims/EpsilonDeltaSim.astro';
+
+## Köprünün tam ortasında bir delik varsa, oraya doğru yürürken nereye yaklaşırsın?
+
+Düz bir yolda yürüyorsun ve tam $x = 2$ metresinde asfaltın ortasında iğne ucu kadar bir delik açılmış. O noktaya basamıyorsun ama $1,9$'da yüksekliğin $3,9$; $1,99$'da $3,99$; diğer yandan $2,001$'de $4,001$ oluyor. İşte **limit** bu sorunun cevabıdır: *"Tam $x = 2$'de ne olduğu önemli değil; oraya her iki yandan yaklaştığında fonksiyon hangi hedefe kilitleniyor?"*
+
+Kalkülüsün tüm temeli bu yaklaşma fikrine dayanır. $f(x) = \frac{x^2 - 4}{x - 2}$ fonksiyonuna doğrudan $x = 2$ yazarsan $\frac{0}{0}$ çıkar ve fonksiyon o tek noktada **tanımsızdır**. Ama $x \neq 2$ olan her yerde $x^2 - 4 = (x - 2)(x + 2)$ sadeleşir ve fonksiyon $y = x + 2$ doğrusuyla aynı davranır. Grafikte yalnızca $(2, 4)$'te içi boş bir delik vardır, ancak $x \to 2$ iken $f(x)$ kesinlikle $4$'e yaklaşır:
+
+$$
+\lim_{x \to 2} \frac{x^2 - 4}{x - 2} = 4
+$$
+
+### Sağdan Limit, Soldan Limit ve Limitin Varlık Şartı
+
+Bir noktaya sayı doğrusunda iki yönden yaklaşabilirsin:
+- **Soldan yaklaşma ($x \to a^-$):** $x < a$ kalır ve $a$'ya sokulur. Bu yöndeki hedef **sol limittir** ($\lim_{x \to a^-} f(x)$).
+- **Sağdan yaklaşma ($x \to a^+$):** $x > a$ kalır ve $a$'ya yaklaşır. Bu yöndeki hedef **sağ limittir** ($\lim_{x \to a^+} f(x)$).
+
+Bir $a$ noktasında limitin var olması için sol ve sağ limitin **aynı sonlu $L$ değerinde buluşması** şarttır. Yönler uyuşmuyorsa veya değer sonsuza kaçıyorsa sonlu limit **yoktur**.
+
+| Durum | $f(a)$ tanımlı mı? | Sol & Sağ Limit | $\lim_{x \to a} f(x)$ Sonucu |
+| :--- | :---: | :---: | :--- |
+| Düzgün eğri (ör. $x^2$) | Evet, $f(a) = L$ | İkisi de $L$ | **Var ve $L$'ye eşit** |
+| Kaldırılabilir delik (ör. $\frac{x^2-4}{x-2}$) | Hayır (veya başka bir değer) | İkisi de $L$ | **Var ve $L$'ye eşit** ($f(a)$ önemsiz!) |
+| Sıçrama (ör. $\frac{\|x\|}{x}$ için $a = 0$) | Tanımsız veya tek tarafa ait | Sol $-1$, Sağ $+1$ | **Limit yok** (yönler uyuşmuyor) |
+| Düşey asimptot (ör. $\frac{1}{x-2}$) | Hayır | Sol $-\infty$, Sağ $+\infty$ | **Sonlu limit yok** |
+
+### Limitin Cebirsel Özellikleri ve $\varepsilon$–$\delta$ Oyunu
+
+$\lim_{x \to a} f(x) = L$ ve $\lim_{x \to a} g(x) = M$ sonlu limitlerse, limit işlemi toplama, çıkarma, çarpma ve ($M \neq 0$ iken) bölmeyle doğrudan uyumludur.
+
+Peki "istediğin kadar yaklaşmak" sezgisini kesin bir tanıma nasıl çeviririz? 19. yüzyılda **Cauchy** ve **Weierstrass**'ın kurduğu **$\varepsilon$–$\delta$ oyunu** bunu çözer:
+1. Rakibin sana $L$ etrafında istediği kadar dar bir **$\varepsilon > 0$ hedef bandı** verir: $(L - \varepsilon, L + \varepsilon)$.
+2. Sen $x_0$ etrafında öyle bir **$\delta > 0$ penceresi** seçersin ki, $0 < |x - x_0| < \delta$ içindeki her $x$ için $|f(x) - L| < \varepsilon$ sağlanır.
+
+Her $\varepsilon > 0$ için uygun bir $\delta > 0$ üretebiliyorsan limit kesinlikle $L$'dir!
+
+<Callout type="formul" title="Limitin Varlık Şartı, Cebri ve Kesin ε–δ Tanımı">
+$$
+\lim_{x \to a} f(x) = L \iff \lim_{x \to a^-} f(x) = \lim_{x \to a^+} f(x) = L
+$$
+$$
+\lim_{x \to a} \big[c \cdot f(x) \pm g(x)\big] = cL \pm M \qquad \lim_{x \to a} \frac{f(x)}{g(x)} = \frac{L}{M} \;\;(M \neq 0)
+$$
+$$
+\forall\,\varepsilon > 0,\;\exists\,\delta > 0 \text{ öyle ki } 0 < |x - x_0| < \delta \implies |f(x) - L| < \varepsilon
+$$
+</Callout>
+
+<Callout type="dikkat" title="En büyük yanılgı: Limit f(a) değerine bakmaz!">
+Tanımdaki **$0 < |x - x_0| < \delta$** şartı $x$'in $x_0$'a **asla eşit olmadığını** söyler. Bu yüzden $x_0$'daki nokta silinmiş veya başka bir yüksekliğe taşınmış olsa da limit **değişmez**. Parçalı fonksiyonlarda $f(a)$ ile $\lim_{x \to a} f(x)$'i asla karıştırma!
+</Callout>
+
+## Simülasyonla keşfet: $\varepsilon$–$\delta$ Limit Koridoru
+
+Aşağıdaki simülasyonda $\varepsilon$–$\delta$ oyununu 3 adımda oyna:
+
+1. **Taşırmayı yakala:** $(x^2 - 4)/(x - 2)$ grafiğinde $(2, 4)$ deliğini gör; $\varepsilon = 0,60$, $\delta = 0,85$ iken eğrinin banttan taştığını izle.
+2. **Geçerli $\delta$'yı bul:** $\delta$'yı $0,60$ veya altına indir; koridor içi eğrinin yeşile döndüğünü ve **`✓ BANDIN İÇİNDE!`** rozetinin yandığını gör.
+3. **Eğriye geç:** **`Eğri: f(x) = 0,5x²`** butonunda $\varepsilon = 0,50$ yap; eğim dikleştiği için $\delta \le 0,20$ seçmen gerektiğini keşfet!
+
+<EpsilonDeltaSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Eğrinin $x_0$ civarındaki eğimi ne kadar dikse, aynı $\varepsilon$ hedef bandında kalmak için seçmen gereken $\delta$ penceresi o kadar daralır; yani $\delta$ hem $\varepsilon$'a hem de $x_0$ noktasına bağlıdır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Metrik uzaylarda limit ve tekillik">
+Gerçel analizde $\varepsilon$–$\delta$ tanımı herhangi iki metrik uzaya genelleştirilir: $|x - x_0|$ yerine $d_X(x, x_0)$, $|f(x) - L|$ yerine $d_Y(f(x), L)$ yazılır. Ayrıca bir noktada limit varsa **tektir**.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Parçalı fonksiyonda sağ ve sol limit">
+Aşağıdaki parçalı fonksiyonun $x = 2$'de limiti olması için $k$ kaç olmalıdır?
+
+$$
+f(x) = \begin{cases} 3x - 1, & x < 2 \\ 9, & x = 2 \\ x^2 + k, & x > 2 \end{cases}
+$$
+
+<Fragment slot="cozum">
+**1. Adım — Sol ve sağ limitleri hesapla:**
+- $\lim_{x \to 2^-} f(x) = 3(2) - 1 = 5$
+- $\lim_{x \to 2^+} f(x) = 2^2 + k = 4 + k$
+
+**2. Adım — Eşitle:**
+$4 + k = 5 \implies k = 1$. ($f(2) = 9$ olması limiti etkilemez!) ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Mutlak değerde sol limit ve ε–δ">
+$\lim_{x \to 3^-} \frac{|x^2 - 9|}{x - 3}$ limitini hesapla; ayrıca $g(x) = 4x - 5$ için $\lim_{x \to 2} g(x) = 3$ ifadesinde $\varepsilon = 0,2$ iken en büyük $\delta$'yı bul.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $x \to 3^-$ iken $x < 3$, yani $x^2 - 9 < 0$ olur ve mutlak değer dışına **eksiyle** çıkar!
+
+**1. Adım — Sadeleştir:**
+$$
+\lim_{x \to 3^-} \frac{-(x - 3)(x + 3)}{x - 3} = \lim_{x \to 3^-} -(x + 3) = -6
+$$
+
+**2. Adım — $\delta$ seçimi:**
+$|g(x) - 3| = |4x - 8| = 4|x - 2| < 0,2 \implies |x - 2| < 0,05$. En büyük $\delta = 0,05$'tir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir fonksiyonun $x = 5$ noktasında sol limiti $7$, sağ limiti $7$, ancak $f(5) = 12$ olarak tanımlanmıştır. Buna göre $\lim_{x \to 5} f(x)$ için hangisi doğrudur?"
+  options={["Limit yoktur çünkü $f(5) \\neq 7$", "Limit $7$'dir", "Limit $12$'dir", "Limit $9,5$'tir"]}
+  answer={1}
+  explanation="Limit yalnızca $x = 5$ çevresindeki yaklaşma davranışına bakar; sol ve sağ limit ikisi de $7$ olduğundan $\\lim_{x \\to 5} f(x) = 7$'dir. $f(5) = 12$ olması limiti değiştirmez (sadece sürekliliği bozar)."
+/>
+
+<NumericQuestion
+  question="$\lim_{x \to 3} \frac{x^2 - 9}{x - 3}$ limitinin değeri kaçtır?"
+  answer={6}
+  tolerance={0.01}
+  unit=""
+  hint="Payı iki kare farkı olarak $(x - 3)(x + 3)$ biçiminde çarpanlarına ayır ve sadeleştir."
+  explanation="$x \neq 3$ iken $\frac{(x-3)(x+3)}{x-3} = x + 3$ olur; $x \to 3$ için limit $3 + 3 = 6$'dır."
+/>
+
+<NumericQuestion
+  question="$f(x) = 5x + 1$ fonksiyonunda $\lim_{x \to 2} f(x) = 11$ için $\varepsilon = 0,5$ verildiğinde $|f(x) - 11| < \varepsilon$ şartını sağlayan en büyük $\delta$ değeri kaçtır?"
+  answer={0.1}
+  tolerance={0.005}
+  unit=""
+  hint="$|(5x + 1) - 11| = 5|x - 2| < 0,5$ eşitsizliğinden $|x - 2|$ için üst sınırı çek."
+  explanation="$5|x - 2| < 0,5 \implies |x - 2| < 0,1$, dolayısıyla en büyük $\delta = 0,1$'dir."
+/>
+
+## Özet
+
+- **Limit**, bir fonksiyonun $x_0$ noktasındaki değerini değil, $x_0$'a her iki yönden yaklaşırken kilitlendiği hedef yüksekliği ölçer.
+- Bir noktada limitin var olması için **sol limit ile sağ limitin eşit ve sonlu** olması gerekir; $f(x_0)$'ın tanımlı olmaması limiti bozmaz.
+- **$\varepsilon$–$\delta$ tanımı**, her $\varepsilon > 0$ hedef bandına karşılık $0 < |x - x_0| < \delta$ koridorunu bandın içinde tutan bir $\delta > 0$ bulunabilmesini garanti eder.

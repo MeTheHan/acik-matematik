@@ -1,0 +1,236 @@
+---
+// Zaman Uzayı vs Frekans Spektrumu Çift Görüntüleyici (1 Hz, 3 Hz, 5 Hz)
+---
+
+<am-spectrum class="widget">
+  <div class="widget-header">📊 Simülasyon: Zaman Uzayı ve Frekans Spektrumu Çift Görüntüleyici</div>
+  <div class="widget-body">
+    <canvas aria-label="Üstte birleşik zaman sinyali, altta 1 Hz, 3 Hz ve 5 Hz frekans spektrum çubukları"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Hazır sinyaller">
+        <button type="button" class="btn-secondary" data-preset="1,0,0">Saf 1 Hz Sinüs</button>
+        <button type="button" class="btn-secondary active" data-preset="1,0.33,0.2">Kare Yaklaşımı</button>
+        <button type="button" class="btn-secondary" data-preset="0.8,0.8,0.8">Eşit Üçlü</button>
+      </div>
+      <div class="control">
+        <label>A₁ (1 Hz genliği) <output data-for="a1" data-unit=""></output></label>
+        <input type="range" name="a1" min="0" max="1.5" step="0.1" value="1.0" />
+      </div>
+      <div class="control">
+        <label>A₃ (3 Hz genliği) <output data-for="a3" data-unit=""></output></label>
+        <input type="range" name="a3" min="0" max="1.5" step="0.1" value="0.3" />
+      </div>
+      <div class="control">
+        <label>A₅ (5 Hz genliği) <output data-for="a5" data-unit=""></output></label>
+        <input type="range" name="a5" min="0" max="1.5" step="0.1" value="0.2" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Baskın Frekans: <b data-r="dom">1 Hz</b></span>
+      <span class="readout">Toplam Enerji (∑Aᵢ²/2): <b data-r="energy">0,57</b></span>
+      <span class="readout">Aktif Bileşen: <b data-r="count">3 frekans</b></span>
+    </div>
+    <p class="sim-note">
+      Üst grafikte <b>zaman uzayındaki</b> karmaşık dalga x(t), alt grafikte ise Fourier Dönüşümü'nün ortaya çıkardığı <b>frekans spektrumu</b> |X(f)| görünür. Genlik sürgülerini oynatarak her tepe çubuğunun dalgayı nasıl şekillendirdiğini izle!
+    </p>
+  </div>
+</am-spectrum>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmSpectrum extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const presetBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-preset]'));
+
+      const a1In = bindRange(this, 'a1', () => draw(), 1);
+      const a3In = bindRange(this, 'a3', () => draw(), 1);
+      const a5In = bindRange(this, 'a5', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.58);
+
+      const setSlider = (name: string, val: number) => {
+        const inp = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+        const o = this.querySelector<HTMLOutputElement>(`output[data-for="${name}"]`)!;
+        inp.value = String(val);
+        o.textContent = val.toFixed(1);
+      };
+
+      presetBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const [v1, v3, v5] = b.dataset.preset!.split(',').map(Number);
+          setSlider('a1', v1);
+          setSlider('a3', v3);
+          setSlider('a5', v5);
+          presetBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a1 = a1In();
+        const a3 = a3In();
+        const a5 = a5In();
+        const amps = [
+          { f: 1, a: a1, color: c.primary },
+          { f: 3, a: a3, color: c.accent },
+          { f: 5, a: a5, color: c.success },
+        ];
+
+        const padL = 44, padR = 18;
+        const topBox = { x: padL, y: 26, w: W - padL - padR, h: H * 0.42 };
+        const botBox = { x: padL, y: topBox.y + topBox.h + 36, w: W - padL - padR, h: H - (topBox.y + topBox.h + 62) };
+
+        // --- ÜST PANEL: ZAMAN UZAYI x(t) ---
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(topBox.x, topBox.y, topBox.w, topBox.h);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(topBox.x, topBox.y, topBox.w, topBox.h);
+
+        const midY = topBox.y + topBox.h / 2;
+        const yMax = 3.2;
+        const yOf = (v: number) => midY - (v / yMax) * (topBox.h * 0.45);
+
+        ctx.strokeStyle = c.muted;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(topBox.x, midY);
+        ctx.lineTo(topBox.x + topBox.w, midY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Bileşen sinüslerini soluk çiz
+        const steps = 260;
+        const tMax = 2.0; // 2 saniye
+        amps.forEach(({ f, a, color }) => {
+          if (a < 0.01) return;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.25;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = (i / steps) * tMax;
+            const v = a * Math.sin(2 * Math.PI * f * t);
+            const px = topBox.x + (t / tMax) * topBox.w;
+            const py = yOf(v);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Birleşik sinyal x(t)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const v =
+            a1 * Math.sin(2 * Math.PI * 1 * t) +
+            a3 * Math.sin(2 * Math.PI * 3 * t) +
+            a5 * Math.sin(2 * Math.PI * 5 * t);
+          const px = topBox.x + (t / tMax) * topBox.w;
+          const py = yOf(v);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Zaman Uzayı: x(t) = A₁sin(2πt) + A₃sin(6πt) + A₅sin(10πt)', topBox.x, topBox.y - 6);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('t (0 → 2 s)', topBox.x + topBox.w - 4, topBox.y + topBox.h + 4);
+
+        // --- ALT PANEL: FREKANS SPEKTRUMU |X(f)| ---
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(botBox.x, botBox.y, botBox.w, botBox.h);
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(botBox.x, botBox.y, botBox.w, botBox.h);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Frekans Uzayı (Fourier Genlik Spektrumu |X(f)|)', botBox.x, botBox.y - 6);
+
+        const fMax = 6.5;
+        const barW = Math.min(34, botBox.w / 14);
+        const fx = (f: number) => botBox.x + (f / fMax) * botBox.w;
+
+        // Frekans ekseni etiketleri (0..6 Hz)
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let f = 0; f <= 6; f++) {
+          const x = fx(f);
+          ctx.fillText(`${f} Hz`, x, botBox.y + botBox.h + 5);
+        }
+
+        // Keskin spektrum çubukları
+        amps.forEach(({ f, a, color }) => {
+          const x = fx(f);
+          const bh = (a / 1.6) * (botBox.h - 22);
+          const by = botBox.y + botBox.h - bh;
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(x - barW / 2, by, barW, bh, [5, 5, 0, 0]);
+          ctx.fill();
+
+          if (a > 0.01) {
+            ctx.fillStyle = c.text;
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(fmt(a, 1), x, by - 3);
+          }
+        });
+
+        // Readout güncelleme
+        const active = amps.filter((item) => item.a > 0.01);
+        const dom = active.length
+          ? active.reduce((best, cur) => (cur.a > best.a ? cur : best), active[0])
+          : null;
+        const energy = 0.5 * (a1 * a1 + a3 * a3 + a5 * a5);
+
+        out('dom').textContent = dom ? `${dom.f} Hz (A=${fmt(dom.a, 1)})` : 'Sessiz (0 Hz)';
+        out('energy').textContent = fmt(energy, 2);
+        out('count').textContent = `${active.length} frekans`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.58); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-spectrum')) customElements.define('am-spectrum', AmSpectrum);
+</script>
+
+<style>
+  am-spectrum { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

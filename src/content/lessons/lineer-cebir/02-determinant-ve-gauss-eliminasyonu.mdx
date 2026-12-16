@@ -1,0 +1,161 @@
+---
+title: "Determinant, Ters Matris ve Gauss Eliminasyonu"
+description: "Lineer denklem sistemlerini genişletilmiş matrisle çözme, elementer satır işlemleri ve Gauss eliminasyonu, 2x2 ve 3x3 determinant kuralları, ters matris ve tekillik şartı."
+unit: lineer-cebir
+order: 2
+duration: 20
+level: Orta
+objectives:
+  - "Bir lineer denklem sistemini genişletilmiş matris [A | b] biçiminde yazıp Gauss eliminasyonuyla üst üçgen forma indirgemek"
+  - "Elementer satır işlemlerinin determinant değerini nasıl etkilediğini bilerek 3x3 determinant hesaplamak"
+  - "det(A) ≠ 0 şartıyla ters matrisin varlığını belirlemek ve 2x2 ters matris formülünü uygulamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GaussElimSim from '../../../components/sims/GaussElimSim.astro';
+
+## Yüzlerce bilinmeyenli bir denklem sistemini bilgisayarlar nasıl saniyeler içinde çözer?
+
+İki bilinmeyenli iki denklemi yerine koyma yöntemiyle birkaç saniyede çözebilirsin; ama bir uçağın kanat aerodinamiğini, bir elektrik devresini veya bir köprünün statik yük dağılımını modellerken karşına **on binlerce bilinmeyenli** doğrusal denklem sistemleri çıkar. Bunu tek tek $x$'i çekip $y$'nin yerine yazarak çözmeye kalksan ömrün yetmez!
+
+İşte Carl Friedrich Gauss'un sistematik hâle getirdiği **Gauss eliminasyonu**, hangi boyutta olursa olsun tüm lineer sistemleri ($A\vec{x} = \vec{b}$) aynı temiz, mekanik algoritmayla çözer: önce katsayıları bir **genişletilmiş matris** $[A \mid \vec{b}]$ içine yerleştir, sonra çözüm kümesini hiç bozmayan üç basit **elementer satır işlemiyle** ana köşegenin altını sıfırlayarak sistemi merdiven (**üst üçgen / eşelon**) biçimine getir ve en alttan yukarıya doğru bilinmeyenleri tek tek oku!
+
+### Elementer Satır İşlemleri ve Determinanta Etkisi
+
+Bir lineer denklem sisteminin çözüm kümesini değiştirmeden matrisin satırlarına uygulayabileceğin yalnızca **3 elementer satır işlemi** vardır. Üstelik bu işlemlerin her biri, matrisin **determinantını** çok net bir kurala göre etkiler:
+
+| Elementer Satır İşlemi | Gösterim | Çözüm Kümesi | Determinanta Etkisi ($\det A$) |
+| :--- | :---: | :---: | :--- |
+| **1. İki satırı yer değiştirme** | $R_i \leftrightarrow R_j$ | Değişmez | İşaret değiştirir: $\det \to -\det$ |
+| **2. Bir satırı $k \neq 0$ ile çarpma** | $R_i \leftarrow k\,R_i$ | Değişmez | $k$ katına çıkar: $\det \to k\cdot \det$ |
+| **3. Bir satıra başka satırın katını ekleme** | $R_i \leftarrow R_i + c\,R_j$ | Değişmez | **Hiç değişmez!** ($\det \to \det$) |
+
+Bu tablo sana inanılmaz bir hesaplama gücü verir: Gauss eliminasyonuyla matrisi **üst üçgen** (köşegenin altı tamamen sıfır) hâle getirdiğinde, üst üçgen bir matrisin determinantı doğrudan **köşegen (pivot) elemanlarının çarpımıdır**! Yaptığın her satır değişimi için önüne bir $(-1)$ çarpanı koyman yeterlidir.
+
+### Determinant, Ters Matris ve Tekillik
+
+Bir kare matris $A$ için $A\vec{x} = \vec{b}$ sisteminin her $\vec{b}$ için **tek bir çözümü** olması, $A$'nın **terslenebilir** ($A^{-1}$ mevcut) olmasıyla birebir aynı şeydir. Bunu test eden tek sayısal dedektör ise determinanttır:
+
+- $\det(A) \neq 0 \iff A$ **terslenebilirdir** ($A^{-1}$ vardır) $\iff A\vec{x} = \vec{b}$ sisteminin **tek çözümü** $\vec{x} = A^{-1}\vec{b}$ bulunur.
+- $\det(A) = 0 \iff A$ **tekildir (singular)** $\iff$ satırlar/sütunlar doğrusal bağımlıdır; sistemin ya **hiç çözümü yoktur** (tutarsız) ya da **sonsuz çözümü** vardır!
+
+$2 \times 2$ matrisler için ters matrisin çok pratik bir kapalı formülü vardır: ana köşegen elemanları yer değiştirir, yan köşegenin işaretleri tersine döner ve her şey $\det(A)$'ya bölünür.
+
+<Callout type="formul" title="Determinant, 2×2 Ters Matris ve Üçgen Matris Kuralı">
+$$
+A = \begin{bmatrix} a & b \\ c & d \end{bmatrix} \implies \det(A) = ad - bc, \qquad A^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix} \quad (\det A \neq 0)
+$$
+$$
+\det(AB) = \det(A)\det(B) \qquad \det(A^T) = \det(A) \qquad \det(A^{-1}) = \frac{1}{\det(A)}
+$$
+$$
+\text{Üst/Alt üçgen matris için:} \qquad \det(U) = u_{11} \cdot u_{22} \cdots u_{nn}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Skaler çarpmada en büyük tuzak: det(k·A) ≠ k·det(A)!">
+Bir $n \times n$ matrisin tamamını $k$ sayısıyla çarptığında, $k$ çarpanı **her bir satıra ayrı ayrı** girer! Bu yüzden determinant $k$ katına değil, **$k^n$ katına** çıkar:
+$$\det(kA) = k^n \det(A)$$
+Örneğin $3 \times 3$ bir matrisin $\det(A) = 5$ ise $\det(2A) = 2^3 \cdot 5 = 40$ olur, kesinlikle $10$ değil!
+</Callout>
+
+## Simülasyonla keşfet: Adım Adım Gauss Eliminasyonu
+
+Aşağıdaki simülasyonda genişletilmiş matrislerin pivotlar yardımıyla nasıl üst üçgen forma indirgendiğini 3 adımda izle:
+
+1. **3×3 sistemi sıfırla:** **3×3 Standart** seçiliyken **Eliminasyon adımı** sürgüsünü `0 → 1 → 2 → 3` ilerlet; her adımda mavi pivotun altındaki yeşil sıfırların nasıl oluştuğunu ve 3. adımda çözümün $(2, -1, 3)$ olarak nasıl ortaya çıktığını gör.
+2. **Sıfır pivot tuzağını aş:** **3×3 Satır Değişimli** butonuna geç; Adım 0'da sol üst köşede $0$ olduğu için $R_1 \leftrightarrow R_2$ takası yapıldığını ve bu takasın determinantın önüne eksi işareti getirdiğini ($\det = -1 \cdot 1 \cdot 2 \cdot 4 = -8$) doğrula!
+3. **2×2 ile hızlı pratik:** **2×2 Sistem** seçip sürgüyü ilerleterek Gauss-Jordan indirgemesinin birim matris $[I \mid \vec{x}]$ ürettiğini incele.
+
+<GaussElimSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$R_i \leftarrow R_i + c\,R_j$ işlemi ne çözüm kümesini ne de determinantı bozar; tek yaptığı şey pivotun altındaki gereksiz katsayıları temizleyip son denklemi tek bilinmeyene ($a_{nn}z = b_n$) düşürmektir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: LU Ayrışımı ve Kısmi Pivotlama">
+Sayısal lineer cebirde Gauss eliminasyonu yalnızca tek bir $\vec{b}$ için yapılmaz; eliminasyon çarpanları alt üçgen bir $L$ matrisine, sonuçtaki üst üçgen matris ise $U$'ya yazılarak **$PA = LU$ ayrışımı** elde edilir. Bu sayede $A$ aynı kalıp sağ taraf $\vec{b}$ bin kez değişse bile sistem $O(n^3)$ yerine her seferinde yalnızca $O(n^2)$ işlemle çözülür. Ayrıca bilgisayarda kayan noktalı yuvarlama hatalarının patlamaması için her sütunda mutlak değeri en büyük elemanı pivot seçen **kısmi pivotlama (partial pivoting)** stratejisi standart olarak uygulanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): 2×2 ters matris ile sistem çözümü">
+$A = \begin{bmatrix} 5 & 2 \\ 3 & 1 \end{bmatrix}$ matrisinin tersini bul ve $A\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$ sistemini çöz.
+
+<Fragment slot="cozum">
+**1. Adım — Determinantı hesapla:**
+$$
+\det(A) = 5(1) - 2(3) = 5 - 6 = -1 \neq 0
+$$
+Determinant sıfır olmadığı için $A^{-1}$ mevcuttur.
+
+**2. Adım — $A^{-1}$ matrisini yaz:**
+$$
+A^{-1} = \frac{1}{-1}\begin{bmatrix} 1 & -2 \\ -3 & 5 \end{bmatrix} = \begin{bmatrix} -1 & 2 \\ 3 & -5 \end{bmatrix}
+$$
+
+**3. Adım — $\vec{x} = A^{-1}\vec{b}$ çarpımını yap:**
+$$
+\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} -1 & 2 \\ 3 & -5 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} -1(1) + 2(2) \\ 3(1) - 5(2) \end{bmatrix} = \begin{bmatrix} 3 \\ -7 \end{bmatrix}
+$$
+
+**Kontrol:** $5(3) + 2(-7) = 1$ ve $3(3) + 1(-7) = 2$. Tam tuttu! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Satır işlemleriyle 3×3 determinant ve parametrik tekillik">
+$M = \begin{bmatrix} 1 & 2 & 3 \\ 2 & k & 6 \\ 1 & 3 & 4 \end{bmatrix}$ matrisinin **tekil** ($\det M = 0$) olması için $k$ gerçel sayısı kaç olmalıdır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Uzun Sarrus açılımı yaparken işaret hatası yapmak çok kolaydır; oysa tek bir satır işlemiyle 2. satırı neredeyse tamamen sıfırlayabilirsin!
+
+**1. Adım — $R_2 \leftarrow R_2 - 2R_1$ uygula (determinant değişmez!):**
+$$
+\det(M) = \det\begin{bmatrix} 1 & 2 & 3 \\ 0 & k - 4 & 0 \\ 1 & 3 & 4 \end{bmatrix}
+$$
+
+**2. Adım — 2. satıra göre kofaktör açılımı yap:**
+2. satırda sadece ortadaki $(k - 4)$ elemanı sıfırdan farklıdır ve işaret faktörü $(-1)^{2+2} = +1$'dir:
+$$
+\det(M) = (k - 4) \cdot \det\begin{bmatrix} 1 & 3 \\ 1 & 4 \end{bmatrix} = (k - 4)(4 - 3) = k - 4
+$$
+
+**3. Adım — Tekillik şartını çöz:**
+$$
+\det(M) = 0 \implies k - 4 = 0 \implies k = 4
+$$
+**Kontrol:** $k = 4$ iken 2. satır $(2, 4, 6)$, tam olarak 1. satırın $2$ katıdır; yani satırlar doğrusal bağımlı ve $\det M = 0$! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$3 \times 3$ boyutlu bir $A$ matrisinin determinantı $\det(A) = 4$'tür. Buna göre $\det(3A)$ değeri kaçtır?"
+  options={["12", "36", "108", "64"]}
+  answer={2}
+  explanation="$n \times n$ matrisler için $\det(kA) = k^n \det(A)$ kuralı geçerlidir. Burada $n = 3$ ve $k = 3$ olduğundan $\det(3A) = 3^3 \cdot 4 = 27 \cdot 4 = 108$."
+/>
+
+<NumericQuestion
+  question="Üst üçgen $U = \begin{bmatrix} 2 & 5 & -1 \\ 0 & -3 & 4 \\ 0 & 0 & 6 \end{bmatrix}$ matrisinin determinantı kaçtır?"
+  answer={-36}
+  tolerance={0.05}
+  unit=""
+  hint="Üst üçgen bir matrisin determinantı ana köşegen elemanlarının çarpımıdır."
+  explanation="$\det(U) = 2 \cdot (-3) \cdot 6 = -36$."
+/>
+
+<NumericQuestion
+  question="$A = \begin{bmatrix} 3 & 4 \\ 2 & 6 \end{bmatrix}$ matrisinin determinantı kaçtır?"
+  answer={10}
+  tolerance={0.05}
+  unit=""
+  hint="$\det(A) = ad - bc$ formülünü uygula."
+  explanation="$\det(A) = 3(6) - 4(2) = 18 - 8 = 10$."
+/>
+
+## Özet
+
+- **Gauss eliminasyonu**, üç elementer satır işlemiyle $[A \mid \vec{b}]$ matrisini üst üçgen forma indirger ve geriye yerine koymayla kesin çözümü verir.
+- Bir satıra başka satırın katını eklemek determinantı **değiştirmez**; iki satırı yer değiştirmek determinantı **$-1$ ile çarpar**.
+- $\det(A) \neq 0$ ise matris **terslenebilirdir** ve $A\vec{x} = \vec{b}$ sisteminin tek çözümü vardır; $\det(A) = 0$ ise matris tekildir.

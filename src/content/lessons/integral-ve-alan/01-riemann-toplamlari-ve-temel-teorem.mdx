@@ -1,0 +1,165 @@
+---
+title: "Riemann Toplamları ve Analizin Temel Teoremi"
+description: "Eğri altındaki alanı dikdörtgen dilimleriyle yaklaştırma, Riemann toplamlarının limiti olarak belirli integral, ters türev ve Analizin Temel Teoremi."
+unit: integral-ve-alan
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Sol, orta ve sağ Riemann toplamlarıyla bir eğri altındaki alanı yaklaşık olarak hesaplamak"
+  - "Belirli integrali sonsuz ince dikdörtgenlerin toplamının limiti olarak yorumlamak"
+  - "Analizin Temel Teoremi ile belirli integrali ters türev farkı F(b) - F(a) biçiminde hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import RiemannSumSim from '../../../components/sims/RiemannSumSim.astro';
+
+## Kıvrımlı bir arazinin alanını sadece bir cetvelle nasıl ölçersin?
+
+Dikdörtgenin alanı taban çarpı yüksekliktir, üçgeninki bunun yarısıdır; peki ya kenarlarından biri $y = x^2$ gibi kıvrımlı bir parabol olan bir bahçenin alanını ölçmen gerekirse? Ne cetvel tek başına yeter ne de eski geometri formülleri! İntegral hesabının doğuşu tam olarak bu soruya verilen dahice bir cevaba dayanır: **eğriyi doğrudan ölçemiyorsan, altını incecik dikdörtgen dilimlerine böl ve hepsini topla!**
+
+Türev, sana bir arabanın hızölçerindeki anlık değeri verirken; integral, o hızölçerin dakikalar boyunca gösterdiği tüm değerleri biriktirip **toplam gidilen yolu** hesaplar. Yani türev "parçalamak ve anlık değişim hızını ölçmek", integral ise "parçaları biriktirip bütünü inşa etmek" demektir. Birazdan göreceğin gibi bu iki kavram sadece birbirine benzemekle kalmaz, kelimenin tam anlamıyla birbirinin tersidir.
+
+### Riemann Toplamları: Dilimle, Topla ve Limite Git
+
+$[a, b]$ aralığında tanımlı ve sürekli bir $f(x)$ fonksiyonunu ele alalım. Bu aralığı $n$ eşit parçaya bölersek her bir alt aralığın genişliği $\Delta x = \frac{b - a}{n}$ olur. Her $i$. dilimin içinde bir $x_i^*$ örnek noktası seçip o noktadaki $f(x_i^*)$ yüksekliğinde bir dikdörtgen kurduğumuzda, bu $n$ dikdörtgenin alanları toplamına **Riemann toplamı** denir:
+
+$$
+R_n = \sum_{i=1}^{n} f(x_i^*) \, \Delta x
+$$
+
+Örnek noktayı her dilimin sol ucundan seçersen **sol toplam**, sağ ucundan seçersen **sağ toplam**, tam ortasından seçersen **orta nokta toplamı** elde edersin. Dilim sayısı $n$ sonsuza giderken ($\Delta x \to 0$) bu toplamların yakınsadığı ortak limite $f$'nin $[a, b]$ üzerindeki **belirli integrali** denir:
+
+$$
+\int_{a}^{b} f(x)\,dx = \lim_{n \to \infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x
+$$
+
+Buradaki uzun $\int$ sembolü, Almancada ve Latincede toplam anlamına gelen *Summa* sözcüğünün uzatılmış "S" harfidir; $dx$ ise sonsuz inceliğe küçülmüş $\Delta x$ taban genişliğini hatırlatır.
+
+| Yaklaşım Yöntemi | Örnek Nokta $x_i^*$ | Artan Fonksiyonda Davranış | Hata Düzeni (Yakınsama Hızı) |
+| :--- | :---: | :--- | :---: |
+| **Sol Riemann Toplamı** | $a + (i - 1)\Delta x$ | Gerçek alanı **alttan** yaklaştırır | $O(1/n)$ — yavaş |
+| **Sağ Riemann Toplamı** | $a + i\Delta x$ | Gerçek alanı **üstten** yaklaştırır | $O(1/n)$ — yavaş |
+| **Orta Nokta Toplamı** | $a + \left(i - \tfrac{1}{2}\right)\Delta x$ | Taşan ve eksik kalan üçgenler dengelenir | $O(1/n^2)$ — çok hızlı |
+| **Belirli İntegral** | $n \to \infty$ limiti | **Kesin işaretli alan** | Sıfır hata |
+
+### Analizin Temel Teoremi: Köprünün İki Ayağı
+
+Her integral için sonsuz dikdörtgen limiti almak elbette dayanılmaz derecede zahmetli olurdu. Neyse ki 17. yüzyılda Newton ve Leibniz, alan hesabını ters türeve bağlayan muhteşem bir kestirme keşfetti: **Analizin Temel Teoremi (ATT)**.
+
+Bu teoremin iki yüzü vardır. Birinci yüzü, biriken alan fonksiyonu $A(x) = \int_a^x f(t)\,dt$ için alanın artış hızının doğrudan eğrinin o anki yüksekliği olduğunu söyler: $A'(x) = f(x)$. İkinci yüzü ise günlük hesaplamalarda kullandığımız altın formüldür: eğer $F'(x) = f(x)$ olacak şekilde bir $F$ **ters türevi** (belirsiz integrali) bulabilirsen, sonsuz toplamın tamamı tek bir çıkarma işlemine indirgenir!
+
+<Callout type="formul" title="Analizin Temel Teoremi ve Temel İntegral Kuralları">
+$$
+\frac{d}{dx}\left(\int_{a}^{x} f(t)\,dt\right) = f(x) \qquad\qquad \int_{a}^{b} f(x)\,dx = F(b) - F(a) \quad (F' = f)
+$$
+$$
+\int x^n\,dx = \frac{x^{n+1}}{n+1} + C \quad (n \neq -1) \qquad\qquad \int_{a}^{b} f(x)\,dx = -\int_{b}^{a} f(x)\,dx
+$$
+$$
+\int_{a}^{c} f(x)\,dx + \int_{c}^{b} f(x)\,dx = \int_{a}^{b} f(x)\,dx \qquad\qquad \int_{a}^{a} f(x)\,dx = 0
+$$
+</Callout>
+
+<Callout type="dikkat" title="Belirli integral her zaman pozitif alan değildir!">
+Belirli integral **işaretli (net) alan** hesaplar: eğri $x$-ekseninin üstündeyken integral pozitif, $x$-ekseninin altındayken **negatif** katkı verir. Örneğin $\int_0^{2\pi} \sin x\,dx = 0$ çıkar; çünkü $[0, \pi]$ aralığındaki $+2$'lik tepe ile $[\pi, 2\pi]$ aralığındaki $-2$'lik çukur birbirini sıfırlar. Toplam geometrik alan sorulduğunda mutlaka $|f(x)|$'in integralini almalı, yani $x$-eksenini kestiği noktalarda integrali bölüp eksi parçaların işaretini artı yapmalısın!
+</Callout>
+
+## Simülasyonla keşfet: Dikdörtgenlerden Kesin Alana
+
+Aşağıdaki simülasyonda Riemann toplamlarının dikdörtgen sayısı arttıkça kesin integrale nasıl yaklaştığını 3 adımda gözlemle:
+
+1. **Sol, Orta ve Sağ farkını gör:** $f(x) = x^2$, $[0, 3]$ seçiliyken ve $n = 6$ iken sırasıyla **Sol Toplam**, **Orta Nokta** ve **Sağ Toplam** butonlarına tıkla; artan bir fonksiyonda sol toplamın $9$'dan küçük, sağ toplamın $9$'dan büyük kaldığını, orta noktanın ise şaşırtıcı biçimde $9$'a çok yaklaştığını incele.
+2. **Dilimleri incelt:** $n$ sürgüsünü $6$'dan $60$'a kaydır; bağıl hatanın hızla küçülerek sıfıra yaklaştığını ve basamaklı görüntünün pürüzsüz eğriyle bütünleştiğini gözlemle.
+3. **Trigonometrik eğriyi test et:** **$f(x) = \sin(x), [0, \pi]$** butonuna geç; $n = 10$ için orta nokta toplamının kesin değer $2$'ye ne kadar hızlı yakınsadığını kontrol et.
+
+<RiemannSumSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Her bir dikdörtgenin üst köşesinde dışarı taşan küçük üçgen parça ile içeride eksik kalan parça **Orta Nokta** yönteminde neredeyse birbirini iptal eder. Bu yüzden aynı $n$ değerinde orta nokta toplamı, sol ve sağ toplamlardan katbekat daha küçük hata üretir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Darboux toplamları ve Lebesgue integrali">
+Gerçel analizde Riemann integrallenebilirliği, üst ve alt **Darboux toplamlarının** supremum ve infimum değerlerinin eşit olmasıyla tanımlanır; her sürekli fonksiyon (hatta sonlu veya ölçümü sıfır sayıda süreksizliği olan her sınırlı fonksiyon) Riemann integrallenebilirdir. Ancak rasyonel sayılarda $1$, irrasyonellerde $0$ değerini alan Dirichlet fonksiyonu Riemann anlamında integrallenemez; bu sınırda modern olasılık teorisinin ve fonksiyonel analizin temeli olan **Lebesgue integrali** devreye girer.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Polinomun belirli integrali">
+$\displaystyle \int_{1}^{3} (3x^2 - 4x + 5)\,dx$ belirli integralinin değerini Analizin Temel Teoremi ile hesapla.
+
+<Fragment slot="cozum">
+**1. Adım — Ters türevi bul:**
+Her terimin kuvvet kuralıyla ters türevini alalım:
+$$
+F(x) = 3 \cdot \frac{x^3}{3} - 4 \cdot \frac{x^2}{2} + 5x = x^3 - 2x^2 + 5x
+$$
+
+**2. Adım — Sınırları yerine koy ve çıkar:**
+$$
+F(3) = 3^3 - 2(3^2) + 5(3) = 27 - 18 + 15 = 24
+$$
+$$
+F(1) = 1^3 - 2(1^2) + 5(1) = 1 - 2 + 5 = 4
+$$
+$$
+\int_{1}^{3} (3x^2 - 4x + 5)\,dx = F(3) - F(1) = 24 - 4 = 20
+$$
+
+**Kontrol:** $F'(x) = 3x^2 - 4x + 5$, tam olarak integrandın kendisi! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İşaret değiştiren fonksiyon ve ATT türevi">
+$g(x) = \displaystyle \int_{1}^{x^2} \sqrt{t^2 + 3}\,dt$ olarak tanımlanıyor. Buna göre $g'(2)$ değeri kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** İntegralin üst sınırı $x$ değil, **$x^2$**! Doğrudan $\sqrt{(x^2)^2 + 3}$ yazıp bırakırsan Zincir Kuralı çarpanını unutmuş olursun.
+
+**1. Adım — Bileşke fonksiyon olarak yaz:**
+$A(u) = \int_1^u \sqrt{t^2 + 3}\,dt$ dersek $g(x) = A(x^2)$ olur. Analizin Temel Teoremi'ne göre $A'(u) = \sqrt{u^2 + 3}$'tür.
+
+**2. Adım — Zincir Kuralı (Leibniz kuralı) uygula:**
+$$
+g'(x) = A'(x^2) \cdot (x^2)' = \sqrt{(x^2)^2 + 3} \cdot 2x = 2x\sqrt{x^4 + 3}
+$$
+
+**3. Adım — $x = 2$ yerine koy:**
+$$
+g'(2) = 2(2)\sqrt{2^4 + 3} = 4\sqrt{19}
+$$
+İntegrali hiç almadan doğrudan türeve ulaştık! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$f(x) = x^2$ fonksiyonunun $[0, 2]$ aralığında $n = 2$ eşit parçaya bölünmesiyle elde edilen **sağ Riemann toplamı** kaçtır?"
+  options={["1", "2", "5", "8"]}
+  answer={2}
+  explanation="$\Delta x = (2 - 0)/2 = 1$. Alt aralıklar $[0, 1]$ ve $[1, 2]$ olup sağ uçlar $x = 1$ ve $x = 2$'dir. Toplam: $f(1)\cdot 1 + f(2)\cdot 1 = 1^2 + 2^2 = 5$."
+/>
+
+<NumericQuestion
+  question="$\displaystyle \int_{0}^{4} (3x^2 + 2)\,dx$ belirli integralinin değeri kaçtır?"
+  answer={72}
+  tolerance={0.05}
+  unit=""
+  hint="Ters türev $F(x) = x^3 + 2x$ olup sonuç $F(4) - F(0)$'dır."
+  explanation="$F(4) - F(0) = (4^3 + 2\cdot 4) - 0 = 64 + 8 = 72$."
+/>
+
+<NumericQuestion
+  question="$\displaystyle \int_{-2}^{2} (x^3 + 3x^2)\,dx$ belirli integralinin değeri kaçtır?"
+  answer={16}
+  tolerance={0.05}
+  unit=""
+  hint="Tek fonksiyon $x^3$'ün simetrik $[-2, 2]$ aralığındaki integrali $0$'dır; sadece $3x^2$ kalır."
+  explanation="$x^3$ tek fonksiyon olduğundan $\int_{-2}^2 x^3\,dx = 0$ olur. $\int_{-2}^2 3x^2\,dx = [x^3]_{-2}^2 = 8 - (-8) = 16$."
+/>
+
+## Özet
+
+- **Belirli integral**, bir eğri altındaki işaretli alanın sonsuz ince dikdörtgenlerin **Riemann toplamları** limiti olarak tanımlanmasıdır.
+- **Analizin Temel Teoremi**, türev ile integralin birbirinin tersi olduğunu gösterir: $\frac{d}{dx}\int_a^x f(t)\,dt = f(x)$ ve $\int_a^b f(x)\,dx = F(b) - F(a)$.
+- Belirli integral $x$-ekseninin altındaki bölgeleri **eksi** işaretli sayar; geometrik alan istendiğinde işaret değiştiren noktalar mutlaka ayrılmalıdır.

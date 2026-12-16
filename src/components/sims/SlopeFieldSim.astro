@@ -1,0 +1,343 @@
+---
+// Yön Alanı (Eğim Alanı) ve RK4 Çözüm Eğrisi Simülasyonu
+---
+
+<am-slopefield class="widget">
+  <div class="widget-header">🧭 Simülasyon: Yön Alanı (Eğim Alanı) ve RK4 Çözüm Eğrisi</div>
+  <div class="widget-body">
+    <canvas aria-label="Diferansiyel denklem yön alanı ve başlangıç değerine göre RK4 çözüm eğrisi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Diferansiyel denklem seçimi">
+        <button type="button" class="btn-secondary active" data-ode="0">y′ = y (Üstel)</button>
+        <button type="button" class="btn-secondary" data-ode="1">y′ = −x / y (Çember)</button>
+        <button type="button" class="btn-secondary" data-ode="2">y′ = y(1 − y) (Lojistik)</button>
+      </div>
+      <div class="control">
+        <label>Başlangıç koşulu y₀ = y(0) <output data-for="y0" data-unit=""></output></label>
+        <input type="range" name="y0" min="-2" max="2" step="0.1" value="0.5" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Denklem: <b data-r="eq">y′ = y</b></span>
+      <span class="readout">Başlangıç y(0) = <b data-r="y0">0,50</b></span>
+      <span class="readout">Başlangıç eğimi y′(0) = <b data-r="slope">0,50</b></span>
+      <span class="readout">Davranış: <b data-r="beh">Üstel Büyüme</b></span>
+    </div>
+    <p class="sim-note">
+      Her küçük ok o noktadaki <b>y′ = f(x, y)</b> eğimini gösterir. <b>y₀</b> sürgüsünü kaydırarak farklı başlangıç noktalarından geçen <b>RK4</b> çözüm eğrilerinin oklara nasıl teğet aktığını gözlemle!
+    </p>
+  </div>
+</am-slopefield>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface OdePreset {
+    label: string;
+    f: (x: number, y: number) => number;
+    xMin: number;
+    xMax: number;
+    yMin: number;
+    yMax: number;
+    equilibria: number[];
+    describe: (y0: number) => string;
+  }
+
+  const PRESETS: OdePreset[] = [
+    {
+      label: 'y′ = y',
+      f: (_x, y) => y,
+      xMin: -3,
+      xMax: 3,
+      yMin: -3,
+      yMax: 3,
+      equilibria: [0],
+      describe: (y0) =>
+        Math.abs(y0) < 1e-4 ? 'Denge çözümü (y ≡ 0)' : y0 > 0 ? 'Üstel büyüme (+∞)' : 'Negatif üstel ıraksama (−∞)',
+    },
+    {
+      label: 'y′ = −x / y',
+      f: (x, y) => (Math.abs(y) < 1e-3 ? NaN : -x / y),
+      xMin: -3,
+      xMax: 3,
+      yMin: -3,
+      yMax: 3,
+      equilibria: [],
+      describe: (y0) =>
+        Math.abs(y0) < 1e-4 ? 'y = 0 noktasında tekil (tanımsız)' : `Yarıçapı r = ${fmt(Math.abs(y0), 1)} olan yay`,
+    },
+    {
+      label: 'y′ = y(1 − y)',
+      f: (_x, y) => y * (1 - y),
+      xMin: -3.5,
+      xMax: 3.5,
+      yMin: -1.5,
+      yMax: 2.5,
+      equilibria: [0, 1],
+      describe: (y0) => {
+        if (Math.abs(y0) < 1e-4) return 'Kararsız denge (y ≡ 0)';
+        if (Math.abs(y0 - 1) < 1e-4) return 'Kararlı denge (y ≡ 1)';
+        if (y0 > 0 && y0 < 1) return 'S-eğrisiyle y = 1’e yaklaşır';
+        if (y0 > 1) return 'Üstten y = 1’e azalır';
+        return 'y = 0’dan uzaklaşıp −∞’a gider';
+      },
+    },
+  ];
+
+  function traceRK4(
+    f: (x: number, y: number) => number,
+    x0: number,
+    y0: number,
+    xTarget: number,
+    hStep: number,
+    yLimit: number,
+  ): { x: number; y: number }[] {
+    const pts: { x: number; y: number }[] = [{ x: x0, y: y0 }];
+    const dir = xTarget >= x0 ? 1 : -1;
+    const h = dir * Math.abs(hStep);
+    let x = x0;
+    let y = y0;
+    const maxSteps = Math.ceil(Math.abs(xTarget - x0) / Math.abs(hStep)) + 2;
+
+    for (let i = 0; i < maxSteps; i++) {
+      if ((dir > 0 && x >= xTarget) || (dir < 0 && x <= xTarget)) break;
+      const k1 = f(x, y);
+      if (!Number.isFinite(k1) || Math.abs(k1) > 40) break;
+      const k2 = f(x + h / 2, y + (h * k1) / 2);
+      if (!Number.isFinite(k2)) break;
+      const k3 = f(x + h / 2, y + (h * k2) / 2);
+      if (!Number.isFinite(k3)) break;
+      const k4 = f(x + h, y + h * k3);
+      if (!Number.isFinite(k4)) break;
+
+      const yNext = y + (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+      const xNext = x + h;
+      if (!Number.isFinite(yNext) || Math.abs(yNext) > yLimit) break;
+
+      x = xNext;
+      y = yNext;
+      pts.push({ x, y });
+    }
+    return pts;
+  }
+
+  class AmSlopeField extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-ode]'));
+      let odeIdx = 0;
+
+      const y0In = bindRange(this, 'y0', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.56);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          odeIdx = Number(b.dataset.ode);
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const p = PRESETS[odeIdx];
+        const y0 = y0In();
+        const { xMin, xMax, yMin, yMax } = p;
+
+        const padL = 44, padR = 20, padT = 32, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+        const pxPerX = plotW / (xMax - xMin);
+        const pxPerY = plotH / (yMax - yMin);
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        const xAxisY = sy(0);
+        const yAxisX = sx(0);
+        if (xAxisY >= padT && xAxisY <= padT + plotH) {
+          ctx.beginPath();
+          ctx.moveTo(padL, xAxisY);
+          ctx.lineTo(padL + plotW, xAxisY);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(yAxisX, padT);
+        ctx.lineTo(yAxisX, padT + plotH);
+        ctx.stroke();
+
+        // Denge doğruları (kesikli yeşil/turuncu)
+        p.equilibria.forEach((eqY) => {
+          const py = sy(eqY);
+          ctx.save();
+          ctx.strokeStyle = eqY === 1 ? c.success : c.accent;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Yön alanı (eğim okları)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        const cols = 19;
+        const rows = 13;
+        const segLen = Math.min(plotW / cols, plotH / rows) * 0.56;
+
+        ctx.strokeStyle = c.muted;
+        ctx.fillStyle = c.muted;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 1.4;
+
+        for (let i = 0; i <= cols; i++) {
+          const x = xMin + ((i + 0.5) / (cols + 1)) * (xMax - xMin);
+          for (let j = 0; j <= rows; j++) {
+            const y = yMin + ((j + 0.5) / (rows + 1)) * (yMax - yMin);
+            const m = p.f(x, y);
+            if (!Number.isFinite(m)) continue;
+
+            // Ekran uzayındaki teğet açısı (dx = 1 -> pxPerX, dy = m -> -m*pxPerY)
+            const ang = Math.atan2(-m * pxPerY, pxPerX);
+            const cx = sx(x);
+            const cy = sy(y);
+            const dx = Math.cos(ang) * (segLen / 2);
+            const dy = Math.sin(ang) * (segLen / 2);
+
+            ctx.beginPath();
+            ctx.moveTo(cx - dx, cy - dy);
+            ctx.lineTo(cx + dx, cy + dy);
+            ctx.stroke();
+
+            // Küçük ok ucu
+            const tipX = cx + dx;
+            const tipY = cy + dy;
+            const head = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY);
+            ctx.lineTo(tipX - head * Math.cos(ang - 0.55), tipY - head * Math.sin(ang - 0.55));
+            ctx.lineTo(tipX - head * Math.cos(ang + 0.55), tipY - head * Math.sin(ang + 0.55));
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // RK4 Çözüm Eğrisi (ileri ve geri)
+        const fwd = traceRK4(p.f, 0, y0, xMax, 0.02, Math.max(Math.abs(yMin), Math.abs(yMax)) * 4);
+        const bwd = traceRK4(p.f, 0, y0, xMin, 0.02, Math.max(Math.abs(yMin), Math.abs(yMax)) * 4);
+        const curve = [...bwd.reverse(), ...fwd.slice(1)];
+
+        if (curve.length > 1) {
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          curve.forEach((pt, idx) => {
+            const px = sx(pt.x);
+            const py = sy(pt.y);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+
+        // Başlangıç noktası (0, y0)
+        const p0x = sx(0);
+        const p0y = sy(y0);
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(p0x, p0y, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          ctx.fillText(String(gx), sx(gx), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Üst başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${p.label}   |   y(0) = ${fmt(y0, 1)}`, padL, 16);
+
+        // Readout güncelleme
+        const s0 = p.f(0, y0);
+        out('eq').textContent = p.label;
+        out('y0').textContent = fmt(y0, 2);
+        out('slope').textContent = Number.isFinite(s0) ? fmt(s0, 2) : 'Tanımsız';
+        out('beh').textContent = p.describe(y0);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-slopefield')) customElements.define('am-slopefield', AmSlopeField);
+</script>
+
+<style>
+  am-slopefield { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

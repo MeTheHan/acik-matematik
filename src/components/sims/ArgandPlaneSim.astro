@@ -1,0 +1,264 @@
+---
+// Argand Düzlemi Simülasyonu: z = a + bi, eşlenik z̄ ve 90° döndürme (i·z)
+---
+
+<am-argand class="widget">
+  <div class="widget-header">🧭 Simülasyon: Argand Düzlemi — Eşlenik ve i ile 90° Döndürme</div>
+  <div class="widget-body">
+    <canvas aria-label="Argand karmaşık düzleminde z, eşlenik z̄ ve i·z vektörleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Gerçel kısım a = Re(z) <output data-for="a" data-unit=""></output></label>
+        <input type="range" name="a" min="-5" max="5" step="0.5" value="3" />
+      </div>
+      <div class="control">
+        <label>Sanal kısım b = Im(z) <output data-for="b" data-unit=""></output></label>
+        <input type="range" name="b" min="-5" max="5" step="0.5" value="4" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Karmaşık dönüşümler">
+        <button type="button" class="btn-secondary" data-act="rot">× i (90° Döndür)</button>
+        <button type="button" class="btn-secondary" data-act="conj">Eşlenik z̄</button>
+        <button type="button" class="btn-secondary" data-act="reset">Sıfırla (3 + 4i)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">z = <b data-r="z">3 + 4i</b></span>
+      <span class="readout">|z| = <b data-r="mod">5,00</b></span>
+      <span class="readout">θ = <b data-r="arg">53,1°</b></span>
+      <span class="readout">z̄ = <b data-r="conj">3 − 4i</b></span>
+      <span class="readout">i·z = <b data-r="iz">−4 + 3i</b></span>
+    </div>
+    <p class="sim-note">
+      <b>× i (90° Döndür)</b> butonuna her bastığında <b>z</b> vektörü uzunluğunu koruyarak saat yönünün tersine tam <b>90°</b> döner; <b>Eşlenik z̄</b> ise vektörü gerçel eksene göre yansıtır.
+    </p>
+  </div>
+</am-argand>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  function fmtComplex(a: number, b: number): string {
+    const aStr = fmt(a, Math.abs(a % 1) < 1e-6 ? 0 : 1);
+    const absB = Math.abs(b);
+    const bStr = fmt(absB, Math.abs(absB % 1) < 1e-6 ? 0 : 1);
+    if (Math.abs(b) < 1e-6) return aStr;
+    if (Math.abs(a) < 1e-6) return `${b < 0 ? '−' : ''}${bStr}i`;
+    return `${aStr} ${b >= 0 ? '+' : '−'} ${bStr}i`;
+  }
+
+  class AmArgand extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const inA = this.querySelector<HTMLInputElement>('input[name="a"]')!;
+      const inB = this.querySelector<HTMLInputElement>('input[name="b"]')!;
+      const outA = this.querySelector<HTMLOutputElement>('output[data-for="a"]')!;
+      const outB = this.querySelector<HTMLOutputElement>('output[data-for="b"]')!;
+
+      const getA = bindRange(this, 'a', () => draw(), 1);
+      const getB = bindRange(this, 'b', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.58);
+
+      const setAB = (na: number, nb: number) => {
+        const ca = Math.max(-5, Math.min(5, Math.round(na * 2) / 2));
+        const cb = Math.max(-5, Math.min(5, Math.round(nb * 2) / 2));
+        inA.value = String(ca);
+        inB.value = String(cb);
+        outA.textContent = ca.toFixed(1);
+        outB.textContent = cb.toFixed(1);
+        draw();
+      };
+
+      this.querySelector('[data-act="rot"]')?.addEventListener('click', () => {
+        const a = getA(), b = getB();
+        setAB(-b, a);
+      });
+      this.querySelector('[data-act="conj"]')?.addEventListener('click', () => {
+        const a = getA(), b = getB();
+        setAB(a, -b);
+      });
+      this.querySelector('[data-act="reset"]')?.addEventListener('click', () => {
+        setAB(3, 4);
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const a = getA();
+        const b = getB();
+        const mod = Math.hypot(a, b);
+        let deg = (Math.atan2(b, a) * 180) / Math.PI;
+        if (deg < 0) deg += 360;
+
+        // Kare koordinat düzlemi (orantılı eksenler)
+        const pad = 28;
+        const size = Math.min(W - pad * 2, H - pad * 2);
+        const cx = W / 2;
+        const cy = H / 2;
+        const maxVal = 6;
+        const scale = (size / 2) / maxVal;
+
+        const sx = (x: number) => cx + x * scale;
+        const sy = (y: number) => cy - y * scale;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(sx(-maxVal), sy(maxVal), size, size);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let g = -maxVal; g <= maxVal; g++) {
+          ctx.beginPath();
+          ctx.moveTo(sx(g), sy(maxVal));
+          ctx.lineTo(sx(g), sy(-maxVal));
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(sx(-maxVal), sy(g));
+          ctx.lineTo(sx(maxVal), sy(g));
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx(-maxVal), cy);
+        ctx.lineTo(sx(maxVal), cy);
+        ctx.moveTo(cx, sy(maxVal));
+        ctx.lineTo(cx, sy(-maxVal));
+        ctx.stroke();
+
+        // Eksen isimleri ve sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Re', sx(maxVal) - 4, cy - 4);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Im', cx + 6, sy(maxVal) + 4);
+
+        ctx.font = '10px system-ui, sans-serif';
+        for (let g = -5; g <= 5; g++) {
+          if (g === 0) continue;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(String(g), sx(g), cy + 4);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${g}i`, cx - 5, sy(g));
+        }
+
+        // Modül çemberi |z|
+        if (mod > 0.05) {
+          ctx.save();
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, mod * scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Açı yayı θ
+          const rad = Math.atan2(b, a);
+          const arcR = Math.min(28, mod * scale * 0.45);
+          ctx.save();
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, arcR, 0, -rad, rad > 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // z'nin dik izdüşüm çizgileri (a ve bi)
+        ctx.save();
+        ctx.strokeStyle = c.primary;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx(a), cy);
+        ctx.lineTo(sx(a), sy(b));
+        ctx.lineTo(cx, sy(b));
+        ctx.stroke();
+        ctx.restore();
+
+        // Eşlenik z̄ = a - bi vektörü (turuncu/accent)
+        if (Math.abs(b) > 1e-6) {
+          ctx.save();
+          ctx.globalAlpha = 0.78;
+          arrow(ctx, cx, cy, sx(a), sy(-b), c.accent, 'z̄', 2.2);
+          ctx.restore();
+        }
+
+        // 90° döndürülmüş i·z = -b + ai vektörü (yeşil/success)
+        if (mod > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = 0.85;
+          arrow(ctx, cx, cy, sx(-b), sy(a), c.success, 'i·z', 2.2);
+          ctx.restore();
+
+          // z ile i·z arasındaki 90° dik açı işareti
+          const ux = a / mod, uy = b / mod;
+          const vx = -uy, vy = ux;
+          const sq = Math.min(12, mod * scale * 0.25);
+          ctx.save();
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(cx + ux * sq, cy - uy * sq);
+          ctx.lineTo(cx + (ux + vx) * sq, cy - (uy + vy) * sq);
+          ctx.lineTo(cx + vx * sq, cy - vy * sq);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Ana vektör z = a + bi (mavi/primary)
+        arrow(ctx, cx, cy, sx(a), sy(b), c.primary, 'z', 3);
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx(-maxVal), sy(maxVal), size, size);
+
+        // Gösterge etiketleri (sol üst)
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const lx = sx(-maxVal) + 8;
+        const ly = sy(maxVal) + 8;
+        ctx.fillStyle = c.primary;
+        ctx.fillText('● z = a + bi', lx, ly);
+        ctx.fillStyle = c.accent;
+        ctx.fillText('● z̄ = a − bi (eşlenik)', lx, ly + 15);
+        ctx.fillStyle = c.success;
+        ctx.fillText('● i·z = −b + ai (+90°)', lx, ly + 30);
+
+        // Readout güncelleme
+        out('z').textContent = fmtComplex(a, b);
+        out('mod').textContent = fmt(mod, 2);
+        out('arg').textContent = mod < 1e-6 ? 'Tanımsız' : `${fmt(deg, 1)}°`;
+        out('conj').textContent = fmtComplex(a, -b);
+        out('iz').textContent = fmtComplex(-b, a);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.58); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-argand')) customElements.define('am-argand', AmArgand);
+</script>
+
+<style>
+  am-argand { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

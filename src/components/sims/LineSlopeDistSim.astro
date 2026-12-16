@@ -1,0 +1,265 @@
+---
+// Noktanın Doğruya Uzaklığı ve Dik Doğrular Simülasyonu
+---
+
+<am-linedist class="widget">
+  <div class="widget-header">📐 Simülasyon: Noktanın Doğruya Uzaklığı ve Dik Doğrular (m₁·m₂ = −1)</div>
+  <div class="widget-body">
+    <canvas aria-label="Koordinat düzleminde d1 doğrusu, P(x0, y0) noktası, dikme ayağı H ve uzaklık görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Doğru eğimi m₁ (d₁: y = m₁x + 1) <output data-for="m" data-unit=""></output></label>
+        <input type="range" name="m" min="-3" max="3" step="0.25" value="0.5" />
+      </div>
+      <div class="control">
+        <label>P noktasının apsisi x₀ <output data-for="x0" data-unit=""></output></label>
+        <input type="range" name="x0" min="-4" max="4" step="0.5" value="2" />
+      </div>
+      <div class="control">
+        <label>P noktasının ordinatı y₀ <output data-for="y0" data-unit=""></output></label>
+        <input type="range" name="y0" min="-4" max="4" step="0.5" value="3" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Doğru d₁: <b data-r="eq">y = 0,50x + 1</b></span>
+      <span class="readout">Dik eğim m₂: <b data-r="m2">−2,00</b></span>
+      <span class="readout">Uzaklık d(P, d₁): <b data-r="dist">0,89</b></span>
+      <span class="readout">Dikme ayağı H: <b data-r="foot">(2,40; 2,20)</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgülerle <b>P(x₀, y₀)</b> noktasını ve <b>m₁</b> eğimini değiştir: kırmızı parça <b>PH</b>, noktadan doğruya inen en kısa (dik) uzaklıktır. <b>m₁ ≠ 0</b> iken dik doğrunun eğimi daima <b>m₂ = −1 / m₁</b> olur ve <b>m₁ · m₂ = −1</b> sağlanır.
+    </p>
+  </div>
+</am-linedist>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmLineDist extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const mIn = bindRange(this, 'm', () => draw(), 2);
+      const x0In = bindRange(this, 'x0', () => draw(), 1);
+      const y0In = bindRange(this, 'y0', () => draw(), 1);
+
+      let cv = fitCanvas(canvas, 0.56);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const m = mIn();
+        const x0 = x0In();
+        const y0 = y0In();
+        const n = 1; // y = m*x + 1 -> m*x - y + 1 = 0
+
+        const padL = 38, padR = 20, padT = 32, padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        // Eşit ölçekli koordinat sistemi (dik açının 90° görünmesi için)
+        const ySpan = 10; // -5..5
+        const scale = Math.min(plotH / ySpan, plotW / 12);
+        const cx = padL + plotW / 2;
+        const cy = padT + plotH / 2;
+
+        const sx = (x: number) => cx + x * scale;
+        const sy = (y: number) => cy - y * scale;
+        const xMin = -(plotW / 2) / scale;
+        const xMax = (plotW / 2) / scale;
+        const yMin = -(plotH / 2) / scale;
+        const yMax = (plotH / 2) / scale;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(padL + plotW, cy);
+        ctx.moveTo(cx, padT);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+
+        // Eksen sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), sx(gx), Math.min(cy + 4, padT + plotH + 4));
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          if (gy === 0) continue;
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Dikme ayağı H ve uzaklık d
+        // A = m, B = -1, C = n (= 1)
+        const denom = m * m + 1;
+        const signed = m * x0 - y0 + n;
+        const t = signed / denom;
+        const xH = x0 - m * t;
+        const yH = y0 + t;
+        const dist = Math.abs(signed) / Math.sqrt(denom);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        // d1 doğrusu: y = m*x + 1
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(sx(xMin - 1), sy(m * (xMin - 1) + n));
+        ctx.lineTo(sx(xMax + 1), sy(m * (xMax + 1) + n));
+        ctx.stroke();
+
+        // d2 dik doğrusu (P ve H'den geçen)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        if (Math.abs(m) < 1e-6) {
+          ctx.moveTo(sx(x0), padT);
+          ctx.lineTo(sx(x0), padT + plotH);
+        } else {
+          const m2 = -1 / m;
+          const n2 = y0 - m2 * x0;
+          ctx.moveTo(sx(xMin - 1), sy(m2 * (xMin - 1) + n2));
+          ctx.lineTo(sx(xMax + 1), sy(m2 * (xMax + 1) + n2));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dik açı işareti (H noktasında)
+        if (dist > 0.25) {
+          const ux = (1 / Math.sqrt(denom));
+          const uy = (m / Math.sqrt(denom));
+          const vx = (x0 - xH) / dist;
+          const vy = (y0 - yH) / dist;
+          const s = 0.28;
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(sx(xH + ux * s), sy(yH + uy * s));
+          ctx.lineTo(sx(xH + (ux + vx) * s), sy(yH + (uy + vy) * s));
+          ctx.lineTo(sx(xH + vx * s), sy(yH + vy * s));
+          ctx.stroke();
+        }
+
+        // PH uzaklık parçası
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(sx(x0), sy(y0));
+        ctx.lineTo(sx(xH), sy(yH));
+        ctx.stroke();
+
+        // H noktası
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.arc(sx(xH), sy(yH), 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // P noktası
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(sx(x0), sy(y0), 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Etiketler
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillStyle = c.danger;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`P(${fmt(x0, 1)}; ${fmt(y0, 1)})`, sx(x0) + 9, sy(y0) - 6);
+
+        if (dist > 0.15) {
+          const midX = sx((x0 + xH) / 2);
+          const midY = sy((y0 + yH) / 2);
+          ctx.fillStyle = c.danger;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`d = ${fmt(dist, 2)}`, midX + 26, midY);
+        }
+
+        ctx.fillStyle = c.success;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('H', sx(xH) + 7, sy(yH) + 4);
+
+        ctx.restore();
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst başlık
+        const eqStr = Math.abs(m) < 1e-6 ? 'y = 1' : `y = ${fmt(m, 2)}x + 1`;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`d₁: ${eqStr}   |   ${fmt(m, 2)}x − y + 1 = 0`, padL, 16);
+
+        // Readoutlar
+        out('eq').textContent = eqStr;
+        if (Math.abs(m) < 1e-6) {
+          out('m2').textContent = 'Tanımsız (dikey)';
+        } else {
+          const m2 = -1 / m;
+          out('m2').textContent = `${fmt(m2, 2)} (m₁·m₂ = −1)`;
+        }
+        out('dist').textContent = fmt(dist, 2);
+        out('foot').textContent = `(${fmt(xH, 2)}; ${fmt(yH, 2)})`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-linedist')) customElements.define('am-linedist', AmLineDist);
+</script>
+
+<style>
+  am-linedist { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

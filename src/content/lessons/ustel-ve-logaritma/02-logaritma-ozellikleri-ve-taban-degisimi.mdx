@@ -1,0 +1,152 @@
+---
+title: "Logaritma, Özellikleri ve Taban Değişimi"
+description: Üstel fonksiyonun tersi olarak logaritma, tanım kümesi şartları, bayağı ve doğal logaritma (ln), temel kurallar ve taban değiştirme formülü.
+unit: ustel-ve-logaritma
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - Logaritmayı üstel fonksiyonun $y = x$ doğrusuna göre simetriği (tersi) olarak tanımlamak ve tanım şartlarını kurmak
+  - Çarpım, bölüm ve kuvvet kurallarını kullanarak karmaşık logaritma ifadelerini sadeleştirmek
+  - Taban değiştirme formülüyle farklı tabanlardaki logaritmaları tek tabanda birleştirmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LogMirrorSim from '../../../components/sims/LogMirrorSim.astro';
+
+## "2'nin kaçıncı kuvveti 10'dur?" sorusunun adı
+
+$2^3 = 8$ ve $2^4 = 16$ olduğunu hemen söylersin. Peki "$2^x = 10$ denklemini sağlayan $x$ sayısı nedir?" diye sorulsa ne yaparsın? $3$ ile $4$ arasında olduğunu sezersin ($3{,}3219\dots$), ama onu bilinen kesirlerle yazamazsın. İşte **logaritma**, bu soruyu tek sembole sığdıran ters makinedir:
+
+$$
+a^y = x \iff y = \log_a x
+$$
+
+**$\log_a x$, "$a$'yı $x$ yapmak için kaçıncı kuvvete çıkarmalıyım?" sorusunun cevabıdır.** Örneğin $\log_2 8 = 3$, $\log_{10} 1000 = 3$ ve $\log_5 \frac{1}{25} = -2$'dir. John Napier logaritmayı icat ettiğinde astronomlar dev çarpımları basit **toplamaya** dönüştürebildikleri için hesap ömürlerinin iki katına çıktığını söylemişlerdi; bugün de deprem (Richter), ses (desibel) ve asitlik (pH) hep logaritmik ölçülür.
+
+### Tanım Şartları, Bayağı ve Doğal Logaritma
+
+$f(x) = a^x$ fonksiyonu $\mathbb{R} \to \mathbb{R}^+$ üzerinde bire bir ve örten olduğundan tersi $f^{-1}(x) = \log_a x$ fonksiyonu $\mathbb{R}^+ \to \mathbb{R}$ üzerinde tanımlıdır. $\log_a b$'nin tanımlı olması için **üç şart** aynı anda sağlanmalıdır: **$a > 0$**, **$a \neq 1$** ve **$b > 0$**. Tabanı $10$ olan $\log_{10} x$ kısaca **$\log x$** (**bayağı logaritma**), tabanı $e$ olan $\log_e x$ ise **$\ln x$** (**doğal logaritma**) diye yazılır.
+
+### Logaritmanın Temel Özellikleri ve Taban Değişimi
+
+Üslü sayılardaki her kural, aynadan yansıyarak bir logaritma kuralına dönüşür. Örneğin çarparken üsler toplanıyorsa ($a^m \cdot a^n = a^{m+n}$), logaritma çarpımı toplama çevirir!
+
+| Kural Adı | Formül ($a, b, c > 0$, tabanlar $\neq 1$) | Hızlı Sayısal Örnek |
+| :--- | :--- | :--- |
+| **Birim ve Sıfır** | $\log_a 1 = 0$, $\quad \log_a a = 1$ | $\log_7 1 = 0$, $\; \ln e = 1$ |
+| **Çarpım Kuralı** | $\log_a(x \cdot y) = \log_a x + \log_a y$ | $\log_6 2 + \log_6 3 = \log_6 6 = 1$ |
+| **Bölüm Kuralı** | $\log_a\left(\frac{x}{y}\right) = \log_a x - \log_a y$ | $\log_2 24 - \log_2 3 = \log_2 8 = 3$ |
+| **Kuvvet Başa İner** | $\log_{a^m}(x^n) = \frac{n}{m}\log_a x$ | $\log_8 4 = \log_{2^3}(2^2) = \frac{2}{3}$ |
+| **Taban Değiştirme** | $\log_a b = \frac{\log_c b}{\log_c a}$ | $\log_2 5 = \frac{\ln 5}{\ln 2}$ |
+| **Ters Çevirme** | $\log_a b = \frac{1}{\log_b a}$ | $\log_2 3 \cdot \log_3 2 = 1$ |
+| **Üstel İptal** | $a^{\log_a x} = x$, $\quad a^{\log_b c} = c^{\log_b a}$ | $5^{\log_5 7} = 7$, $\; e^{\ln 9} = 9$ |
+
+<Callout type="formul" title="Taban Değiştirme ve Zincir Kuralı">
+$$
+\log_a b = \frac{\log_c b}{\log_c a} \qquad\qquad \log_a b \cdot \log_b c \cdot \log_c d = \log_a d
+$$
+Hesap makinesinde $\log_3 20$ tuşu yoktur; taban değiştirme sayesinde $\frac{\log 20}{\log 3}$ veya $\frac{\ln 20}{\ln 3}$ yazarak istediğin her tabanı anında hesaplarsın!
+</Callout>
+
+<Callout type="dikkat" title="Asla yapma: Logaritma toplama üzerine dağılmaz!">
+Öğrencilerin en çok canını yakan hata $\log_a(x + y) = \log_a x + \log_a y$ sanmaktır — bu **yanlıştır!** Logaritma **çarpımı** toplama çevirir, toplamı değil. Aynı şekilde $\frac{\log_a x}{\log_a y} \neq \log_a\left(\frac{x}{y}\right)$! Bölümlü logaritma aslında taban değiştirmedir: $\frac{\log_a x}{\log_a y} = \log_y x$ olur.
+</Callout>
+
+## Simülasyonla keşfet: $y = x$ Aynasında Üstel ve Logaritma
+
+Aşağıdaki simülasyonda $y = a^x$ ile $y = \log_a x$ eğrilerinin $y = x$ doğrusu boyunca nasıl kusursuz bir ayna görüntüsü oluşturduğunu 3 adımda incele:
+
+1. **Koordinat takasını gör:** $a = 2{,}0$ ve $x = 4{,}00$ ayarlıyken turuncu logaritma noktasının $(4{,}00;\; 2{,}00)$, mavi üstel ayna eşinin ise $(2{,}00;\; 4{,}00)$ olduğunu ve yeşil kesikli doğrunun $y = x$'i dik kestiğini gözlemle.
+2. **Düşey asimptotu keşfet:** Ölçüm sürgüsünü $x = 0{,}25$'e çek; $y = \log_2 x$ değerinin hızla $-2{,}00$'ye düştüğünü ve eğrinin $y$-eksenine ($x = 0$) asla geçmeden yaklaştığını gör.
+3. **Tabanı 1'in altına indir:** Taban sürgüsünü $1$'in üzerinden geçirip $a = 0{,}5$'e getir; iki eğrinin de azalana döndüğünü ve hatta $y = x$ doğrusu üzerinde kesiştiklerini fark et!
+
+<LogMirrorSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Üstel fonksiyonun $(0, 1)$ noktası aynadan yansıyınca logaritmanın $(1, 0)$ noktasına, yatay asimptot $y = 0$ ise düşey asimptot $x = 0$'a dönüşür. $x \le 0$ bölgesinde logaritma eğrisinin hiç bulunmaması, tanım kümesinin neden $(0, +\infty)$ olduğunu gözler önüne serer.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Bilgi teorisi ve algoritma karmaşıklığı">
+Bilgisayar bilimlerinde ikili arama (binary search) $n$ elemanlı sıralı bir dizide aranan değeri en fazla $\lceil \log_2 n \rceil$ adımda bulur; $1$ milyar elemanda bile yalnızca $30$ karşılaştırma yeterlidir! Claude Shannon'ın bilgi teorisinde de bir olayın bilgi içeriği (entropi) $-\sum p_i \log_2 p_i$ (bit cinsinden) olarak tanımlanır, çünkü bağımsız olayların olasılıkları çarpılırken taşıdıkları bilgi toplanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Özelliklerle tek sayıya indirgeme">
+$\log_2 12 + \log_2 6 - \log_2 9 + \log_9 27$ ifadesinin değeri kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Aynı tabanlı terimleri birleştir:**
+Tabanı $2$ olan ilk üç terimde çarpım ve bölüm kurallarını uygula:
+$$
+\log_2 12 + \log_2 6 - \log_2 9 = \log_2\left(\frac{12 \cdot 6}{9}\right) = \log_2\left(\frac{72}{9}\right) = \log_2 8 = 3
+$$
+
+**2. Adım — Son terimde kuvvet kuralını kullan:**
+$9 = 3^2$ ve $27 = 3^3$ olduğundan:
+$$
+\log_9 27 = \log_{3^2}(3^3) = \frac{3}{2}\log_3 3 = \frac{3}{2}
+$$
+
+**3. Adım — Topla:**
+$$
+3 + \frac{3}{2} = \frac{9}{2} = 4{,}5
+$$
+✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Tanım kümesi ve taban değiştirme">
+**a)** $f(x) = \log_{x - 2}(7 - x)$ fonksiyonunun en geniş tanım kümesindeki tam sayıların toplamı kaçtır?
+**b)** $\log_2 3 = a$ ise $\log_{12} 18$'in $a$ türünden eşiti nedir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** (a) şıkkında tabanın $1$ olamayacağını ($x - 2 \neq 1$) unutmak klasik sınav tuzağıdır!
+
+**a) Üç şartı birlikte kur:**
+- Argüman pozitif: $7 - x > 0 \implies x < 7$
+- Taban pozitif: $x - 2 > 0 \implies x > 2$
+- Taban $1$ olamaz: $x - 2 \neq 1 \implies x \neq 3$
+
+Aralıktaki tam sayılar $x \in \{4, 5, 6\}$ olur ($3$ hariç!). Toplamları $4 + 5 + 6 = 15$'tir.
+
+**b) $2$ tabanına geç:**
+$$
+\log_{12} 18 = \frac{\log_2 18}{\log_2 12} = \frac{\log_2(2 \cdot 3^2)}{\log_2(2^2 \cdot 3)} = \frac{\log_2 2 + 2\log_2 3}{2\log_2 2 + \log_2 3} = \frac{1 + 2a}{2 + a}
+$$
+✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\log_3 5 \cdot \log_5 7 \cdot \log_7 81$ çarpımının değeri kaçtır?"
+  options={["2", "3", "4", "9"]}
+  answer={2}
+  explanation="Taban değiştirme zincir kuralıyla çapraz sadeleşme olur: log₃ 5 · log₅ 7 · log₇ 81 = log₃ 81 = log₃(3⁴) = 4."
+/>
+
+<NumericQuestion
+  question="$\log_4 32 + \log_{10} 0{,}01$ ifadesinin değeri kaçtır?"
+  answer={0.5}
+  tolerance={0.01}
+  unit=""
+  hint="4 = 2², 32 = 2⁵ ve 0,01 = 10⁻² olarak yaz."
+  explanation="log₄ 32 = log_{2²}(2⁵) = 5/2 = 2,5 ve log₁₀(10⁻²) = -2 olduğundan 2,5 + (-2) = 0,5."
+/>
+
+<NumericQuestion
+  question="$f(x) = \log_2(x - 3) + 5$ fonksiyonu için $f^{-1}(8)$ değeri kaçtır?"
+  answer={11}
+  tolerance={0.01}
+  unit=""
+  hint="f⁻¹(8) = k demek f(k) = 8 demektir; log₂(k - 3) + 5 = 8 denklemini çöz."
+  explanation="log₂(k - 3) + 5 = 8 ⇒ log₂(k - 3) = 3 ⇒ k - 3 = 2³ = 8 ⇒ k = 11."
+/>
+
+## Özet
+
+- $\log_a x = y \iff a^y = x$ tanımıyla logaritma, üstel fonksiyonun **$y = x$ doğrusuna göre simetriği** (tersi) olarak doğar.
+- $\log_a b$ ifadesinin tanımlı olması için **$a > 0$, $a \neq 1$ ve $b > 0$** şartları aynı anda sağlanmalıdır.
+- Logaritma çarpımı toplama, bölümü çıkarmaya, kuvveti katsayıya çevirir; **taban değiştirme** ($\log_a b = \frac{\log_c b}{\log_c a}$) her tabanı ortak bir dilde buluşturur.

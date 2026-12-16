@@ -1,0 +1,176 @@
+---
+title: "Eşitsizlikler, İşaret Tablosu ve Mutlak Değer"
+description: Eşitsizliklerde negatifle çarpma kuralı, rasyonel eşitsizliklerde işaret tablosu ve çift katlı kök tuzağı, mutlak değerin uzaklık anlamı ve üçgen eşitsizliği.
+unit: denklemler-ve-esitsizlikler
+order: 3
+duration: 17
+level: Orta
+objectives:
+  - Eşitsizliklerde negatif sayıyla çarpma veya bölmenin yön değiştirdiğini gerekçesiyle kavramak
+  - Rasyonel ve ikinci derece eşitsizlikleri işaret tablosuyla, çift katlı kök ve payda kısıtlarına dikkat ederek çözmek
+  - Mutlak değeri sayı doğrusunda uzaklık ($|x - c|$) olarak yorumlayıp mutlak değerli eşitsizlikleri ve üçgen eşitsizliğini kullanmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import AbsInequalitySim from '../../../components/sims/AbsInequalitySim.astro';
+
+## Bir fabrikanın vida toleransı nasıl yazılır?
+
+Bir otomobil fabrikasında tam olarak $10\ \text{mm}$ çapında vidalar üretildiğini hayal et. Gerçek dünyada hiçbir makine mutlak kusursuzlukla $10{,}00000\ \text{mm}$ üretemez; bu yüzden kalite kontrol mühendisleri bir **hata payı (tolerans)** belirler: "Vidanın gerçek çapı $x$, hedef değer olan $10\ \text{mm}$'den en fazla $0{,}2\ \text{mm}$ sapabilir." Bu cümleyi matematik diline çevirdiğinde karşına zarif bir ifade çıkar:
+
+$$
+|x - 10| \le 0{,}2
+$$
+
+İşte **eşitsizlikler** ve **mutlak değer**, gerçek dünyanın "en fazla, en az, aralık, tolerans ve güvenlik sınırı" gibi kavramlarını anlatan dildir. Denklemler sana tek bir nokta verirken, eşitsizlikler sayı doğrusunda **bütün bir bölgeyi (aralığı)** tarar.
+
+### Eşitsizliklerde Neden Negatifle Çarpınca Yön Değişir?
+
+$2 < 5$ eşitsizliğini düşün. İki tarafı da $+3$ ile çarparsan $6 < 15$ olur; sıralama bozulmaz. Ama iki tarafı $-1$ ile çarparsan $-2$ ve $-5$ elde edersin. Sayı doğrusunda $-2$, $-5$'in **sağında** yer alır; yani $-2 > -5$! Negatif bir sayıyla çarpmak, tüm sayı doğrusunu $0$ etrafında **ayna gibi ters çevirmek** demektir. Sağda duran sola, solda duran sağa geçer; bu yüzden eşitsizlik yön değiştirmek zorundadır.
+
+### Rasyonel Eşitsizlikler ve İşaret Tablosu
+
+$\dfrac{P(x)}{Q(x)} \ge 0$ biçimindeki ikinci veya yüksek dereceli rasyonel eşitsizliklerde sakın içler–dışlar çarpımı yapma! Çünkü paydadaki $Q(x)$ ifadesinin pozitif mi negatif mi olduğunu bilmediğinden eşitsizliğin yön değiştirip değiştirmeyeceğini bilemezsin. Bunun yerine **işaret tablosu** yöntemini uygularsın:
+
+1. Eşitsizliğin bir tarafını mutlaka **$0$** yap ve tüm terimleri ortak paydada topla.
+2. Payın ve paydanın tüm reel köklerini (kritik noktaları) bulup küçükten büyüğe tabloya diz.
+3. En sağ aralıktan başlayarak başkatsayıların çarpım işaretini yaz. Her **tek katlı kökten** geçerken işaret değişir ($+ \leftrightarrow -$), ancak **çift katlı kökten** (örneğin $(x - 2)^2$) geçerken işaret **değişmez**!
+4. Paydayı sıfır yapan kökleri (eşitsizlik $\ge$ veya $\le$ olsa bile!) çözüm kümesine **asla dahil etme**.
+
+### Mutlak Değerin Gerçek Kimliği: Uzaklık
+
+$|a|$ ifadesini sadece "eksiyi artı yapan kutu" diye ezberlemek seni zor sorularda yarı yolda bırakır. Mutlak değerin gerçek tanımı şudur: **$|x - c|$, sayı doğrusunda $x$ sayısının $c$ noktasına olan uzaklığıdır.** Uzaklık asla negatif olamaz! Bu bakış açısıyla tüm mutlak değerli eşitsizlikler bir bakışta çözülür:
+
+| İfade | Uzaklık Yorumu | Eşdeğer Cebirsel Biçim | Sayı Doğrusu Gösterimi ($r > 0$) |
+| :--- | :--- | :--- | :--- |
+| **$|x - c| < r$** | $c$'ye uzaklığı $r$'den küçük | $c - r < x < c + r$ | $(c - r,\ c + r)$ açık iç aralık |
+| **$|x - c| \le r$** | $c$'ye uzaklığı en fazla $r$ | $c - r \le x \le c + r$ | $[c - r,\ c + r]$ kapalı iç aralık |
+| **$|x - c| > r$** | $c$'ye uzaklığı $r$'den büyük | $x < c - r$ veya $x > c + r$ | $(-\infty, c - r) \cup (c + r, +\infty)$ dış ışınlar |
+| **$|x - c| \ge r$** | $c$'ye uzaklığı en az $r$ | $x \le c - r$ veya $x \ge c + r$ | $(-\infty, c - r] \cup [c + r, +\infty)$ kapalı dış ışınlar |
+
+<Callout type="formul" title="Mutlak Değerin Tanımı ve Üçgen Eşitsizliği">
+$$
+|u| = \begin{cases} u, & u \ge 0 \\ -u, & u < 0 \end{cases} \qquad\qquad \sqrt{x^2} = |x|
+$$
+**Üçgen Eşitsizliği** (tüm $a, b \in \mathbb{R}$ için):
+$$
+\big||a| - |b|\big| \le |a + b| \le |a| + |b|
+$$
+Eşitlik durumu ($|a + b| = |a| + |b|$) ancak ve ancak $a$ ve $b$ **aynı işaretli** (veya en az biri sıfır), yani $a \cdot b \ge 0$ olduğunda sağlanır!
+</Callout>
+
+<Callout type="dikkat" title="En tehlikeli üç sınav tuzağı!">
+1. **$\sqrt{x^2} = x$ sanmak:** Hayır! $x = -3$ için $\sqrt{(-3)^2} = \sqrt{9} = +3 = |-3|$. Her zaman $\sqrt{x^2} = |x|$ yaz!
+2. **Çift katlı kökü tek katlı sanmak:** $(x - 1)^2(x - 4) \le 0$ eşitsizliğinde $x = 1$ noktasında işaret değişmez, ama $x = 1$ ifadeyi $0$ yaptığı için $\le 0$ şartını **sağlar** — tabloda bu tekil noktayı çözüm kümesine eklemeyi unutma!
+3. **Payda kökünü dahil etmek:** $\dfrac{x - 2}{x - 5} \ge 0$ sorusunda $x = 2$ çözüm kümesine dahildir ($0/(-3) = 0$), fakat $x = 5$ paydayı sıfır yaptığı için **kesinlikle hariçtir**!
+</Callout>
+
+## Simülasyonla keşfet: Merkez, yarıçap ve açık/kapalı uçlar
+
+Aşağıdaki mutlak değerli eşitsizlik simülasyonunda merkez ($c$) ve yarıçap ($r$) sürgülerini hareket ettirerek 3 adımlı deneyi yap:
+
+1. **İç aralığı gözlemle:** **|x − c| < r (İç Aralık)** modunda $c = 1{,}0$ ve $r = 2{,}5$ iken çözüm kümesinin $(-1{,}5;\ 3{,}5)$ olduğunu ve uç noktaların **içi boş** (dahil değil) çizildiğini gör.
+2. **Merkezi kaydır:** $c$ sürgüsünü $-2{,}0$'a çek. Tüm aralığın genişliği ($2r = 5{,}0$) değişmeden sola kaydığını ve eşitsizliğin $|x + 2{,}0| < 2{,}5$ biçimine döndüğünü fark et ($x - (-2) = x + 2$!).
+3. **Dış aralığa geç:** **|x − c| ≥ r (Dış Aralık)** butonuna tıkla. Çözümün bir anda merkezin dışındaki iki zıt ışına ayrıldığını ve $\ge$ işareti yüzünden uç noktaların **içi dolu** (dahil) olduğunu doğrula.
+
+<AbsInequalitySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$|x + 2| < 2{,}5$ ifadesindeki $+2$ işareti seni yanıltmasın: uzaklık formülü $|x - c|$ olduğundan $c = -2$'dir! Yani bu eşitsizlik "$-2$ merkezine uzaklığı $2{,}5$'ten küçük sayılar" demektir. Bu geometrik sezgi sayesinde hem aralıktan eşitsizliğe hem eşitsizlikten aralığa zihinden geçebilirsin.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: $\varepsilon$-$\delta$ Limit Tanımı ve Metrik Uzaylar">
+Üniversitede kalkülüs ve analiz derslerinin temel taşı olan limitin $\varepsilon$-$\delta$ tanımı doğrudan bu derste gördüğün $|x - c| < r$ komşuluklarına dayanır: "$0 < |x - a| < \delta$ iken $|f(x) - L| < \varepsilon$". Daha genel olarak, $|a + b| \le |a| + |b|$ **üçgen eşitsizliği**, yalnızca reel sayıların değil, 3 boyutlu vektörlerin, fonksiyon uzaylarının ve tüm **metrik uzayların** uzaklık aksiyomlarından biridir ("iki nokta arasındaki en kısa yol doğrudur").
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Mutlak değerli eşitsizlik çözümü">
+$|2x - 5| \le 7$ eşitsizliğini sağlayan $x$ tam sayılarının toplamı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Mutlak değeri çift taraflı eşitsizliğe aç:**
+$|u| \le r \iff -r \le u \le r$ kuralını uygulayalım:
+$$
+-7 \le 2x - 5 \le 7
+$$
+
+**2. Adım — $x$'i ortada yalnız bırak:**
+Üç tarafa da $+5$ ekleyelim:
+$$
+-7 + 5 \le 2x \le 7 + 5 \implies -2 \le 2x \le 12
+$$
+Şimdi her tarafı pozitif olan $2$'ye bölelim (yön değişmez):
+$$
+-1 \le x \le 6
+$$
+
+**3. Adım — Aralıktaki tam sayıları topla:**
+Çözüm kümesindeki tam sayılar: $\{-1, 0, 1, 2, 3, 4, 5, 6\}$.
+$-1$ ile $+1$ birbirini götürür; kalanların toplamı $2 + 3 + 4 + 5 + 6 = 20$.
+
+**Kontrol:** Sınırları dene: $x = -1$ için $|-2 - 5| = 7 \le 7$ ✓; $x = 6$ için $|12 - 5| = 7 \le 7$ ✓.
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Çift katlı köklü rasyonel eşitsizlik">
+$$
+\frac{(x - 1)^2 (x - 4)}{x + 2} \le 0
+$$
+eşitsizliğini sağlayan en geniş gerçek sayı aralığını bulunuz.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Hem çift katlı kök ($x = 1$), hem de payda kökü ($x = -2$) aynı soruda! Payda kökü asla dahil edilmez; çift katlı kök ise işaret değiştirmez ama payı sıfırladığı için kontrol edilmelidir.
+
+**1. Adım — Kritik noktaları (kökleri) bul:**
+- Pay kökleri: $x = 1$ (**çift katlı**, dahil) ve $x = 4$ (tek katlı, dahil).
+- Payda kökü: $x = -2$ (tek katlı, **payda sıfır olamayacağı için hariç!**).
+
+**2. Adım — İşaret tablosunu kur:**
+Başkatsayıların hepsi pozitif olduğundan en sağ aralık $(4, +\infty)$ **$+$** ile başlar:
+- $(4, +\infty)$: $+$
+- $(1, 4)$: $-$ ($x = 4$ tek katlı, işaret değişti)
+- $(-2, 1)$: $-$ ($x = 1$ **çift katlı**, işaret DEĞİŞMEDİ!)
+- $(-\infty, -2)$: $+$ ($x = -2$ tek katlı, işaret değişti)
+
+**3. Adım — $\le 0$ şartını sağlayan bölgeleri birleştir:**
+Negatif bölgeler $(-2, 1)$ ve $(1, 4)$. Payı sıfırlayan $x = 1$ ve $x = 4$ dahil, paydayı sıfırlayan $x = -2$ hariçtir. Hepsini birleştirdiğimizde aradaki $x = 1$ noktası da dahil olduğu için kesintisiz tek bir aralık elde ederiz:
+$$
+\text{Ç.K.} = (-2,\ 4]
+$$
+
+**Kontrol:** $x = 0$ dene: $\frac{(-1)^2(-4)}{2} = -2 \le 0$ ✓. $x = 1$ dene: $0 \le 0$ ✓. $x = -2$ tanımsız ✗.
+</Fragment>
+</Example>
+
+<Quiz
+  question="Sayı doğrusunda $-3$ noktasına olan uzaklığı $4$ birimden küçük olan tüm gerçek sayılar hangi eşitsizlikle ifade edilir?"
+  options={["$|x - 3| < 4$", "$|x + 3| < 4$", "$|x - 4| < 3$", "$|x + 3| > 4$"]}
+  answer={1}
+  explanation="$c$ noktasına olan uzaklık $|x - c|$ ile gösterilir. $c = -3$ olduğundan $|x - (-3)| = |x + 3| < 4$ elde edilir."
+/>
+
+<NumericQuestion
+  question="$-3x + 7 \ge 19$ eşitsizliğini sağlayan en büyük $x$ tam sayısı kaçtır?"
+  answer={-4}
+  tolerance={0.02}
+  unit=""
+  hint="Önce $7$'yi sağa at, sonra $-3$'e bölerken eşitsizliğin yönünü değiştirmeyi unutma!"
+  explanation="$-3x \ge 12 \implies x \le -4$ (negatife bölünce $\ge$ işareti $\le$ oldu). En büyük tam sayı $-4$'tür."
+/>
+
+<NumericQuestion
+  question="$|x - 3| < 5$ eşitsizliğini sağlayan kaç tane **tam sayı** vardır?"
+  answer={9}
+  tolerance={0.02}
+  unit="adet"
+  hint="$-5 < x - 3 < 5$ eşitsizliğini çözüp açık aralıktaki tam sayıları say."
+  explanation="$-2 < x < 8$. Bu aralıktaki tam sayılar: $-1, 0, 1, 2, 3, 4, 5, 6, 7$ — toplam $9$ adet."
+/>
+
+## Özet
+
+- **Yön değiştirme:** Bir eşitsizliğin iki tarafı negatif bir sayıyla çarpılır veya bölünürse sıralama ters döner.
+- **İşaret tablosu:** Rasyonel eşitsizliklerde içler–dışlar çarpımı yapma; çift katlı köklerde işaret değişmediğini ve payda köklerinin asla dahil edilmediğini unutma.
+- **Mutlak değer = uzaklık:** $|x - c|$ ifadesi $x$'in $c$'ye uzaklığıdır; üçgen eşitsizliği $|a + b| \le |a| + |b|$ her reel sayı çifti için geçerlidir.

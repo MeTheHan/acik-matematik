@@ -1,0 +1,159 @@
+---
+title: "Parabol, Tepe Noktası ve Optimizasyon"
+description: Parabolün anatomisi, tepe noktası T(r, k), simetri ekseni, grafikten denklem yazma ve türevsiz maksimum-minimum problemleri.
+unit: polinomlar-ve-parabol
+order: 3
+duration: 18
+level: Orta
+objectives:
+  - Parabolün açık formu ($ax^2 + bx + c$) ile tepe formu ($a(x - r)^2 + k$) arasında geçiş yapmak
+  - Simetri ekseni ($x = r = -b/2a$) ve tepe noktasını kullanarak grafikten parabol denklemi yazmak
+  - Alan, kâr ve atış yüksekliği problemlerini türev kullanmadan parabol tepe noktasıyla optimize etmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ParabolaVertexSim from '../../../components/sims/ParabolaVertexSim.astro';
+
+## Havaya fırlattığın basketbol topu neden hep aynı zarif yayı çizer?
+
+Potaya fırlattığın basketbol topunun izlediği yay, bir fıskiyeden sıçrayan su ve uydu çanaklarının kesiti hep aynı ikinci dereceden eğridir: **parabol**! Uydu çanaklarının parabol biçiminde yapılmasının harika bir nedeni vardır: eksene paralel gelen tüm sinyaller tek bir odak noktasında toplanır.
+
+Matematikte $a \neq 0$ olmak üzere her ikinci dereceden fonksiyonun $f(x) = ax^2 + bx + c$ grafiği bir paraboldür. Parabolün yalnızca tek bir dönüm noktası — **tepe noktası $T(r, k)$** — vardır. Bu tek nokta sayesinde henüz türev bilmeden bile "En büyük bahçe alanını nasıl çeviririm?" veya "Kârımı maksimum yapan fiyat nedir?" gibi gerçek hayat **optimizasyon** sorularını çözebilirsin!
+
+### Parabolün Anatomisi ve İki Formu
+
+Tam kareye tamamlama yöntemiyle açık form $y = ax^2 + bx + c$, tepe formu $y = a(x - r)^2 + k$'ye dönüşür.
+
+| Özellik | Açık Form ($ax^2 + bx + c$) | Tepe Formu ($a(x - r)^2 + k$) | Grafiksel Anlamı |
+| :--- | :---: | :---: | :--- |
+| **Kolların yönü** | $a > 0$ yukarı, $a < 0$ aşağı | $a > 0$ yukarı, $a < 0$ aşağı | $a > 0 \implies$ min, $a < 0 \implies$ max |
+| **Açıklık** | $|a|$ büyüdükçe kollar daralır | $|a|$ büyüdükçe kollar daralır | $y = 3x^2$, $y = x^2$'den dardır |
+| **Simetri ekseni** | $x = -\dfrac{b}{2a}$ | $x = r$ | Grafiği iki eş yarıya bölen doğru |
+| **Tepe noktası** | $r = -\dfrac{b}{2a},\ k = f(r)$ | Doğrudan $T(r, k)$ | En küçük veya en büyük değer |
+| **$y$-kesim** | $(0, c)$ | $(0,\ ar^2 + k)$ | $x = 0$ başlangıç yüksekliği |
+| **$x$-kesim** | $\Delta = b^2 - 4ac$ | $-k/a > 0$ ise $2$ kök | $\Delta > 0$: $2$ kesim, $\Delta = 0$: teğet |
+
+### Simetri Ekseni ve Türevsiz Optimizasyon
+
+Parabol $x = r$ doğrusuna göre tam simetriktir: $f(2) = f(8)$ ise simetri ekseni tam ortaları olan $r = (2 + 8)/2 = 5$'tir.
+
+Şimdi bunu bir **çit problemine** uygulayalım. Elinde **$20\ \text{m}$** tel var ve bir duvarın önüne üç kenarı telle çevrili dikdörtgen bir bahçe kuracaksın. Duvara dik kenarlar $x$ metre ise paralel kenar $20 - 2x$ metre olur. Alan fonksiyonu:
+
+$$
+A(x) = x(20 - 2x) = -2x^2 + 20x = -2(x - 5)^2 + 50
+$$
+
+$a = -2 < 0$ olduğundan kollar aşağı bakar ve $(x - 5)^2 \ge 0$ gereği alanın ulaşabileceği en büyük değer tepe noktasında ($x = 5\ \text{m}$) tam **$50\ \text{m}^2$** olur!
+
+<Callout type="formul" title="Tepe Noktası ve Grafikten Denklem Yazma">
+$$
+T(r, k): \qquad r = -\frac{b}{2a} \qquad\qquad k = f(r) = \frac{4ac - b^2}{4a}
+$$
+**Grafikten parabol denklemi kurmanın 2 yolu:**
+1. **Tepe noktası $T(r, k)$ biliniyorsa:** $y = a(x - r)^2 + k$ yaz, başka bir noktadan $a$'yı bul.
+2. **Kökler $x_1, x_2$ biliniyorsa:** $y = a(x - x_1)(x - x_2)$ yaz, üçüncü noktadan $a$'yı bul.
+</Callout>
+
+<Callout type="dikkat" title="Sınavların 2 büyük parabol tuzağı!">
+Birincisi: Tepe formundaki **eksi işareti**! $y = 2(x + 3)^2 - 5$ parabolünün tepesi $(3, -5)$ değil **$(-3, -5)$**'tir. İkincisi: **Kapalı aralık tuzağı!** $[1, 6]$ gibi kısıtlı bir aralıkta en büyük/küçük değer sorulursa önce $r$'nin bu aralığın **içinde** olup olmadığına bak; $r$ dışarıdaysa ekstremum tepe noktasında değil, aralığın uç noktalarında ($f(1)$ veya $f(6)$) çıkar!
+</Callout>
+
+## Simülasyonla keşfet: Tepe Noktası ve Çit Optimizasyonu
+
+Aşağıdaki simülasyonda $a, r, k$ parametrelerini değiştirerek 3 adımlı deneyi uygula:
+
+1. **Yön ve darlık:** Başlangıçta $y = (x - 1)^2 - 4$ çizilidir (Min $= -4$). $a$ sürgüsünü $3$'e çıkarıp kolların daraldığını, $-1$'e indirip kolların aşağı döndüğünü ve rozetin **MAX**'a geçtiğini gör.
+2. **Öteleme:** $r$ sürgüsünün parabolü simetri ekseniyle birlikte sağa-sola, $k$ sürgüsünün ise şekli bozmadan yukarı-aşağı taşıdığını incele.
+3. **Çit optimizasyonu:** **🏡 Çit Optimizasyonu** butonuna tıkla; $A(x) = x(20 - 2x)$ parabolünün $x = 0$ ve $x = 10$ köklerinin tam ortasında ($x = 5$) **$50\ \text{m}^2$** zirvesine çıktığını doğrula.
+
+<ParabolaVertexSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$r$ ve $k$ parabolün **konumunu**, $a$ ise **şeklini ve yönünü** belirler. Aynı $a$ değerine sahip tüm paraboller birbirinin yalnızca ötelenmiş hâlidir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Türev ve konik kesit bağlantısı">
+Diferansiyel hesapta $f'(x) = 2ax + b = 0 \implies x = -b/2a$ eşitliği, lisedeki tepe noktası formülünün aslında **Fermat ekstremum teoremi** olduğunu gösterir. İkinci türev $f''(x) = 2a$ ise dışbükeyliği belirler ($a > 0$ kesin dışbükey/global minimum, $a < 0$ kesin içbükey/global maksimum). Analitik geometride ise parabol, odak noktası $F(0, p)$ ve doğrultman $y = -p$'ye eşit uzaklıktaki noktaların kümesi ($x^2 = 4py$) olarak tanımlanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Tepe noktasından parabol denklemi">
+Tepe noktası $T(2, -3)$ olan ve $(4, 5)$ noktasından geçen parabolün $y$-eksenini kestiği noktanın ordinatı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Tepe formunu yaz:**
+$y = a(x - 2)^2 - 3$.
+
+**2. Adım — $(4, 5)$ noktasından $a$'yı bul:**
+$$
+5 = a(4 - 2)^2 - 3 \implies 8 = 4a \implies a = 2
+$$
+
+**3. Adım — $x = 0$ için $y$-kesimini bul:**
+$$
+y = 2(0 - 2)^2 - 3 = 8 - 3 = 5
+$$
+
+**Kontrol:** Simetri ekseni $x = 2$'dir. $x = 4$ (eksene $2$ birim sağda) $y = 5$ veriyorsa, $x = 0$ ($2$ birim solda) da simetriden $5$ vermek zorundadır! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Bilet fiyatı ve maksimum gelir">
+Bir sinema biletini $80\ \text{TL}$ yaptığında günde $200$ bilet satıyor. Bilet fiyatındaki her $5\ \text{TL}$ artış, günlük satışı $10$ adet azaltıyor. Günlük geliri **maksimum** yapmak için bilet fiyatı kaç TL olmalıdır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Maksimum gelir değil, o geliri sağlayan **bilet fiyatı** soruluyor!
+
+**1. Adım — $x$ kez $5\ \text{TL}$ zam yapıldığını varsay:**
+- Yeni fiyat: $80 + 5x$
+- Yeni satış: $200 - 10x$
+
+**2. Adım — Gelir parabolünü kur:**
+$$
+G(x) = (80 + 5x)(200 - 10x) = -50x^2 + 200x + 16\,000
+$$
+
+**3. Adım — Tepe apsisini bul:**
+$$
+r = -\frac{200}{2(-50)} = 2
+$$
+Yani $2$ kez zam yapılmalıdır:
+$$
+\text{Bilet fiyatı} = 80 + 5(2) = 90\ \text{TL}
+$$
+**Kontrol:** $90 \times 180 = 16\,200\ \text{TL}$ (başlangıçtaki $16\,000\ \text{TL}$'den büyük!). ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$f(x) = -x^2 + 6x - 5$ parabolü için hangisi **yanlıştır**?"
+  options={["Kolları aşağı doğrudur.", "Simetri ekseni $x = 3$ doğrusudur.", "Alabileceği en büyük değer $4$'tür.", "$x$-eksenini kesmez."]}
+  answer={3}
+  explanation="$r = 3$ ve $k = f(3) = 4 > 0$. Kollar aşağı baktığı ve tepe $x$-ekseninin üstünde olduğu için parabol $x$-eksenini $x = 1$ ve $x = 5$'te keser."
+/>
+
+<NumericQuestion
+  question="Yukarı atılan bir topun yüksekliği $h(t) = -5t^2 + 30t + 2$ metredir. Topun çıkabileceği en büyük yükseklik kaç metredir?"
+  answer={47}
+  tolerance={0.02}
+  unit="\text{m}"
+  hint="Önce $r = -b/(2a)$ zamanını bul, sonra $h(r)$ hesapla."
+  explanation="$r = -30 / (-10) = 3\ \text{s} \implies h(3) = -45 + 90 + 2 = 47\ \text{m}$."
+/>
+
+<NumericQuestion
+  question="$f(x) = 2x^2 - 12x + c$ parabolünün alabileceği en küçük değer $7$ olduğuna göre $c$ kaçtır?"
+  answer={25}
+  tolerance={0.02}
+  unit=""
+  hint="Önce $r = -b/(2a) = 3$ bul, sonra $f(3) = 7$ eşitliğini çöz."
+  explanation="$f(3) = 2(9) - 12(3) + c = 7 \implies -18 + c = 7 \implies c = 25$."
+/>
+
+## Özet
+
+- İkinci dereceden her fonksiyon bir **parabol** çizer; $a > 0$ ise tepe **minimum**, $a < 0$ ise **maksimum** değerdir.
+- Tepe noktası $T(r, k)$ için $r = -b/2a$ ve $k = f(r)$ geçerlidir; $x = r$ doğrusu simetri eksenidir.
+- Alan, kâr ve atış yüksekliği gibi ikinci dereceden optimizasyon problemleri türevsiz olarak doğrudan tepe noktasıyla çözülür.

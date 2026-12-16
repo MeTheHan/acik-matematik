@@ -1,0 +1,163 @@
+---
+title: "Fourier Serileri, Harmonikler ve Dalga Sentezi"
+description: "Periyodik sinyallerin sinüs ve kosinüs harmoniklerine ayrıştırılması, Fourier katsayıları, diklik (ortogonallik) ve Gibbs olayı."
+unit: fourier-analizi
+order: 1
+duration: 18
+level: Orta
+objectives:
+  - "Herhangi bir periyodik dalganın farklı frekanslı sinüs ve kosinüslerin toplamı olarak yazıldığını kavramak"
+  - "Diklik (ortogonallik) özelliğini kullanarak Fourier katsayılarının ($a_0, a_n, b_n$) mantığını yorumlamak"
+  - "Kare ve testere dalgalarının Fourier açılımlarında harmoniklerin sönüm hızını ve Gibbs olayını açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FourierSquareSim from '../../../components/sims/FourierSquareSim.astro';
+
+## Pürüzsüz sinüs dalgalarıyla keskin köşeli bir kare dalga çizebilir misin?
+
+Bir keman ile bir flütün aynı 440 Hz La notasını çaldığını düşün. Temel frekansları aynıdır ama kulakların onları anında ayırır; çünkü ürettikleri periyodik dalgaların şekilleri farklıdır.
+
+1807'de Fransız matematikçi **Joseph Fourier**, ısı iletimini incelerken dönemin en büyük isimlerini şoke eden bir iddia attı: *"Ne kadar köşeli veya sıçramalı olursa olsun, makul her periyodik fonksiyon yalnızca pürüzsüz **sinüs ve kosinüs** dalgalarının toplamı olarak yazılabilir!"* Pürüzsüz eğrilerden dik köşeli bir **kare dalga** yapmak imkânsız görünüyordu ama Fourier haklıydı — ve bu fikir modern sinyal işlemenin, MP3'ün ve haberleşmenin kalbine yerleşti.
+
+### Fourier Serisi ve Diklik (Ortogonallik) Sihri
+
+Periyodu $2\pi$ olan bir $f(t)$ fonksiyonunun **Fourier serisi** şöyle yazılır:
+
+$$
+f(t) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \big(a_n \cos(nt) + b_n \sin(nt)\big)
+$$
+
+Burada $\frac{a_0}{2}$ dalganın **ortalama (DC) değeridir**; $n = 1$ **temel frekans**, $n = 2, 3, \dots$ ise temel frekansın tam katları olan **harmoniklerdir**. Peki bu sonsuz sayıdaki $a_n$ ve $b_n$ katsayılarını nasıl ayıklarız?
+
+Sırrı **diklik (ortogonallik)** özelliğindedir: $f(t)$'yi $\sin(mt)$ ile çarpıp $[-\pi, \pi]$ boyunca integre edersen $n \neq m$ olan tüm diğer harmonikler sıfırlanır ve geriye yalnızca $b_m$ kalır! Simetri de işi yarıya indirir: **çift fonksiyonlarda** ($f(-t) = f(t)$) sadece kosinüsler ($b_n = 0$), **tek fonksiyonlarda** ($f(-t) = -f(t)$) ise sadece sinüsler ($a_n = 0$) yaşar.
+
+| Dalga Türü ($2\pi$-periyodik) | Simetri | Aktif Harmonikler | Genlik Azalışı | Fourier Serisi |
+| :--- | :---: | :---: | :---: | :--- |
+| **Kare Dalga** ($\pm 1$) | Tek | Sadece **tek** ($1, 3, 5, \dots$) | $\propto \dfrac{1}{n}$ | $\dfrac{4}{\pi}\left(\sin t + \dfrac{\sin 3t}{3} + \dfrac{\sin 5t}{5} + \dots\right)$ |
+| **Testere Dalga** ($t/\pi$) | Tek | **Tümü** ($1, 2, 3, \dots$) | $\propto \dfrac{1}{n}$ | $\dfrac{2}{\pi}\left(\sin t - \dfrac{\sin 2t}{2} + \dfrac{\sin 3t}{3} - \dots\right)$ |
+| **Üçgen Dalga** | Çift / Tek | Sadece **tek** ($1, 3, 5, \dots$) | $\propto \dfrac{1}{n^2}$ | $\dfrac{8}{\pi^2}\left(\sin t - \dfrac{\sin 3t}{9} + \dfrac{\sin 5t}{25} - \dots\right)$ |
+
+Tablodaki kritik desene dikkat et: kare ve testere dalgalarında ani **sıçrama** olduğu için katsayılar yavaşça $1/n$ hızında azalır; sürekli olan üçgen dalgada ise çok daha hızlı ($1/n^2$) söner!
+
+### Gibbs Olayı: Yok Olmayan %9'luk Kulakçık
+
+Kare dalgaya harmonik ekledikçe ($N \to \infty$), $S_N(t)$ her sürekli noktada hedefe oturur. Ama tam sıçrama köşesinin yanında dalga sıçrama yüksekliğinin **$\approx \%9$'u kadar üstüne taşar** ($\pm 1$ kare dalgada $\approx 1,18$). $N = 1000$ bile olsa bu kulakçık daralır ama **yüksekliği asla küçülmez** — buna **Gibbs Olayı** denir.
+
+<Callout type="formul" title="Fourier Katsayıları (Euler–Fourier Formülleri)">
+$2\pi$-periyodik bir $f(t)$ fonksiyonu için:
+$$
+a_0 = \frac{1}{\pi}\int_{-\pi}^{\pi} f(t)\,dt, \qquad a_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(t)\cos(nt)\,dt, \qquad b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(t)\sin(nt)\,dt
+$$
+Tek kare dalganın ($f(t) = 1$ iken $0 < t < \pi$, $f(t) = -1$ iken $-\pi < t < 0$) açılımı:
+$$
+f(t) = \frac{4}{\pi}\sum_{k=0}^{\infty} \frac{\sin\!\big((2k+1)t\big)}{2k+1}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sıçrama noktasında Fourier serisi hangi değere yakınsar?">
+Kare dalga $t = 0$'da $-1$'den $+1$'e sıçrar ve seride $t = 0$ yazınca sonuç **$0$** çıkar! **Dirichlet Teoremi**ne göre sıçrama süreksizliğinde seri daima sağ ve sol limitlerin ortalamasına, yani $\dfrac{f(t_0^+) + f(t_0^-)}{2}$'ye yakınsar.
+</Callout>
+
+## Simülasyonla keşfet: Episikllerle Dalga Sentezi ve Gibbs Olayı
+
+Aşağıdaki simülasyonda dönen dairelerin (episikllerin) uç uca eklenerek nasıl keskin dalgalar çizdiğini 3 adımda gözlemle:
+
+1. **Tek sinüsle başla:** **Kare Dalga** seçiliyken **$N = 1$** yap; tek dönen dairenin pürüzsüz sinüs çizdiğini gör.
+2. **Gibbs'i yakala:** Sürgüyü $N = 3 \to 7 \to 15$'e çıkar; köşelerdeki **Tepe Aşımı (Gibbs)** değerinin nasıl dirençli kaldığını izle.
+3. **Testere dalgaya geç:** **Testere Dalga**'ya tıkla; çift harmoniklerin ($2, 4, 6, \dots$) devreye girip rampayı nasıl kurduğunu karşılaştır.
+
+<FourierSquareSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Sol taraftaki her küçük daire bir üst harmoniği temsil eder: yarıçapı $1/n$ oranında küçülür ama açısal hızı $n$ kat artar! Yani ince köşeleri keskinleştirmek için küçük ama **çok hızlı dönen** yüksek frekanslı harmonikler gerekir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Hilbert uzayı L² ve Parseval Özdeşliği">
+Fonksiyonel analizde $\big\{1, \cos(nt), \sin(nt)\big\}$, $L^2[-\pi, \pi]$ **Hilbert uzayı** için tam ortogonal tabandır. Bu uzayın Pisagor Teoremi olan **Parseval Özdeşliği**:
+$$
+\frac{1}{\pi}\int_{-\pi}^{\pi} |f(t)|^2\,dt = \frac{a_0^2}{2} + \sum_{n=1}^{\infty}(a_n^2 + b_n^2)
+$$
+Kare dalgaya uygulandığında $\sum_{k=0}^\infty \frac{1}{(2k+1)^2} = \frac{\pi^2}{8}$ toplamını tek satırda verir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kare dalga serisinden π sayısı">
+Kare dalganın Fourier serisi $f(t) = \dfrac{4}{\pi}\left(\sin t + \dfrac{\sin 3t}{3} + \dfrac{\sin 5t}{5} + \dots\right)$ biçimindedir. $t = \dfrac{\pi}{2}$ noktasını kullanarak Leibniz'in meşhur $\pi$ serisini elde et.
+
+<Fragment slot="cozum">
+**1. Adım — Sol tarafı değerlendir:**
+$t = \dfrac{\pi}{2} \in (0, \pi)$ olduğu için kare dalga bu noktada süreklidir ve değeri **$f(\pi/2) = 1$**'dir.
+
+**2. Adım — Sağ tarafta $\sin(n\pi/2)$ değerlerini yaz:**
+- $\sin(\pi/2) = +1$
+- $\sin(3\pi/2) = -1$
+- $\sin(5\pi/2) = +1$
+- $\sin(7\pi/2) = -1$
+
+**3. Adım — Eşitle ve sadeleştir:**
+$$
+1 = \frac{4}{\pi}\left(1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \dots\right) \implies \frac{\pi}{4} = 1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \dots
+$$
+Böylece Fourier analiziyle $\pi$'nin sonsuz seri açılımını kanıtlamış olduk! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Simetri ile anında katsayı eleme ve süreksizlik">
+$2\pi$-periyodik bir fonksiyon $[-\pi, \pi)$ aralığında $f(t) = |t| + 2$ olarak tanımlanıyor. Bu fonksiyonun Fourier serisinde: (a) tüm $b_n$ katsayıları kaçtır? (b) Sabit (DC) terim $\dfrac{a_0}{2}$ kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Çoğu öğrenci $a_0$ yerine doğrudan $\frac{a_0}{2}$'yi unutup 2 kat büyük değer yazar veya integral almaya kalkıp $b_n$'leri boşuna hesaplar!
+
+**1. Adım — Simetriyi kontrol et ($b_n$):**
+$f(-t) = |-t| + 2 = |t| + 2 = f(t)$ olduğundan $f(t)$ bir **çift fonksiyondur**. Çift fonksiyonun tek bir fonksiyon olan $\sin(nt)$ ile çarpımı tek olur; simetrik $[-\pi, \pi]$ aralığında integrali daima sıfırdır:
+$$
+b_n = 0 \quad (\text{tüm } n \ge 1 \text{ için})
+$$
+
+**2. Adım — Ortalama (DC) değeri hesapla:**
+$\dfrac{a_0}{2}$, fonksiyonun bir periyot boyunca **ortalama değeridir**. $[-\pi, \pi]$ üzerinde $|t|$'nin ortalaması $\dfrac{\pi}{2}$'dir (tabanı $2\pi$, yüksekliği $\pi$ olan iki üçgenin alanı $\pi^2$, uzunluk $2\pi$'ye bölünürse $\frac{\pi}{2}$). Buna $+2$ eklenince:
+$$
+\frac{a_0}{2} = \frac{\pi}{2} + 2
+$$
+İntegralle kontrol: $\frac{1}{2\pi}\int_{-\pi}^{\pi}(|t|+2)\,dt = \frac{1}{\pi}\int_0^{\pi}(t+2)\,dt = \frac{1}{\pi}\left[\frac{\pi^2}{2} + 2\pi\right] = \frac{\pi}{2} + 2$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="2π-periyodik bir tek fonksiyonun (f(−t) = −f(t)) Fourier serisi hakkında aşağıdakilerden hangisi her zaman doğrudur?"
+  options={[
+    "Yalnızca kosinüs terimleri içerir (tüm bₙ = 0).",
+    "Yalnızca sinüs terimleri içerir (a₀ = 0 ve tüm aₙ = 0).",
+    "Yalnızca çift harmonikler (n = 2, 4, 6, ...) bulunur.",
+    "Gibbs olayı kesinlikle oluşmaz."
+  ]}
+  answer={1}
+  explanation="Tek bir fonksiyonun çift fonksiyon olan 1 ve cos(nt) ile çarpımı tek olur; simetrik [−π, π] aralığında integralleri sıfırlanır. Dolayısıyla a₀ = 0 ve tüm aₙ = 0 çıkar, geriye yalnızca sinüs terimleri kalır."
+/>
+
+<NumericQuestion
+  question="f(t) = 3 + 5 sin(t) − 2 cos(3t) + 4 sin(5t) periyodik sinyalinin ortalama (DC) değeri a₀/2 kaçtır?"
+  answer={3}
+  tolerance={0.01}
+  unit=""
+  hint="Sinüs ve kosinüs terimlerinin bir tam periyottaki ortalaması sıfırdır; geriye sadece sabit terim kalır."
+  explanation="Fourier serisinde sabit terim doğrudan a₀/2 = 3'tür; tüm sin ve cos terimlerinin periyot ortalaması 0'dır."
+/>
+
+<NumericQuestion
+  question="Kare dalganın Fourier serisinde 1. harmonik genliği 4/π ≈ 1,273'tür. 5. harmoniğin genliği (4 / (5π)) yaklaşık kaçtır? (İki ondalık basamakla yaz)"
+  answer={0.25}
+  tolerance={0.02}
+  unit=""
+  hint="4 / (5 × 3,1416) işlemini hesapla."
+  explanation="b₅ = 4 / (5π) ≈ 4 / 15,708 ≈ 0,255 (yaklaşık 0,25)."
+/>
+
+## Özet
+
+- **Fourier serisi**, periyodik herhangi bir dalgayı temel frekans ve onun tam katı olan **harmonik** sinüs–kosinüslerin toplamı olarak yazar.
+- **Diklik (ortogonallik)** her harmoniğin katsayısını tek başına ayıklamayı sağlar; çift fonksiyonlarda sadece kosinüs, tek fonksiyonlarda sadece sinüs kalır.
+- Sıçramalı (süreksiz) dalgalarda harmonik sayısı sonsuza gitse de sıçrama köşesindeki **Gibbs aşımı** ($\approx \%9$) kaybolmaz.

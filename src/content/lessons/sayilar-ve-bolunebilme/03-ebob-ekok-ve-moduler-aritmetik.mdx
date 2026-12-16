@@ -1,0 +1,177 @@
+---
+title: "EBOB, EKOK ve Modüler Aritmetik (Saat Aritmetiği)"
+description: Öklid algoritmasıyla hızlı EBOB hesabını, EBOB·EKOK = a·b ilişkisini, saat kadranı üzerinden modüler aritmetiği, son basamak-gün problemlerini ve Fermat'nın Küçük Teoremini keşfet.
+unit: sayilar-ve-bolunebilme
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - Öklid algoritmasıyla iki sayının en büyük ortak bölenini ($\text{EBOB}$) bulmak ve $\text{EBOB}(a,b)\cdot\text{EKOK}(a,b) = a\cdot b$ bağıntısını uygulamak
+  - Modüler denklik ($a \equiv b \pmod m$) kavramını saat aritmetiğiyle yorumlayıp toplama, çarpma ve üs alma işlemlerinde kullanmak
+  - Periyodik gün/saat ve son basamak problemlerini modüler aritmetik ve Fermat'nın Küçük Teoremiyle çözmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ModularClockSim from '../../../components/sims/ModularClockSim.astro';
+
+## Şu an saat 10:00 ise 50 saat sonra saat kaç olur?
+
+Bu soruyu cevaplamak için $10 + 50 = 60$ deyip "saat $60$:00" demezsin! Farkında bile olmadan zihninde **modüler aritmetik** yaparsın: Bir saat kadranı her $12$ saatte (veya $24$ saatte) bir başa döner. $60$'ı $12$'ye bölersin, $5$ tam tur attığını görürsün ve kalan $0$ olduğu için saatin **$12$:00** (veya $24$ saatlik düzende $60 = 2 \cdot 24 + 12$ olduğundan **$12$:00**) olduğunu söylersin!
+
+Haftanın günleri ($7$ günde bir başa döner), takvim ayları ($12$ ayda bir), araba kilometre sayaçları ve bilgisayar işlemcilerinin taşma (overflow) aritmetiği... Günlük hayatımız ve modern kriptografi, sayıların bir çember etrafında döndüğü bu **saat aritmetiği** üzerine kuruludur.
+
+### EBOB, EKOK ve Öklid'in Işık Hızındaki Algoritması
+
+İki tam sayının ortak bölenlerinin en büyüğüne **EBOB** (En Büyük Ortak Bölen), pozitif ortak katlarının en küçüğüne ise **EKOK** (En Küçük Ortak Kat) denir. Küçük sayılarda asal çarpanlarına ayırarak kolayca bulunur:
+- **EBOB:** Ortak asal çarpanların **en küçük** üslüleri çarpılır.
+- **EKOK:** Tüm asal çarpanların **en büyük** üslüleri çarpılır.
+
+Peki ya $1071$ ile $462$ gibi büyük sayıların EBOB'unu asal çarpanlara ayırmadan nasıl bulursun? MÖ 300'de Öklid'in bulduğu **Öklid Algoritması**, bugün bile bilgisayarların kullandığı en hızlı yöntemdir! Temel fikri olağanüstü sadedir: **$a = q \cdot b + r$ bölmesinde $\text{EBOB}(a, b) = \text{EBOB}(b, r)$'dir.** Yani büyük sayıyı küçüğe böl, yerine kalanı koy ve kalan $0$ olana kadar tekrarla; sıfırdan önceki son kalan tam olarak EBOB'dur!
+
+### Modüler Denklik: $a \equiv b \pmod m$
+
+İki tam sayının $m$ pozitif tam sayısına bölümünden kalanları aynıysa (eşdeğer olarak $a - b$ farkı $m$'ye tam bölünüyorsa), bu sayılar **$m$ modülüne göre denktir** der ve şöyle yazarız:
+$$
+a \equiv b \pmod m \iff m \mid (a - b)
+$$
+Örneğin $29$ ve $5$ sayılarının ikisi de $12$'ye bölündüğünde $5$ kalanını verir ($29 - 5 = 24$, $12$'nin katıdır); dolayısıyla $29 \equiv 5 \pmod{12}$ yazılır.
+
+Modüler aritmetiği bu kadar güçlü kılan şey, **toplama, çıkarma, çarpma ve doğal sayı üssü alma** işlemlerinin kalanlarla uyumlu olmasıdır! Yani devasa bir çarpımın kalanını bulmak için sayıları önce çarpıp sonra bölmene gerek yoktur; her bir sayıyı önce $m$ modülünde küçültüp (kalanını alıp), sonra çarpabilirsin!
+
+| İşlem / Kavram | Kural | Pratik Örnek ($\bmod 7$) |
+| :--- | :--- | :--- |
+| **EBOB–EKOK Bağıntısı** | $\text{EBOB}(a, b) \cdot \text{EKOK}(a, b) = a \cdot b$ | $\text{EBOB}(12, 18) \cdot \text{EKOK}(12, 18) = 6 \cdot 36 = 216$ |
+| **Modüler Toplama** | $a \equiv r_1,\ b \equiv r_2 \implies a + b \equiv r_1 + r_2$ | $15 + 23 \equiv 1 + 2 = 3 \pmod 7$ |
+| **Modüler Çarpma** | $a \equiv r_1,\ b \equiv r_2 \implies a \cdot b \equiv r_1 \cdot r_2$ | $15 \cdot 23 \equiv 1 \cdot 2 = 2 \pmod 7$ |
+| **Negatif Kalan Hilesi** | $m - 1 \equiv -1 \pmod m$ | $6^{100} \equiv (-1)^{100} = 1 \pmod 7$ |
+| **Modüler Üs Alma** | $a \equiv r \implies a^k \equiv r^k \pmod m$ | $9^4 \equiv 2^4 = 16 \equiv 2 \pmod 7$ |
+
+<Callout type="formul" title="EBOB–EKOK ve Modüler Aritmetiğin Altın Kuralları">
+$$
+\text{EBOB}(a, b) \cdot \text{EKOK}(a, b) = a \cdot b \qquad\text{(yalnızca 2 sayı için!)}
+$$
+$$
+a = q \cdot b + r \implies \text{EBOB}(a, b) = \text{EBOB}(b, r) \qquad\text{(Öklid Algoritması)}
+$$
+$$
+a \equiv b \pmod m \text{ ve } c \equiv d \pmod m \implies a \pm c \equiv b \pm d,\quad a\cdot c \equiv b\cdot d \pmod m
+$$
+**Büyük üslerin kalanını bulma stratejisi:**
+1. Önce tabanı $\bmod m$'de küçült (mümkünse $1$ veya $-1$ yakala!).
+2. Küçük kuvvetleri ($a^1, a^2, a^3, \dots$) yazarak $1$'e (veya döngüye) ulaştığın en küçük periyodu bul.
+3. Üssü bu periyoda böl ve kalanı yeni üs olarak kullan!
+</Callout>
+
+<Callout type="dikkat" title="Modüler aritmetikte SAKIN yapma: Bölme ve 3'lü EBOB·EKOK!">
+İki büyük tuzak vardır! Birincisi, modüler denklikte her iki tarafı gelişigüzel bir sayıya **bölemezsin**: $2 \cdot 3 \equiv 2 \cdot 6 \pmod 6$ doğrudur ($6 \equiv 12 \pmod 6$), ama iki tarafı $2$'ye bölüp $3 \equiv 6 \pmod 6$ yazarsan **yanlış** olur! Sadeleştirme yalnızca bölen sayı modül $m$ ile **aralarında asal** ise ($\text{EBOB}(c, m) = 1$) geçerlidir. İkincisi, $\text{EBOB}(a,b)\cdot\text{EKOK}(a,b) = a\cdot b$ formülü **yalnızca iki sayı** için doğrudur; üç sayı ($a, b, c$) için genel olarak geçerli değildir!
+</Callout>
+
+## Simülasyonla keşfet: Modüler saat ve Öklid algoritması
+
+Aşağıdaki saat kadranında sürgüleri kaydırarak 3 adımlı deneyi gerçekleştir:
+
+1. **Sarma spiralini izle:** Modülü $m = 12$ bırak ve $a$ sürgüsünü $0$'dan $29$'a çek. Spiralin saat etrafında $2$ tam tur ($24$) atıp $5$'te durduğunu ($29 \equiv 5 \pmod{12}$) gör.
+2. **Haftanın günleri saati ($m = 7$):** Modülü $m = 7$ yap ve $a = 30$ ayarla. $30 = 4 \cdot 7 + 2$ olduğundan bugünden $30$ gün sonrasının tam $2$ gün ileriye denk geldiğini doğrula.
+3. **Öklid EBOB adımlarını karşılaştır:** $m = 12$ iken $a = 42$ ve $a = 35$ değerlerini dene. $a = 42$ için sağdaki Öklid adımlarının $\text{EBOB}(42, 12) = 6$'yı iki adımda bulduğunu, $a = 35$ içinse $\text{EBOB}(35, 12) = 1$ (aralarında asal!) çıktığını gözlemle.
+
+<ModularClockSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$a$ sayısı ne kadar büyürse büyüsün, $m$ modülündeki konumu yalnızca $\{0, 1, \dots, m-1\}$ kadranındaki tek bir noktadır. Öklid algoritması ise her adımda bölme kalanına geçerek $\text{EBOB}(a, m)$ değerini hızla ortaya çıkarır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Fermat'nın Küçük Teoremi ve Euler $\varphi$ fonksiyonu">
+$p$ bir **asal sayı** ve $a$ sayısı $p$'ye bölünmeyen bir tam sayı ($\text{EBOB}(a, p) = 1$) ise, Pierre de Fermat'nın 1640'ta keşfettiği **Fermat'nın Küçük Teoremi** şu mucizeyi söyler:
+$$
+a^{p-1} \equiv 1 \pmod p
+$$
+Örneğin $p = 7$ asal olduğundan $2^6 = 64 \equiv 1 \pmod 7$ ve $3^6 = 729 \equiv 1 \pmod 7$ hemen garanti altına alınır! Leonhard Euler bu teoremi asal olmayan modüllere genelleştirerek $a^{\varphi(m)} \equiv 1 \pmod m$ teoremini kanıtladı; bugün internetteki tüm HTTPS ve RSA şifreleme protokolleri tam olarak bu Euler–Fermat denkliğinin üzerinde çalışır!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Öklid algoritması ve EBOB–EKOK bağıntısı">
+$84$ ve $60$ sayılarının $\text{EBOB}$ değerini Öklid algoritmasıyla, $\text{EKOK}$ değerini ise $\text{EBOB} \cdot \text{EKOK} = a \cdot b$ bağıntısıyla bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Öklid algoritmasını uygula:**
+- $84 = 1 \cdot 60 + 24$
+- $60 = 2 \cdot 24 + 12$
+- $24 = 2 \cdot 12 + 0$
+
+Sıfırdan önceki son kalan $12$ olduğundan:
+$$
+\text{EBOB}(84, 60) = 12
+$$
+
+**2. Adım — EKOK değerini bağıntıdan çek:**
+$$
+\text{EBOB}(84, 60) \cdot \text{EKOK}(84, 60) = 84 \cdot 60
+$$
+$$
+12 \cdot \text{EKOK}(84, 60) = 84 \cdot 60 \implies \text{EKOK}(84, 60) = 84 \cdot 5 = 420
+$$
+
+**Kontrol:** $84 = 12 \cdot 7$ ve $60 = 12 \cdot 5$. $7$ ile $5$ aralarında asal olduğundan $\text{EBOB} = 12$ ve $\text{EKOK} = 12 \cdot 7 \cdot 5 = 420$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Dev kuvvetin son basamağı ve 7'ye bölümünden kalan">
+$3^{2026}$ sayısının $7$ ile bölümünden kalan kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $3^{2026}$ sayısını hesaplamak imkânsızdır ($966$ basamaklı bir sayı!). Tabanın kuvvetlerini $\bmod 7$'de inceleyip periyodu (veya $-1$'i!) yakalamalıyız.
+
+**1. Adım — $3$'ün kuvvetlerini $\bmod 7$'de incele:**
+- $3^1 \equiv 3 \pmod 7$
+- $3^2 = 9 \equiv 2 \pmod 7$
+- $3^3 \equiv 3 \cdot 2 = 6 \equiv -1 \pmod 7$ *(Harika! $-1$'i yakaladık!)*
+- $3^6 = (3^3)^2 \equiv (-1)^2 = 1 \pmod 7$ *(Fermat'nın Küçük Teoremi de $3^{7-1} = 3^6 \equiv 1$ diyordu!)*
+
+**2. Adım — $2026$ üssünü $6$'ya (veya $3$'e) göre parçala:**
+$2026 = 3 \cdot 675 + 1$ (ya da $2026 = 6 \cdot 337 + 4$). $3^3 \equiv -1$ ile gitmek çok hızlıdır:
+$$
+3^{2026} = (3^3)^{675} \cdot 3^1 \equiv (-1)^{675} \cdot 3 = (-1) \cdot 3 = -3 \pmod 7
+$$
+
+**3. Adım — Negatif kalanı pozitife çevir:**
+$-3 + 7 = 4$ olduğundan:
+$$
+3^{2026} \equiv 4 \pmod 7
+$$
+
+**Kontrol:** $6$'lık periyotla doğrulayalım: $3^{2026} = (3^6)^{337} \cdot 3^4 \equiv 1^{337} \cdot 81 \equiv 81 = 11 \cdot 7 + 4 \equiv 4 \pmod 7$. İki yol da **$4$** verdi! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bugün günlerden **Salı** olduğuna göre, $100$ gün sonra haftanın hangi günü olur?"
+  options={["Çarşamba", "Perşembe", "Cuma", "Pazar"]}
+  answer={1}
+  explanation="Hafta $7$ günde bir devreder: $100 = 14 \\cdot 7 + 2 \\implies 100 \\equiv 2 \\pmod 7$. Salı gününden $2$ gün ileri gidersek: Çarşamba ($+1$), **Perşembe** ($+2$)."
+/>
+
+<NumericQuestion
+  question="Aralarında asal iki doğal sayının $\text{EKOK}$ değeri $72$ ve sayılardan biri $8$ olduğuna göre, diğer sayı kaçtır?"
+  answer={9}
+  tolerance={0.01}
+  unit=""
+  hint="Aralarında asal iki sayının $\text{EBOB}$'u $1$'dir; dolayısıyla $\text{EKOK}(a, b) = a \cdot b$."
+  explanation="$\text{EBOB}(8, b) = 1 \implies 8 \cdot b = 72 \implies b = 9$."
+/>
+
+<NumericQuestion
+  question="$7^{100}$ sayısının **birler basamağındaki** rakam (yani $\bmod 10$'daki kalanı) kaçtır?"
+  answer={1}
+  tolerance={0.01}
+  unit=""
+  hint="$7$'nin kuvvetlerinin son basamağını kontrol et: $7^1 \to 7$, $7^2 \to 9$, $7^3 \to 3$, $7^4 \to 1$."
+  explanation="$7^4 = 2401 \equiv 1 \pmod{10}$. $100 = 4 \cdot 25$ olduğundan $7^{100} = (7^4)^{25} \equiv 1^{25} = 1 \pmod{10}$."
+/>
+
+## Özet
+
+- **Öklid algoritması** ($\text{EBOB}(a, b) = \text{EBOB}(b, r)$), sayıları asal çarpanlara ayırmadan EBOB bulmanın en hızlı yoludur; iki sayı için daima **$\text{EBOB}(a,b) \cdot \text{EKOK}(a,b) = a \cdot b$** geçerlidir.
+- **Modüler aritmetik** ($a \equiv b \pmod m$), toplama, çıkarma, çarpma ve üs alma işlemlerinde büyük sayıları $m$'ye bölümünden kalanlarla değiştirme özgürlüğü verir.
+- Büyük üslerin kalanını bulurken $1$ veya $-1$ üreten periyodu yakalamak ve asal modüllerde **Fermat'nın Küçük Teoremini ($a^{p-1} \equiv 1 \pmod p$)** kullanmak işlemi saniyelere indirir.

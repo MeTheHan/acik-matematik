@@ -1,0 +1,209 @@
+---
+// İki Küme Venn Diyagramı ve İçerme-Dışlama İlkesi Simülasyonu
+---
+
+<am-venn class="widget">
+  <div class="widget-header">🔵 Simülasyon: Venn Diyagramı İşlemleri ve İçerme–Dışlama İlkesi</div>
+  <div class="widget-body">
+    <canvas aria-label="A ve B kümelerinin Venn diyagramı ve taralı işlem bölgesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-op="union">A ∪ B (Birleşim)</button>
+        <button type="button" class="btn-secondary" data-op="inter">A ∩ B (Kesişim)</button>
+        <button type="button" class="btn-secondary" data-op="diff">A \ B (Fark)</button>
+        <button type="button" class="btn-secondary" data-op="sym">A Δ B (Simetrik Fark)</button>
+        <button type="button" class="btn-secondary" data-op="comp">(A ∪ B)' (Tümleyen)</button>
+      </div>
+      <div class="control">
+        <label>s(A) <output data-for="sa" data-unit=""></output></label>
+        <input type="range" name="sa" min="4" max="20" step="1" value="12" />
+      </div>
+      <div class="control">
+        <label>s(B) <output data-for="sb" data-unit=""></output></label>
+        <input type="range" name="sb" min="4" max="20" step="1" value="10" />
+      </div>
+      <div class="control">
+        <label>s(A ∩ B) <output data-for="si" data-unit=""></output></label>
+        <input type="range" name="si" min="0" max="10" step="1" value="4" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Seçili Bölge: <b data-r="region">s(A ∪ B) = 18</b></span>
+      <span class="readout">İçerme–Dışlama: <b data-r="ie">12 + 10 − 4 = 18</b></span>
+      <span class="readout">Evrensel s(E) = <b>30</b></span>
+    </div>
+    <p class="sim-note">
+      <b>s(A ∩ B)</b> sürgüsünü artırıp azalt! Kesişim büyüdükçe ortak elemanlar iki kez sayıldığı için <b>s(A ∪ B)</b> küçülür.
+    </p>
+  </div>
+</am-venn>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type SetOp = 'union' | 'inter' | 'diff' | 'sym' | 'comp';
+
+  class AmVenn extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let op: SetOp = 'union';
+      const E_SIZE = 30;
+
+      const saIn = bindRange(this, 'sa', () => draw(), 0);
+      const sbIn = bindRange(this, 'sb', () => draw(), 0);
+      const siIn = bindRange(this, 'si', () => draw(), 0);
+      const siInput = this.querySelector<HTMLInputElement>('input[name="si"]')!;
+      const siOut = this.querySelector<HTMLOutputElement>('output[data-for="si"]')!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      const opBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-op]')];
+      opBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          op = b.dataset.op as SetOp;
+          opBtns.forEach((x) => x.classList.toggle('active', x.dataset.op === op));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const sA = Math.round(saIn());
+        const sB = Math.round(sbIn());
+        const maxI = Math.min(sA, sB);
+        siInput.max = String(maxI);
+        let sI = Math.round(siIn());
+        if (sI > maxI) {
+          sI = maxI;
+          siInput.value = String(sI);
+          if (siOut) siOut.textContent = String(sI);
+        }
+
+        const onlyA = sA - sI;
+        const onlyB = sB - sI;
+        const sU = sA + sB - sI;
+        const outside = Math.max(0, E_SIZE - sU);
+
+        // Evrensel küme dikdörtgeni
+        const pad = 16;
+        const ex = pad, ey = pad, ew = W - 2 * pad, eh = H - 2 * pad;
+        const cy = H * 0.52;
+        const r = Math.min(W * 0.22, H * 0.34);
+        const sep = r * 1.1;
+        const ax = W * 0.5 - sep / 2;
+        const bx = W * 0.5 + sep / 2;
+
+        // Evrensel kutu dolgusu
+        ctx.fillStyle = op === 'comp' ? 'rgba(59, 130, 246, 0.25)' : c.bg;
+        ctx.fillRect(ex, ey, ew, eh);
+
+        const fillCircle = (x: number, y: number, color: string) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        };
+
+        const shade = 'rgba(59, 130, 246, 0.34)';
+
+        if (op === 'union') {
+          fillCircle(ax, cy, shade);
+          fillCircle(bx, cy, shade);
+        } else if (op === 'inter') {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ax, cy, r, 0, Math.PI * 2);
+          ctx.clip();
+          fillCircle(bx, cy, shade);
+          ctx.restore();
+        } else if (op === 'diff') {
+          fillCircle(ax, cy, shade);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ax, cy, r, 0, Math.PI * 2);
+          ctx.clip();
+          fillCircle(bx, cy, c.bg);
+          ctx.restore();
+        } else if (op === 'sym') {
+          fillCircle(ax, cy, shade);
+          fillCircle(bx, cy, shade);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ax, cy, r, 0, Math.PI * 2);
+          ctx.clip();
+          fillCircle(bx, cy, c.bg);
+          ctx.restore();
+        } else if (op === 'comp') {
+          fillCircle(ax, cy, c.bg);
+          fillCircle(bx, cy, c.bg);
+        }
+
+        // Çember kenarları
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = c.primary;
+        ctx.beginPath(); ctx.arc(ax, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.strokeStyle = c.accent;
+        ctx.beginPath(); ctx.arc(bx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        // Evrensel çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ex, ey, ew, eh);
+
+        // Etiketler ve eleman sayıları
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`E (Dışarıda: ${outside})`, ex + 10, ey + 20);
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 15px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('A', ax - r * 0.65, cy - r * 0.72);
+
+        ctx.fillStyle = c.accent;
+        ctx.fillText('B', bx + r * 0.65, cy - r * 0.72);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 18px system-ui, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(onlyA), ax - r * 0.42, cy);
+        ctx.fillText(String(sI), W * 0.5, cy);
+        ctx.fillText(String(onlyB), bx + r * 0.42, cy);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillText('sadece A', ax - r * 0.42, cy + 18);
+        ctx.fillText('A ∩ B', W * 0.5, cy + 18);
+        ctx.fillText('sadece B', bx + r * 0.42, cy + 18);
+
+        const opInfo: Record<SetOp, [string, number]> = {
+          union: ['s(A ∪ B)', sU],
+          inter: ['s(A ∩ B)', sI],
+          diff: ['s(A \\ B)', onlyA],
+          sym: ['s(A Δ B)', onlyA + onlyB],
+          comp: ["s((A ∪ B)')", outside],
+        };
+        const [label, val] = opInfo[op];
+        out('region').textContent = `${label} = ${fmt(val, 0)}`;
+        out('ie').textContent = `${sA} + ${sB} − ${sI} = ${sU}`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-venn')) customElements.define('am-venn', AmVenn);
+</script>
+
+<style>
+  am-venn { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

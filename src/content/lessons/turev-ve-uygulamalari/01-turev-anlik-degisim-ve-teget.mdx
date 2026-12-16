@@ -1,0 +1,156 @@
+---
+title: "Türev: Anlık Değişim Oranı, Teğet ve Temel Kurallar"
+description: "Ortalama değişimden anlık değişime geçiş, türevin limit tanımı, teğet ve normal doğrusu denklemi, türevlenebilirlik–süreklilik ilişkisi ve temel türev kuralları."
+unit: turev-ve-uygulamalari
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Ortalama değişim oranı (kiriş eğimi) ile anlık değişim oranı (teğet eğimi / türev) arasındaki limit geçişini kavramak"
+  - "Türevlenebilirlik ile süreklilik arasındaki ilişkiyi ve sivri uç (kırılma) noktalarını ayırt etmek"
+  - "Kuvvet, toplam, çarpım ve bölüm kurallarıyla türev hesaplayıp teğet doğrusunun denklemini yazmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SecantTangentSim from '../../../components/sims/SecantTangentSim.astro';
+
+## Aracın hız göstergesi "şu an" kaç km/sa gösterdiğini nasıl bilir?
+
+İstanbul'dan Ankara'ya $450\text{ km}$ yolu $5$ saatte gittiğinde **ortalama hızın** $90\text{ km/sa}$'tir. Peki radar kamerasının flaşı tam $t = 2.$ saatte çaktığında arabanın **anlık hızı** nedir? "Tek bir anda $\Delta t = 0$, $\Delta s = 0$; öyleyse $\frac{0}{0}$ mı?" sorusu Newton ve Leibniz'i türevi icat etmeye götürdü!
+
+Anlık hızı bulmak için $h = \Delta t$ aralığını sıfır yapmaz, **sıfıra yaklaştırırız**. Geometride eğrinin iki noktasından geçen **kirişin** eğimi $\frac{f(x_0 + h) - f(x_0)}{h}$'dir. $h \to 0$ iken kiriş tek noktada dokunan **teğete** dönüşür ve bu limit $f$'nin $x_0$'daki **türevi** $f'(x_0)$ olarak tanımlanır:
+
+$$
+f'(x_0) = \lim_{h \to 0} \frac{f(x_0 + h) - f(x_0)}{h}
+$$
+
+### Türevlenebilirlik, Süreklilik ve Temel Türev Kuralları
+
+Her sürekli fonksiyon türevlenebilir mi? Hayır! $f(x) = |x|$ fonksiyonu $x = 0$'da süreklidir ama **sivri ucu** vardır: soldan eğim $-1$, sağdan $+1$ olduğu için türev **yoktur**! Öte yandan bir fonksiyon $x_0$'da **türevlenebilirse mutlaka süreklidir**.
+
+Her seferinde limit almak yerine temel türev kurallarını kullanırız:
+
+| Kural Adı | Fonksiyon | Türev Formülü | Hızlı Örnek |
+| :--- | :---: | :---: | :--- |
+| **Sabit Kuralı** | $c$ | $0$ | $(7)' = 0$ |
+| **Kuvvet Kuralı** | $x^n$ | $n \cdot x^{n-1}$ | $(x^4)' = 4x^3$, $(\sqrt{x})' = \frac{1}{2\sqrt{x}}$ |
+| **Toplam / Fark** | $f \pm g$ | $f' \pm g'$ | $(x^3 - 5x)' = 3x^2 - 5$ |
+| **Çarpım Kuralı** | $f \cdot g$ | $f'g + fg'$ | $(x \cdot e^x)' = e^x + xe^x$ |
+| **Bölüm Kuralı** | $\frac{f}{g}$ | $\frac{f'g - fg'}{g^2}$ | $\left(\frac{x}{x+1}\right)' = \frac{1}{(x+1)^2}$ |
+| **Temel Özel Türevler** | $\sin x,\; \cos x,\; e^x,\; \ln x$ | $\cos x,\; -\sin x,\; e^x,\; \frac{1}{x}$ | $(e^x)' = e^x$ (kendi türevine eşit!) |
+
+Bir $x_0$ noktasında eğriye çizilen **teğet doğrusunun** eğimi $m_T = f'(x_0)$'dır. Dolayısıyla $(x_0, f(x_0))$ noktasından geçen teğetin denklemi doğrudan $y - f(x_0) = f'(x_0)(x - x_0)$ biçiminde yazılır. Eğer teğete dik olan **normal doğrusunu** istersen eğimi $m_N = -\frac{1}{f'(x_0)}$ olur ($f'(x_0) \neq 0$).
+
+<Callout type="formul" title="Türev Tanımı, Çarpım–Bölüm ve Teğet Denklemi">
+$$
+f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h} \qquad\qquad (x^n)' = n\,x^{n-1}
+$$
+$$
+(f \cdot g)' = f'g + fg' \qquad\qquad \left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}
+$$
+$$
+\text{Teğet doğrusu: } y - f(x_0) = f'(x_0)(x - x_0)
+$$
+</Callout>
+
+<Callout type="dikkat" title="Çarpımın türevi, türevlerin çarpımı DEĞİLDİR!">
+En sık yapılan acemi hatası $(f \cdot g)' = f' \cdot g'$ yazmaktır! Hemen basit bir örnekle test et: $x^2 \cdot x^3 = x^5$ fonksiyonunun türevi $5x^4$'tür; oysa türevlerini ayrı ayrı çarparsan $(2x)(3x^2) = 6x^3$ gibi tamamen yanlış bir sonuç bulursun. Doğrusu her zaman **birincinin türevi × ikinci + birinci × ikincinin türevi**!
+</Callout>
+
+## Simülasyonla keşfet: Kirişten Teğete Limit Geçişi
+
+Aşağıdaki simülasyonda ortalama değişim oranının anlık türeve nasıl dönüştüğünü 3 adımda gözlemle:
+
+1. **Kiriş ile teğet farkını gör:** $f(x) = x^2$ seçiliyken $x_0 = 1,0$ ve $h = 1,20$ değerlerine bak. Gerçek teğet eğimi $f'(1) = 2$ iken turuncu kirişin eğimi $3,20$'dir (fark $1,20$).
+2. **$h$'yi sıfıra yaklaştır:** **`h = Δx`** sürgüsünü sola çekerek $0,02$'ye indir. Turuncu kesikli kirişin yeşil teğetle üst üste bindiğini, farkın $0,02$'ye düştüğünü ve **`✓ Kiriş = Teğet!`** rozetinin yandığını izle.
+3. **$\sin(x)$ eğrisinde dene:** **`f(x) = sin(x)`** butonuna geç, $x_0 = 0$'da $f'(0) = \cos(0) = 1$ olduğunu, $x_0 = 1,6$ ($\approx \pi/2$) civarında ise teğetin tamamen yatay ($f' \approx 0$) hale geldiğini doğrula!
+
+<SecantTangentSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$h$ küçüldükçe eğri üzerindeki $\Delta x$–$\Delta y$ üçgeni mikroskobik hale gelir ve eğrinin o minicik parçası adeta düz bir doğru gibi davranır; işte türev o "yerel doğrusallığın" eğimidir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Doğrusal yaklaşım ve Frechet türevi">
+Türevin en derin yorumu **en iyi doğrusal yaklaşım** fikridir: $f(x_0 + h) = f(x_0) + f'(x_0)h + o(h)$. Yani $x_0$ civarında $f$'yi bir doğruyla temsil etmenin en düşük hatalı yolu teğet doğrusudur. Çok değişkenli analizde bu fikir doğrudan **Jakoben matrisine (Fréchet türevine)** genişler; sayısal hesaplamada ise Newton–Raphson kök bulma yöntemi her adımda eğri yerine teğet doğrusunun kökünü kullanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Teğet doğrusunun denklemini yazma">
+$f(x) = x^3 - 2x^2 + 3x - 1$ eğrisine $x_0 = 1$ noktasından çizilen teğet doğrusunun denklemini bul.
+
+<Fragment slot="cozum">
+**1. Adım — Temas noktasının koordinatını bul:**
+$$
+f(1) = 1^3 - 2(1)^2 + 3(1) - 1 = 1 \implies \text{Nokta } (1, 1)
+$$
+
+**2. Adım — Türevi al ve $x_0 = 1$'deki eğimi hesapla:**
+$$
+f'(x) = 3x^2 - 4x + 3 \implies m_T = f'(1) = 3(1) - 4(1) + 3 = 2
+$$
+
+**3. Adım — Teğet denklemini yaz:**
+$$
+y - 1 = 2(x - 1) \implies y = 2x - 1
+$$
+**Kontrol:** $x = 1$ yazınca $y = 2(1) - 1 = 1 = f(1)$ ve doğrunun eğimi $2 = f'(1)$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Türev tanımına gizlenmiş limit ve bölüm kuralı">
+$f(x) = \frac{2x - 1}{x + 1}$ fonksiyonu için $\lim_{h \to 0} \frac{f(2 + 3h) - f(2)}{h}$ limitinin değerini hesapla.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Bu ifade uzun uzadıya yerine koyma sorusu değil, gizlenmiş bir **türev tanımıdır**! Ancak payın içinde $2 + h$ değil **$2 + 3h$** var; bu yüzden sonuç $f'(2)$ değil **$3 \cdot f'(2)$** çıkar!
+
+**1. Adım — Limiti türev cinsinden yaz:**
+$$
+\lim_{h \to 0} \frac{f(2 + 3h) - f(2)}{h} = 3 \cdot \lim_{h \to 0} \frac{f(2 + 3h) - f(2)}{3h} = 3\,f'(2)
+$$
+
+**2. Adım — Bölüm kuralıyla $f'(x)$'i bul:**
+$$
+f'(x) = \frac{2(x + 1) - (2x - 1)(1)}{(x + 1)^2} = \frac{2x + 2 - 2x + 1}{(x + 1)^2} = \frac{3}{(x + 1)^2}
+$$
+
+**3. Adım — $x = 2$ koy ve $3$ ile çarp:**
+$$
+f'(2) = \frac{3}{(2 + 1)^2} = \frac{3}{9} = \frac{1}{3} \implies 3\,f'(2) = 3 \cdot \frac{1}{3} = 1
+$$
+✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir fonksiyonun $x = a$ noktasında türevlenebilirliği ve sürekliliği hakkında hangisi her zaman doğrudur?"
+  options={["$x = a$'da sürekliyse mutlaka türevlenebilirdir", "$x = a$'da türevlenebilirse mutlaka süreklidir", "$x = a$'da limiti varsa mutlaka türevlenebilirdir", "$x = a$'da sivri uç varsa türev sıfırdır"]}
+  answer={1}
+  explanation="Türevlenebilirlik süreklilikten daha güçlü bir şarttır: bir noktada türev varsa fonksiyon o noktada kesinlikle süreklidir. Ancak $f(x) = |x|$ örneğindeki gibi sürekli olup sivri uç nedeniyle türevlenemeyen fonksiyonlar vardır."
+/>
+
+<NumericQuestion
+  question="$f(x) = 3x^3 - 4x^2 + 5x - 7$ fonksiyonu için $f'(2)$ kaçtır?"
+  answer={25}
+  tolerance={0.01}
+  unit=""
+  hint="Önce kuvvet kuralıyla $f'(x) = 9x^2 - 8x + 5$ türevini al, sonra $x = 2$ yaz."
+  explanation="$f'(2) = 9(4) - 8(2) + 5 = 36 - 16 + 5 = 25$."
+/>
+
+<NumericQuestion
+  question="$f(x) = (x^2 + 1)(2x - 3)$ fonksiyonunun $x = 1$ noktasındaki teğetinin eğimi kaçtır?"
+  answer={2}
+  tolerance={0.01}
+  unit=""
+  hint="Çarpım kuralı: $f'(x) = (2x)(2x - 3) + (x^2 + 1)(2)$."
+  explanation="$f'(1) = (2)(-1) + (2)(2) = -2 + 4 = 2$."
+/>
+
+## Özet
+
+- **Türev** $f'(x_0)$, kiriş eğiminin $h \to 0$ limitidir; fizikte **anlık değişim oranını**, geometride ise **teğet doğrusunun eğimini** verir.
+- Türevlenebilir her fonksiyon süreklidir, ancak **sivri uç** (ör. $|x|$) veya düşey teğet olan sürekli noktalarda türev yoktur.
+- Kuvvet, çarpım ($(fg)' = f'g + fg'$) ve bölüm ($\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$) kuralları, türev hesabının temel yapı taşlarıdır.

@@ -1,0 +1,152 @@
+---
+title: "Pisagor Teoremi, Özel Dik Üçgenler ve Öklid Bağıntıları"
+description: Dik üçgende Pisagor teoremi, alan ispatı, temel Pisagor üçlüleri, 30-60-90 ve 45-45-90 özel üçgenleri ile Öklid diklik bağıntıları.
+unit: ucgenler-ve-cokgenler
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Pisagor teoremini ($a^2 + b^2 = c^2$) alan eşitliği üzerinden kavramak ve tersiyle diklik kontrolü yapmak"
+  - "3-4-5, 5-12-13, 8-15-17, 7-24-25 üçlülerini ve 30-60-90, 45-45-90 üçgenlerini hızla uygulamak"
+  - "Dik üçgende hipotenüse inen yükseklik için Öklid bağıntılarını ($h^2 = p\\cdot k$, $a^2 = p\\cdot c$, $a\\cdot b = c\\cdot h$) kullanmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PythagorasProofSim from '../../../components/sims/PythagorasProofSim.astro';
+
+## Antik Mısır'ın 12 düğümlü ipinden GPS uydularına
+
+Binlerce yıl önce Nil Nehri her yıl taştığında tarla sınırları silinir, Mısırlı arazi ölçümcüleri tarlaları yeniden dikdörtgenlere ayırmak zorunda kalırdı. Ellerinde lazer metre yoktu; yalnızca eşit aralıklarla **12 düğüm** atılmış bir ip vardı. İpi $3$, $4$ ve $5$ aralık bırakacak şekilde gerip bir üçgen kurduklarında, $3$ ve $4$ birimlik kenarların buluştuğu köşe kusursuz bir **$90^\circ$** dik açı veriyordu!
+
+Bu kadim sırrın arkasında **Pisagor Teoremi** yatar. Bugün inşaat mühendisleri kolonların dikliğini kontrol ederken, oyun geliştiricileri ekran mesafesi hesaplarken ya da GPS konumu üçgenlerken hep aynı ilişkiyi kullanır: bir dik üçgende dik kenarların kareleri toplamı, hipotenüsün karesine eşittir.
+
+### Pisagor Teoremi ve Alan Yorumu
+
+Bir dik üçgende $90^\circ$'lik açının karşısındaki en uzun kenara **hipotenüs** ($c$), diğer iki kenara ise **dik kenarlar** ($a$ ve $b$) denir. Pisagor Teoremi bize sadece sayılarla ilgili bir formül değil, doğrudan **alanlarla** ilgili büyüleyici bir gerçek söyler:
+
+$$
+a^2 + b^2 = c^2
+$$
+
+Yani dik kenarlar üzerine birer kare kurarsan, bu iki karenin toplam alanı, hipotenüs üzerine kurulan büyük karenin alanına tam olarak eşittir. Üstelik bu teoremin **tersi** de doğrudur: kenar uzunlukları $a^2 + b^2 = c^2$ eşitliğini sağlayan her üçgen, $c$ kenarının karşısında mutlaka dik açıya sahiptir.
+
+Sınavlarda ve günlük problemlerde sürekli karekök almamak için en sık karşılaşılan **Pisagor üçlülerini** ve **özel açılı dik üçgenleri** refleks haline getirmek sana büyük hız kazandırır:
+
+| Özel Üçgen / Üçlü | Kenar Oranları | Kat Örnekleri | Tipik Kullanım |
+| :--- | :---: | :---: | :--- |
+| $3-4-5$ üçlüsü | $3k : 4k : 5k$ | $6-8-10$, $9-12-15$, $15-20-25$ | En yaygın tam sayılı dik üçgen |
+| $5-12-13$ üçlüsü | $5k : 12k : 13k$ | $10-24-26$ | Dikdörtgen ve eşkenar dörtgen köşegenleri |
+| $8-15-17$ ve $7-24-25$ | $8k:15k:17k$ | $16-30-34$, $14-48-50$ | Çemberde kiriş ve teğet uzunluğu |
+| $45^\circ-45^\circ-90^\circ$ | $x : x : x\sqrt{2}$ | $5 : 5 : 5\sqrt{2}$ | Karenin köşegeni, ikizkenar dik üçgen |
+| $30^\circ-60^\circ-90^\circ$ | $x : x\sqrt{3} : 2x$ | $4 : 4\sqrt{3} : 8$ | Eşkenar üçgenin yüksekliği, altıgen |
+
+### Dikten Dik İnince: Öklid Bağıntıları
+
+Bir dik üçgende $90^\circ$'lik $C$ köşesinden hipotenüse bir **$h$ yüksekliği** indirdiğinde, büyük dik üçgen kendisiyle **benzer** iki küçük dik üçgene bölünür ve hipotenüs $p$ ile $k$ parçalarına ayrılır ($c = p + k$). Benzerlik oranlarını çapraz çarptığında **Öklid Bağıntıları** doğar!
+
+Öklid'in geometrik sezgisi çok güzeldir: hipotenüs karesini $h$ hizasında aşağı doğru iki dikdörtgene böldüğünde, sol dikdörtgenin alanı ($p \cdot c$) tam $a^2$'ye, sağ dikdörtgenin alanı ($k \cdot c$) ise tam $b^2$'ye eşittir. Toplamları $p \cdot c + k \cdot c = c^2$ verir — yani Öklid bağıntıları aynı zamanda Pisagor Teoremi'nin en zarif ispatıdır!
+
+<Callout type="formul" title="Pisagor ve Öklid Bağıntıları Özet Kartı">
+Dik kenarları $a, b$, hipotenüsü $c = p + k$ ve hipotenüse ait yüksekliği $h$ olan dik üçgende:
+$$
+a^2 + b^2 = c^2 \qquad\qquad h^2 = p \cdot k
+$$
+$$
+a^2 = p \cdot c \qquad\qquad b^2 = k \cdot c \qquad\qquad a \cdot b = c \cdot h
+$$
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan iki sınav hatası!">
+Birincisi, **Öklid bağıntıları yalnızca "dikten dik indiğinde"** geçerlidir; tepe açısı $90^\circ$ değilse $h^2 = p \cdot k$ yazma! İkincisi, $3-4-5$ üçgeninde hipotenüs her zaman **en uzun kenar ($5$)** olmalıdır: dik kenarlar $3$ ve $5$ ise hipotenüs $4$ değil, $\sqrt{3^2 + 5^2} = \sqrt{34}$ olur.
+</Callout>
+
+## Simülasyonla keşfet: Pisagor ve Öklid'in Kare Alan İspatı
+
+Aşağıdaki simülasyonda $a^2 + b^2 = c^2$ ile Öklid bağıntılarının aynı alan parçalamasından doğduğunu 3 adımda gözlemle:
+
+1. **Klasik 3-4-5 dengesi:** $a = 3$, $b = 4$ iken üstteki mavi ($9$) ve turuncu ($16$) karelerin, alttaki $c^2 = 25$ karesinin sol ($p \cdot c = 9$) ve sağ ($k \cdot c = 16$) dikdörtgenlerine eşit olduğunu gör.
+2. **Öklid yüksekliği:** Aynı konumda $h = 2{,}40$, $p = 1{,}80$, $k = 3{,}20$ değerlerinden $h^2 = 5{,}76 = 1{,}80 \times 3{,}20$ eşitliğini doğrula.
+3. **İkizkenar dik üçgen:** $a = 6$, $b = 6$ yap; $p = k$ olduğunu ve $c = 6\sqrt{2} \approx 8{,}49$ çıktığını gözlemle.
+
+<PythagorasProofSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$h$ yüksekliği sadece hipotenüsü değil, $c^2$ karesini de tam olarak $a^2$ ve $b^2$ alanlarına eşit iki şeride böler. Bu yüzden $a^2 = p \cdot c$ ve $b^2 = k \cdot c$ formüllerini ezberlemek yerine "kendi tarafındaki parça çarpı tamamı" diye düşünebilirsin!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: İç çarpım uzaylarında Pisagor ve Parseval">
+Lineer cebirde Pisagor Teoremi, herhangi bir iç çarpım uzayında birbirine dik ($\langle u, v \rangle = 0$) vektörler için $\|u + v\|^2 = \|u\|^2 + \|v\|^2$ biçimine genellenir. Bu ilkenin sonsuz boyutlu Hilbert uzaylarındaki karşılığı, sinyal işlemenin temeli olan **Parseval özdeşliğini** (zaman ve frekans domenindeki toplam enerjinin eşitliğini) verir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Öklid ile kenar ve yükseklik bulma">
+$ABC$ dik üçgeninde $m(\widehat{BAC}) = 90^\circ$ ve $[AH] \perp [BC]$'dir. $|BH| = 4\text{ cm}$ ve $|HC| = 9\text{ cm}$ ise $|AH|$ ve $|AB|$ kaç santimetredir?
+
+<Fragment slot="cozum">
+**1. Adım — Yükseklik ($h^2 = p \cdot k$):**
+$$
+h^2 = 4 \cdot 9 = 36 \implies |AH| = 6\text{ cm}
+$$
+
+**2. Adım — Kenar ($a^2 = p \cdot c$):**
+Hipotenüs $c = 4 + 9 = 13\text{ cm}$ olduğundan:
+$$
+|AB|^2 = 4 \cdot 13 = 52 \implies |AB| = 2\sqrt{13}\text{ cm}
+$$
+
+**Kontrol:** $ABH$'de Pisagor: $4^2 + 6^2 = 52 = |AB|^2$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Özel üçgen ve Öklid kısayolu">
+Dik kenarları $15\text{ cm}$ ve $20\text{ cm}$ olan $ABC$ dik üçgeninde hipotenüse inen $[AH]$ yüksekliği için $||BH| - |HC||$ farkı kaç santimetredir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Önce $h$'yi bulup köklü sayılarla uğraşma; $3-4-5$ katı ve $a^2 = p \cdot c$ soruyu saniyeler içinde çözer!
+
+**1. Adım — Hipotenüs:**
+$15 = 3 \cdot 5$ ve $20 = 4 \cdot 5$ olduğundan $c = 5 \cdot 5 = 25\text{ cm}$'dir.
+
+**2. Adım — $p$ ve $k$ parçaları:**
+$$
+15^2 = p \cdot 25 \implies p = 9\text{ cm}, \qquad k = 25 - 9 = 16\text{ cm}
+$$
+
+**3. Adım — Fark:** $|16 - 9| = 7\text{ cm}$.
+
+**Kontrol:** $h = \sqrt{9 \cdot 16} = 12$ ve $15 \cdot 20 = 25 \cdot 12 = 300$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kenar uzunlukları $x$, $x + 7$ ve $x + 8$ birim olan bir dik üçgende $x$ pozitif tam sayısı kaçtır?"
+  options={["3", "5", "7", "8"]}
+  answer={1}
+  explanation="En uzun kenar hipotenüstür: $x^2 + (x+7)^2 = (x+8)^2 \implies x^2 - 2x - 15 = 0 \implies (x-5)(x+3) = 0$. Pozitif kök $x = 5$'tir (5-12-13 üçgeni)."
+/>
+
+<NumericQuestion
+  question="Bir dik üçgende hipotenüse inen yükseklik, hipotenüsü $3\text{ cm}$ ve $12\text{ cm}$'lik iki parçaya ayırıyor. Bu yükseklik kaç santimetredir?"
+  answer={6}
+  tolerance={0.05}
+  unit="cm"
+  hint="Öklid'in yükseklik bağıntısını kullan: $h^2 = p \cdot k$."
+  explanation="$h^2 = 3 \cdot 12 = 36 \implies h = 6\text{ cm}$."
+/>
+
+<NumericQuestion
+  question="Dik kenarları $6\text{ cm}$ ve $8\text{ cm}$ olan bir dik üçgenin hipotenüsüne ait yüksekliği kaç santimetredir?"
+  answer={4.8}
+  tolerance={0.05}
+  unit="cm"
+  hint="Önce $6-8-10$ üçgeninden hipotenüsü bul, sonra $a \cdot b = c \cdot h$ alan eşitliğini kullan."
+  explanation="Hipotenüs $c = 10\text{ cm}$. Alan eşitliğinden $6 \cdot 8 = 10 \cdot h \implies h = 48 / 10 = 4{,}8\text{ cm}$."
+/>
+
+## Özet
+
+- **Pisagor Teoremi** ($a^2 + b^2 = c^2$), dik kenarlar üzerindeki karelerin alan toplamının hipotenüs karesine eşit olduğunu söyler.
+- $3-4-5$, $5-12-13$, $8-15-17$, $7-24-25$ üçlüleri ile $30^\circ-60^\circ-90^\circ$ ve $45^\circ-45^\circ-90^\circ$ üçgenleri işlem hızını katlar.
+- Dik köşeden hipotenüse dik inildiğinde **Öklid bağıntıları** ($h^2 = p \cdot k$, $a^2 = p \cdot c$, $b^2 = k \cdot c$, $a \cdot b = c \cdot h$) daima geçerlidir.

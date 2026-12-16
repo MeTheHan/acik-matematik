@@ -1,0 +1,278 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Matematik Araçları & Çözücü" description="Derece–radyan, taban dönüştürücü, asal çarpan ve 2. derece denklem, doğru eğimi, kombinasyon, 2×2 matris çözücü.">
+  <div class="container">
+    <h1>🧮 Matematik Araçları ve Dönüştürücüler</h1>
+    <p class="lead">Sınav ve ödevlerde en çok kullanılan matematik dönüşümleri ve adım adım problem çözücüleri — hepsi tek sayfada.</p>
+
+    <div class="conv-grid">
+      <section class="card conv">
+        <h2>📐 Açı Dönüştürücü</h2>
+        <div class="field"><label>Derece (°)</label><input type="number" step="any" data-g="ang" data-k="deg" value="180" /></div>
+        <div class="field"><label>Radyan (rad)</label><input type="number" step="any" data-g="ang" data-k="rad" value="3.14159" /></div>
+        <div class="field"><label>Grad (gon)</label><input type="number" step="any" data-g="ang" data-k="grad" value="200" /></div>
+      </section>
+
+      <section class="card conv">
+        <h2>💻 Sayı Tabanı Dönüştürücü</h2>
+        <div class="field"><label>Onluk (10)</label><input type="text" id="base-10" value="42" /></div>
+        <div class="field"><label>İkilik (2)</label><input type="text" id="base-2" value="101010" /></div>
+        <div class="field"><label>Onaltılık (16)</label><input type="text" id="base-16" value="2A" /></div>
+      </section>
+
+      <section class="card conv">
+        <h2>🧭 Kartezyen ↔ Kutupsal</h2>
+        <div class="field"><label>x koordinatı</label><input type="number" step="any" id="pol-x" value="3" /></div>
+        <div class="field"><label>y koordinatı</label><input type="number" step="any" id="pol-y" value="4" /></div>
+        <div class="out-box" id="pol-out">r = 5 · θ = 53,13° (0,93 rad)</div>
+      </section>
+
+      <section class="card conv">
+        <h2>🔢 Asal Çarpanlara Ayırıcı</h2>
+        <div class="field"><label>Pozitif Tam Sayı (N)</label><input type="number" min="2" max="10000000" step="1" id="pf-n" value="360" /></div>
+        <div class="out-box" id="pf-out">360 = 2³ × 3² × 5 (Asal değil)</div>
+      </section>
+
+      <section class="card conv">
+        <h2>🪵 Logaritma Hesaplayıcı</h2>
+        <div class="field"><label>Taban (a)</label><input type="number" step="any" id="log-a" value="2" /></div>
+        <div class="field"><label>Sayı (x)</label><input type="number" step="any" id="log-x" value="32" /></div>
+        <div class="out-box" id="log-out">log₂(32) = 5,0000</div>
+      </section>
+
+      <section class="card conv">
+        <h2>📏 İki Nokta Arası Uzaklık & Orta Nokta</h2>
+        <div class="field"><label>A(x₁, y₁)</label><input type="text" id="pt-a" value="1, 2" /></div>
+        <div class="field"><label>B(x₂, y₂)</label><input type="text" id="pt-b" value="4, 6" /></div>
+        <div class="out-box" id="pt-out">|AB| = 5,00 · Orta = (2,5; 4) · Eğim m = 1,33</div>
+      </section>
+    </div>
+
+    <section class="solver-section">
+      <h2>🧠 Adım Adım Matematik Problem Çözücü</h2>
+      <p class="lead">Katsayıları gir, çözüm adımlarını ve ara formülleri anında gör.</p>
+
+      <div class="solver-grid">
+        <div class="card solver">
+          <h3>1. İkinci Derece Denklem (ax² + bx + c = 0)</h3>
+          <div class="row3">
+            <label>a <input type="number" step="any" id="q-a" value="1" /></label>
+            <label>b <input type="number" step="any" id="q-b" value="-5" /></label>
+            <label>c <input type="number" step="any" id="q-c" value="6" /></label>
+          </div>
+          <div class="steps-box" id="q-out"></div>
+        </div>
+
+        <div class="card solver">
+          <h3>2. Permütasyon & Kombinasyon</h3>
+          <div class="row2">
+            <label>n (Toplam) <input type="number" min="0" max="20" id="c-n" value="6" /></label>
+            <label>r (Seçilen) <input type="number" min="0" max="20" id="c-r" value="2" /></label>
+          </div>
+          <div class="steps-box" id="c-out"></div>
+        </div>
+
+        <div class="card solver">
+          <h3>3. 2×2 Matris Determinant & Ters Matris</h3>
+          <div class="row2">
+            <label>a <input type="number" step="any" id="m-a" value="4" /></label>
+            <label>b <input type="number" step="any" id="m-b" value="7" /></label>
+            <label>c <input type="number" step="any" id="m-c" value="2" /></label>
+            <label>d <input type="number" step="any" id="m-d" value="6" /></label>
+          </div>
+          <div class="steps-box" id="m-out"></div>
+        </div>
+
+        <div class="card solver">
+          <h3>4. Aritmetik & Geometrik Dizi Terimi</h3>
+          <div class="row3">
+            <label>a₁ <input type="number" step="any" id="s-a1" value="3" /></label>
+            <label>Fark/Oran (d/r) <input type="number" step="any" id="s-r" value="2" /></label>
+            <label>Terim No (n) <input type="number" min="1" max="30" id="s-n" value="6" /></label>
+          </div>
+          <div class="steps-box" id="s-out"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const fmt = (v: number, d = 2) => String(Number(v.toFixed(d))).replace('.', ',');
+
+  // Açı dönüştürücü
+  const angFactors: Record<string, number> = { deg: 1, rad: Math.PI / 180, grad: 10 / 9 };
+  const angInputs = [...document.querySelectorAll<HTMLInputElement>('input[data-g="ang"]')];
+  angInputs.forEach((inp) =>
+    inp.addEventListener('input', () => {
+      const val = parseFloat(inp.value);
+      if (isNaN(val)) return;
+      const deg = val / angFactors[inp.dataset.k!];
+      angInputs.forEach((o) => {
+        if (o !== inp) o.value = String(Number((deg * angFactors[o.dataset.k!]).toFixed(5)));
+      });
+    }),
+  );
+
+  // Taban dönüştürücü
+  const b10 = document.getElementById('base-10') as HTMLInputElement;
+  const b2 = document.getElementById('base-2') as HTMLInputElement;
+  const b16 = document.getElementById('base-16') as HTMLInputElement;
+  const syncBase = (src: '10' | '2' | '16') => {
+    const raw = src === '10' ? b10.value.trim() : src === '2' ? b2.value.trim() : b16.value.trim();
+    const n = parseInt(raw, Number(src));
+    if (isNaN(n) || n < 0) return;
+    if (src !== '10') b10.value = String(n);
+    if (src !== '2') b2.value = n.toString(2);
+    if (src !== '16') b16.value = n.toString(16).toUpperCase();
+  };
+  b10.addEventListener('input', () => syncBase('10'));
+  b2.addEventListener('input', () => syncBase('2'));
+  b16.addEventListener('input', () => syncBase('16'));
+
+  // Kartezyen -> Kutupsal
+  const updatePol = () => {
+    const x = parseFloat((document.getElementById('pol-x') as HTMLInputElement).value) || 0;
+    const y = parseFloat((document.getElementById('pol-y') as HTMLInputElement).value) || 0;
+    const r = Math.hypot(x, y);
+    const rad = Math.atan2(y, x);
+    const deg = (rad * 180) / Math.PI;
+    document.getElementById('pol-out')!.textContent = `r = ${fmt(r, 2)} · θ = ${fmt(deg, 2)}° (${fmt(rad, 2)} rad)`;
+  };
+  ['pol-x', 'pol-y'].forEach((id) => document.getElementById(id)!.addEventListener('input', updatePol));
+  updatePol();
+
+  // Asal çarpanlar
+  const updatePf = () => {
+    let n = Math.floor(parseFloat((document.getElementById('pf-n') as HTMLInputElement).value) || 0);
+    const out = document.getElementById('pf-out')!;
+    if (n < 2 || n > 1e7) { out.textContent = '2 ile 10.000.000 arası tam sayı gir.'; return; }
+    const orig = n;
+    const map: [number, number][] = [];
+    for (let p = 2; p * p <= n; p++) {
+      let c = 0;
+      while (n % p === 0) { n /= p; c++; }
+      if (c) map.push([p, c]);
+    }
+    if (n > 1) map.push([n, 1]);
+    const txt = map.map(([p, c]) => (c > 1 ? `${p}^${c}` : String(p))).join(' × ');
+    const isPrime = map.length === 1 && map[0][1] === 1;
+    out.textContent = `${orig} = ${txt} (${isPrime ? 'ASAL SAYI!' : 'Bileşik sayı'})`;
+  };
+  document.getElementById('pf-n')!.addEventListener('input', updatePf);
+  updatePf();
+
+  // Logaritma
+  const updateLog = () => {
+    const a = parseFloat((document.getElementById('log-a') as HTMLInputElement).value);
+    const x = parseFloat((document.getElementById('log-x') as HTMLInputElement).value);
+    const out = document.getElementById('log-out')!;
+    if (!(a > 0 && a !== 1 && x > 0)) { out.textContent = 'Tanımsız: a > 0, a ≠ 1 ve x > 0 olmalı.'; return; }
+    out.textContent = `log_${fmt(a, 2)}(${fmt(x, 2)}) = ${fmt(Math.log(x) / Math.log(a), 4)}`;
+  };
+  ['log-a', 'log-x'].forEach((id) => document.getElementById(id)!.addEventListener('input', updateLog));
+  updateLog();
+
+  // İki nokta
+  const updatePt = () => {
+    const pa = (document.getElementById('pt-a') as HTMLInputElement).value.split(',').map(Number);
+    const pb = (document.getElementById('pt-b') as HTMLInputElement).value.split(',').map(Number);
+    const out = document.getElementById('pt-out')!;
+    if (pa.length < 2 || pb.length < 2 || pa.some(isNaN) || pb.some(isNaN)) { out.textContent = 'Örnek biçim: 1, 2'; return; }
+    const d = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+    const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
+    const slope = pb[0] === pa[0] ? 'Tanımsız (Düşey)' : fmt((pb[1] - pa[1]) / (pb[0] - pa[0]), 2);
+    out.textContent = `|AB| = ${fmt(d, 2)} · Orta = (${fmt(mx, 1)}; ${fmt(my, 1)}) · Eğim m = ${slope}`;
+  };
+  ['pt-a', 'pt-b'].forEach((id) => document.getElementById(id)!.addEventListener('input', updatePt));
+  updatePt();
+
+  // 1. İkinci derece denklem
+  const solveQ = () => {
+    const a = parseFloat((document.getElementById('q-a') as HTMLInputElement).value) || 0;
+    const b = parseFloat((document.getElementById('q-b') as HTMLInputElement).value) || 0;
+    const c = parseFloat((document.getElementById('q-c') as HTMLInputElement).value) || 0;
+    const out = document.getElementById('q-out')!;
+    if (a === 0) { out.innerHTML = 'a ≠ 0 olmalıdır (doğrusal denklem).'; return; }
+    const disc = b * b - 4 * a * c;
+    const vx = -b / (2 * a), vy = a * vx * vx + b * vx + c;
+    let roots = '';
+    if (disc > 0) {
+      const x1 = (-b + Math.sqrt(disc)) / (2 * a);
+      const x2 = (-b - Math.sqrt(disc)) / (2 * a);
+      roots = `İki reel kök: <b>x₁ = ${fmt(x1, 3)}</b>, <b>x₂ = ${fmt(x2, 3)}</b>`;
+    } else if (disc === 0) {
+      roots = `Çift katlı tek reel kök: <b>x₁ = x₂ = ${fmt(vx, 3)}</b>`;
+    } else {
+      const im = Math.sqrt(-disc) / (2 * Math.abs(a));
+      roots = `Karmaşık eşlenik kökler: <b>${fmt(vx, 2)} ± ${fmt(im, 2)}i</b>`;
+    }
+    out.innerHTML = `1. Diskriminant: Δ = b² − 4ac = <b>${fmt(disc, 2)}</b><br>2. ${roots}<br>3. Tepe noktası: T(${fmt(vx, 2)}; ${fmt(vy, 2)})`;
+  };
+  ['q-a', 'q-b', 'q-c'].forEach((id) => document.getElementById(id)!.addEventListener('input', solveQ));
+  solveQ();
+
+  // 2. Permütasyon & Kombinasyon
+  const fact = (n: number) => { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+  const solveC = () => {
+    const n = Math.floor(parseFloat((document.getElementById('c-n') as HTMLInputElement).value) || 0);
+    const r = Math.floor(parseFloat((document.getElementById('c-r') as HTMLInputElement).value) || 0);
+    const out = document.getElementById('c-out')!;
+    if (n < 0 || r < 0 || r > n || n > 20) { out.innerHTML = '0 ≤ r ≤ n ≤ 20 olmalıdır.'; return; }
+    const P = fact(n) / fact(n - r);
+    const C = P / fact(r);
+    out.innerHTML = `1. Permütasyon P(${n}, ${r}) = ${n}! / ${n - r}! = <b>${P.toLocaleString('tr-TR')}</b><br>2. Kombinasyon C(${n}, ${r}) = P / ${r}! = <b>${C.toLocaleString('tr-TR')}</b>`;
+  };
+  ['c-n', 'c-r'].forEach((id) => document.getElementById(id)!.addEventListener('input', solveC));
+  solveC();
+
+  // 3. 2x2 Matris
+  const solveM = () => {
+    const a = parseFloat((document.getElementById('m-a') as HTMLInputElement).value) || 0;
+    const b = parseFloat((document.getElementById('m-b') as HTMLInputElement).value) || 0;
+    const c = parseFloat((document.getElementById('m-c') as HTMLInputElement).value) || 0;
+    const d = parseFloat((document.getElementById('m-d') as HTMLInputElement).value) || 0;
+    const det = a * d - b * c;
+    const out = document.getElementById('m-out')!;
+    if (det === 0) {
+      out.innerHTML = `1. det(A) = ad − bc = <b>0</b><br>2. Matris tekildir (<b>tersi yoktur</b>).`;
+    } else {
+      out.innerHTML = `1. det(A) = (${fmt(a, 1)})(${fmt(d, 1)}) − (${fmt(b, 1)})(${fmt(c, 1)}) = <b>${fmt(det, 2)}</b><br>2. A⁻¹ = [${fmt(d / det, 2)}, ${fmt(-b / det, 2)} ; ${fmt(-c / det, 2)}, ${fmt(a / det, 2)}]`;
+    }
+  };
+  ['m-a', 'm-b', 'm-c', 'm-d'].forEach((id) => document.getElementById(id)!.addEventListener('input', solveM));
+  solveM();
+
+  // 4. Dizi
+  const solveS = () => {
+    const a1 = parseFloat((document.getElementById('s-a1') as HTMLInputElement).value) || 0;
+    const r = parseFloat((document.getElementById('s-r') as HTMLInputElement).value) || 0;
+    const n = Math.max(1, Math.floor(parseFloat((document.getElementById('s-n') as HTMLInputElement).value) || 1));
+    const anA = a1 + (n - 1) * r;
+    const snA = (n * (a1 + anA)) / 2;
+    const anG = a1 * Math.pow(r, n - 1);
+    const snG = r === 1 ? a1 * n : (a1 * (Math.pow(r, n) - 1)) / (r - 1);
+    document.getElementById('s-out')!.innerHTML =
+      `1. Aritmetik (d=${fmt(r, 1)}): a_${n} = <b>${fmt(anA, 2)}</b> · S_${n} = <b>${fmt(snA, 2)}</b><br>` +
+      `2. Geometrik (r=${fmt(r, 1)}): a_${n} = <b>${fmt(anG, 2)}</b> · S_${n} = <b>${fmt(snG, 2)}</b>`;
+  };
+  ['s-a1', 's-r', 's-n'].forEach((id) => document.getElementById(id)!.addEventListener('input', solveS));
+  solveS();
+</script>
+
+<style>
+  .conv-grid, .solver-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .conv, .solver { padding: 1.2rem; }
+  .conv h2, .solver h3 { margin: 0 0 0.8rem; font-size: 1.05rem; }
+  .field { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .field label { font-size: 0.9rem; color: var(--text-muted); }
+  .field input, .row2 input, .row3 input { width: 120px; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  .row2, .row3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 0.7rem; }
+  .row3 { grid-template-columns: repeat(3, 1fr); }
+  .row2 label, .row3 label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--text-muted); }
+  .row2 input, .row3 input { width: 100%; }
+  .out-box, .steps-box { margin-top: 0.6rem; padding: 0.65rem 0.85rem; border-radius: 10px; background: var(--primary-soft); color: var(--text); font-size: 0.9rem; line-height: 1.55; }
+  .solver-section { margin-top: 2.5rem; }
+</style>

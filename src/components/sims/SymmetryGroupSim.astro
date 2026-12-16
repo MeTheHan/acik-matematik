@@ -1,0 +1,362 @@
+---
+// Dihedral Simetri Grubu D3 Simülasyonu: Eşkenar Üçgenin 6 Simetrisi (r·s ≠ s·r)
+---
+
+<am-group class="widget">
+  <div class="widget-header">🔺 Simülasyon: Eşkenar Üçgenin Simetri Grubu D₃ (r · s ≠ s · r)</div>
+  <div class="widget-body">
+    <canvas aria-label="Eşkenar üçgenin D3 dihedral simetri grubu etkileşimli görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Grup işlemleri">
+        <button type="button" class="btn-secondary" data-op="r">r: 120° Döndür</button>
+        <button type="button" class="btn-secondary" data-op="s">s: Yansıt</button>
+        <button type="button" class="btn-secondary" data-op="reset">Sıfırla (e)</button>
+      </div>
+      <div class="control btn-row" role="group" aria-label="Değişme özelliği testi">
+        <button type="button" class="btn-secondary" data-demo="rs">Demo: Önce s, sonra r (r·s)</button>
+        <button type="button" class="btn-secondary" data-demo="sr">Demo: Önce r, sonra s (s·r)</button>
+      </div>
+      <div class="control">
+        <label>Animasyon hızı <output data-for="speed" data-unit="×"></output></label>
+        <input type="range" name="speed" min="0.5" max="2" step="0.5" value="1" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Grup Elemanı: <b data-r="elem">e</b></span>
+      <span class="readout">Köşeler (Üst, Sol, Sağ): <b data-r="perm">(1, 2, 3)</b></span>
+      <span class="readout">İşlem Geçmişi: <b data-r="hist">e</b></span>
+    </div>
+    <p class="sim-note">
+      <b>r</b> üçgeni saat yönünün tersine 120° döndürür, <b>s</b> ise dikey eksene göre yansıtır.
+      İşlem geçmişi fonksiyon bileşkesi gibi <b>sağdan sola</b> okunur: önce <b>s</b> sonra <b>r</b> basmak <b>r · s</b> elemanını verir.
+    </p>
+  </div>
+</am-group>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface ElemInfo {
+    name: string;
+    desc: string;
+    perm: [number, number, number]; // [Üst, Sol Alt, Sağ Alt]
+  }
+
+  const D3_ELEMENTS: ElemInfo[] = [
+    { name: 'e', desc: 'Birim eleman (0°)', perm: [1, 2, 3] },
+    { name: 'r', desc: '120° döndürme', perm: [3, 1, 2] },
+    { name: 'r²', desc: '240° döndürme', perm: [2, 3, 1] },
+    { name: 's', desc: 'Dikey yansıma', perm: [1, 3, 2] },
+    { name: 'rs', desc: 'Önce s, sonra r', perm: [2, 1, 3] },
+    { name: 'r²s', desc: 'Önce r, sonra s (= s·r)', perm: [3, 2, 1] },
+  ];
+
+  // Sabit 3 köşe konumu (birim çemberde): 0=Üst (-90°), 1=Sol Alt (150°), 2=Sağ Alt (30°)
+  const SLOT_ANGLES = [-Math.PI / 2, (5 * Math.PI) / 6, Math.PI / 6];
+
+  class AmGroup extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const speedIn = bindRange(this, 'speed', () => {}, 1);
+
+      let state: [number, number, number] = [1, 2, 3];
+      let history: string[] = [];
+      let animating = false;
+      let animOp: 'r' | 's' | null = null;
+      let animStart = 0;
+      let animDur = 360;
+      let animFrom: [number, number, number] = [1, 2, 3];
+      let queue: ('r' | 's')[] = [];
+
+      let cv = fitCanvas(canvas, 0.52);
+
+      const findElement = (p: [number, number, number]): ElemInfo =>
+        D3_ELEMENTS.find((el) => el.perm[0] === p[0] && el.perm[1] === p[1] && el.perm[2] === p[2]) || D3_ELEMENTS[0];
+
+      const applyOpImmediate = (p: [number, number, number], op: 'r' | 's'): [number, number, number] => {
+        if (op === 'r') return [p[2], p[0], p[1]]; // CCW 120°: Üst->Sol, Sol->Sağ, Sağ->Üst
+        return [p[0], p[2], p[1]]; // Dikey yansıma: Sol <-> Sağ
+      };
+
+      const updateReadouts = () => {
+        const el = findElement(state);
+        out('elem').textContent = `${el.name} (${el.desc})`;
+        out('perm').textContent = `(${state[0]}, ${state[1]}, ${state[2]})`;
+        if (history.length === 0) {
+          out('hist').textContent = 'e';
+        } else {
+          // Sağdan sola bileşke gösterimi (son yapılan işlem en solda)
+          const shown = history.slice(-6).reverse().join(' · ');
+          out('hist').textContent = (history.length > 6 ? '… · ' : '') + shown;
+        }
+      };
+
+      const startNext = () => {
+        if (animating || queue.length === 0) return;
+        const nextOp = queue.shift()!;
+        animating = true;
+        animOp = nextOp;
+        animFrom = [...state] as [number, number, number];
+        animStart = performance.now();
+        animDur = Math.round(380 / Math.max(0.5, speedIn()));
+        requestAnimationFrame(tick);
+      };
+
+      const tick = (now: number) => {
+        const tRaw = (now - animStart) / animDur;
+        if (tRaw >= 1) {
+          state = applyOpImmediate(animFrom, animOp!);
+          history.push(animOp!);
+          animating = false;
+          animOp = null;
+          updateReadouts();
+          draw(0);
+          startNext();
+        } else {
+          // Yumuşak cubic ease-in-out
+          const t = tRaw < 0.5 ? 4 * tRaw * tRaw * tRaw : 1 - Math.pow(-2 * tRaw + 2, 3) / 2;
+          draw(t);
+          requestAnimationFrame(tick);
+        }
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-op]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const op = btn.dataset.op;
+          if (op === 'reset') {
+            queue = [];
+            animating = false;
+            animOp = null;
+            state = [1, 2, 3];
+            history = [];
+            updateReadouts();
+            draw(0);
+          } else if (op === 'r' || op === 's') {
+            queue.push(op);
+            startNext();
+          }
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-demo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          queue = [];
+          animating = false;
+          animOp = null;
+          state = [1, 2, 3];
+          history = [];
+          updateReadouts();
+          draw(0);
+          if (btn.dataset.demo === 'rs') {
+            // r·s = önce s, sonra r
+            queue.push('s', 'r');
+          } else {
+            // s·r = önce r, sonra s
+            queue.push('r', 's');
+          }
+          startNext();
+        });
+      });
+
+      const draw = (animT: number) => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sol panel: üçgen; Sağ panel: D3 tablosu ve bilgi
+        const splitX = Math.round(W * 0.52);
+        const cx = Math.round(splitX * 0.5);
+        const cy = Math.round(H * 0.54);
+        const R = Math.min(splitX * 0.34, H * 0.36);
+
+        // Arka plan kutuları
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(8, 8, splitX - 16, H - 16, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(splitX + 4, 8, W - splitX - 12, H - 16, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Dikey yansıma ekseni (s ekseni)
+        ctx.save();
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - R - 26);
+        ctx.lineTo(cx, cy + R * 0.72 + 22);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('s ekseni', cx + 6, cy - R - 18);
+        ctx.restore();
+
+        // Sabit konum etiketleri
+        const slotLabels = ['Üst', 'Sol', 'Sağ'];
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < 3; i++) {
+          const ang = SLOT_ANGLES[i];
+          const lx = cx + Math.cos(ang) * (R + 28);
+          const ly = cy + Math.sin(ang) * (R + 22);
+          ctx.fillText(slotLabels[i], lx, ly);
+        }
+
+        // Köşe koordinatlarını hesapla (animasyon varsa ara konum)
+        const baseState = animating ? animFrom : state;
+        const pts: { x: number; y: number; label: number }[] = [];
+        for (let slot = 0; slot < 3; slot++) {
+          const baseAng = SLOT_ANGLES[slot];
+          let x = Math.cos(baseAng) * R;
+          let y = Math.sin(baseAng) * R;
+          if (animating && animOp === 'r') {
+            // Saat yönünün tersi (+120° matematikte, canvas'ta y aşağı olduğundan -120°!)
+            // Wait: Canvas'ta Üst = -90°, Sol Alt = +150° (-210°). -90° - 120° = -210° = +150°!
+            const rot = -animT * ((2 * Math.PI) / 3);
+            const rx = x * Math.cos(rot) - y * Math.sin(rot);
+            const ry = x * Math.sin(rot) + y * Math.cos(rot);
+            x = rx;
+            y = ry;
+          } else if (animating && animOp === 's') {
+            // Dikey eksen etrafında 3B yatay çevirme efekti: x * cos(pi * t)
+            x = x * Math.cos(Math.PI * animT);
+          }
+          pts.push({ x: cx + x, y: cy + y, label: baseState[slot] });
+        }
+
+        // Üçgen dolgusu ve kenarları
+        ctx.fillStyle = c.primary + '1f';
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.lineTo(pts[2].x, pts[2].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Merkez yön oku (120° CCW ipucu)
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 16, -0.3, -Math.PI * 1.15, true);
+        ctx.stroke();
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('r', cx, cy + 1);
+
+        // Renkli köşe daireleri (1: kırmızı, 2: mavi, 3: yeşil)
+        const vColors: Record<number, string> = {
+          1: c.danger,
+          2: c.primary,
+          3: c.success,
+        };
+        for (const pt of pts) {
+          ctx.fillStyle = vColors[pt.label];
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(pt.label), pt.x, pt.y + 0.5);
+        }
+
+        // Sağ panel: D3'ün 6 elemanı ve aktif durum
+        const rx0 = splitX + 18;
+        const rw = W - splitX - 38;
+        const activeEl = findElement(state);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('D₃ Grubunun 6 Elemanı', rx0, 20);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText(`Aktif: ${activeEl.name} — ${activeEl.desc}`, rx0, 38);
+
+        // 2 sütun x 3 satır kart ızgarası
+        const cols = 2;
+        const gap = 8;
+        const cardW = (rw - gap) / cols;
+        const gridTop = 62;
+        const cardH = Math.min(44, (H - gridTop - 52) / 3 - gap);
+
+        D3_ELEMENTS.forEach((el, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const bx = rx0 + col * (cardW + gap);
+          const by = gridTop + row * (cardH + gap);
+          const isAct = el.name === activeEl.name;
+
+          ctx.fillStyle = isAct ? c.primary : c.bg;
+          ctx.strokeStyle = isAct ? c.primary : c.border;
+          ctx.lineWidth = isAct ? 2 : 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, cardW, cardH, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isAct ? '#ffffff' : c.text;
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(el.name, bx + 10, by + cardH * 0.38);
+
+          ctx.fillStyle = isAct ? 'rgba(255,255,255,0.88)' : c.muted;
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.fillText(`(${el.perm.join(',')})`, bx + 10, by + cardH * 0.74);
+        });
+
+        // Alt bilgi kutusu: r·s ≠ s·r hatırlatması
+        const noteY = H - 36;
+        ctx.fillStyle = activeEl.name === 'rs' || activeEl.name === 'r²s' ? c.accent : c.muted;
+        ctx.font = 'bold 11.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          `r·s = (2,1,3)  ≠  s·r = r²s = (3,2,1)  |  |D₃| = ${fmt(6, 0)}`,
+          rx0,
+          noteY,
+        );
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw(0);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', () => draw(0));
+      updateReadouts();
+      draw(0);
+    }
+  }
+
+  if (!customElements.get('am-group')) customElements.define('am-group', AmGroup);
+</script>
+
+<style>
+  am-group { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

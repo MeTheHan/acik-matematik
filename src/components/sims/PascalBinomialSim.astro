@@ -1,0 +1,243 @@
+---
+// Pascal Üçgeni ve Binom Açılımı Simülasyonu
+---
+
+<am-pascal class="widget">
+  <div class="widget-header">🔺 Simülasyon: Pascal Üçgeni, Üst Komşu Okları ve (a + b)ⁿ Açılımı</div>
+  <div class="widget-body">
+    <canvas aria-label="Pascal üçgeni satır vurgusu, üst komşu toplam okları ve binom açılımı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Satır (kuvvet) n <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="0" max="7" step="1" value="4" />
+      </div>
+      <div class="control">
+        <label>Vurgulanan terim indeksi k <output data-for="k" data-unit=""></output></label>
+        <input type="range" name="k" min="0" max="7" step="1" value="2" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Seçili Hücre: <b data-r="cell">C(4, 2) = 6</b></span>
+      <span class="readout">Pascal Kuralı: <b data-r="rule">3 + 3 = 6</b></span>
+      <span class="readout">Satır Toplamı (2ⁿ): <b data-r="sum">16</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgüleri kaydır veya üçgendeki herhangi bir sayıya tıkla! Turuncu oklar, her iç sayının tam üstündeki iki komşusunun toplamı olduğunu (<b>C(n−1, k−1) + C(n−1, k) = C(n, k)</b>) gösterir. Alt kısımda o satırın <b>(a + b)ⁿ</b> binom açılımı belirir.
+    </p>
+  </div>
+</am-pascal>
+
+<script>
+  import { fitCanvas, bindRange, themeColors } from '../../scripts/canvas';
+
+  const SUP = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷'];
+
+  function buildPascal(maxN: number): number[][] {
+    const tri: number[][] = [];
+    for (let n = 0; n <= maxN; n++) {
+      const row: number[] = [];
+      for (let k = 0; k <= n; k++) {
+        if (k === 0 || k === n) row.push(1);
+        else row.push(tri[n - 1][k - 1] + tri[n - 1][k]);
+      }
+      tri.push(row);
+    }
+    return tri;
+  }
+
+  function formatTerm(coeff: number, aPow: number, bPow: number): string {
+    const cStr = coeff === 1 && (aPow > 0 || bPow > 0) ? '' : String(coeff);
+    const aStr = aPow === 0 ? '' : aPow === 1 ? 'a' : `a${SUP[aPow]}`;
+    const bStr = bPow === 0 ? '' : bPow === 1 ? 'b' : `b${SUP[bPow]}`;
+    return `${cStr}${aStr}${bStr}`;
+  }
+
+  class AmPascal extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const nInput = this.querySelector<HTMLInputElement>('input[name="n"]')!;
+      const kInput = this.querySelector<HTMLInputElement>('input[name="k"]')!;
+
+      const nIn = bindRange(this, 'n', () => draw(), 0);
+      const kIn = bindRange(this, 'k', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.62);
+
+      const MAX_N = 7;
+      const tri = buildPascal(MAX_N);
+      let nodePos: { n: number; k: number; x: number; y: number; r: number }[] = [];
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        for (const nd of nodePos) {
+          if (Math.hypot(mx - nd.x, my - nd.y) <= nd.r + 4) {
+            nInput.value = String(nd.n);
+            kInput.value = String(nd.k);
+            nInput.dispatchEvent(new Event('input'));
+            kInput.dispatchEvent(new Event('input'));
+            break;
+          }
+        }
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const selN = Math.round(nIn());
+        const selK = Math.min(Math.round(kIn()), selN);
+
+        const topPad = 24;
+        const bottomReserve = 58;
+        const availH = H - topPad - bottomReserve;
+        const rowStep = availH / (MAX_N + 1);
+        const colStep = Math.min(54, (W - 96) / (MAX_N + 1));
+        const nodeR = Math.min(16, rowStep * 0.41, colStep * 0.42);
+
+        nodePos = [];
+        const posOf = (n: number, k: number) => ({
+          x: W / 2 + (k - n / 2) * colStep,
+          y: topPad + n * rowStep + nodeR,
+        });
+
+        // Seçili satır arka plan şeridi
+        const selRowY = topPad + selN * rowStep + nodeR;
+        ctx.fillStyle = c.primary;
+        ctx.globalAlpha = 0.09;
+        ctx.beginPath();
+        ctx.roundRect(14, selRowY - nodeR - 4, W - 28, (nodeR + 4) * 2, 10);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Satır etiketleri (sol: n=..., sağ: 2^n)
+        for (let n = 0; n <= MAX_N; n++) {
+          const y = topPad + n * rowStep + nodeR;
+          const active = n === selN;
+          ctx.fillStyle = active ? c.primary : c.muted;
+          ctx.font = active ? 'bold 11.5px system-ui, sans-serif' : '11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`n = ${n}`, 18, y);
+
+          ctx.textAlign = 'right';
+          ctx.fillText(`Σ = ${Math.pow(2, n)}`, W - 18, y);
+        }
+
+        // Üst komşu okları (Pascal özdeşliği)
+        const hasParents = selN > 0 && selK > 0 && selK < selN;
+        if (hasParents) {
+          const child = posOf(selN, selK);
+          const p1 = posOf(selN - 1, selK - 1);
+          const p2 = posOf(selN - 1, selK);
+          [p1, p2].forEach((p) => {
+            const dx = child.x - p.x;
+            const dy = child.y - p.y;
+            const dist = Math.hypot(dx, dy);
+            const sx = p.x + (dx / dist) * (nodeR + 2);
+            const sy = p.y + (dy / dist) * (nodeR + 2);
+            const ex = child.x - (dx / dist) * (nodeR + 3);
+            const ey = child.y - (dy / dist) * (nodeR + 3);
+
+            ctx.strokeStyle = c.accent;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+
+            // Ok ucu
+            const ang = Math.atan2(dy, dx);
+            ctx.fillStyle = c.accent;
+            ctx.beginPath();
+            ctx.moveTo(ex, ey);
+            ctx.lineTo(ex - 7 * Math.cos(ang - 0.45), ey - 7 * Math.sin(ang - 0.45));
+            ctx.lineTo(ex - 7 * Math.cos(ang + 0.45), ey - 7 * Math.sin(ang + 0.45));
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
+
+        // Üçgen düğümleri
+        for (let n = 0; n <= MAX_N; n++) {
+          for (let k = 0; k <= n; k++) {
+            const { x, y } = posOf(n, k);
+            nodePos.push({ n, k, x, y, r: nodeR });
+
+            const isSel = n === selN && k === selK;
+            const isParent = hasParents && n === selN - 1 && (k === selK - 1 || k === selK);
+            const isRow = n === selN;
+
+            ctx.beginPath();
+            ctx.arc(x, y, nodeR, 0, Math.PI * 2);
+            if (isSel) {
+              ctx.fillStyle = c.primary;
+              ctx.fill();
+            } else if (isParent) {
+              ctx.fillStyle = c.accent;
+              ctx.fill();
+            } else if (isRow) {
+              ctx.fillStyle = c.surface;
+              ctx.fill();
+              ctx.strokeStyle = c.primary;
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = c.surface;
+              ctx.fill();
+              ctx.strokeStyle = c.border;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = isSel || isParent ? '#ffffff' : c.text;
+            ctx.font = isSel || isParent ? 'bold 12px system-ui, sans-serif' : '11.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(tri[n][k]), x, y + 0.5);
+          }
+        }
+
+        // Alt binom açılımı kutusu
+        const boxY = H - 46;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(14, boxY, W - 28, 36, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        const terms = tri[selN].map((val, k) => formatTerm(val, selN - k, k));
+        const expText = selN === 0 ? '(a + b)⁰ = 1' : `(a + b)${SUP[selN]} = ${terms.join(' + ')}`;
+        ctx.fillStyle = c.text;
+        ctx.font = selN >= 6 ? 'bold 11.5px system-ui, sans-serif' : 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(expText, W / 2, boxY + 18);
+
+        // Readouts
+        const val = tri[selN][selK];
+        out('cell').textContent = `C(${selN}, ${selK}) = ${val}`;
+        out('rule').textContent = hasParents
+          ? `${tri[selN - 1][selK - 1]} + ${tri[selN - 1][selK]} = ${val}`
+          : 'Kenar hücresi = 1';
+        out('sum').textContent = String(Math.pow(2, selN));
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.62); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-pascal')) customElements.define('am-pascal', AmPascal);
+</script>
+
+<style>
+  am-pascal { display: block; }
+  am-pascal canvas { cursor: pointer; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

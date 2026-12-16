@@ -1,0 +1,157 @@
+---
+title: "Merkezi Eğilim, Varyans, Standart Sapma ve Çeyrekler"
+description: "Aritmetik ortalama, medyan ve tepe değer (mod) karşılaştırması; aykırı değer duyarlılığı, popülasyon ve örneklem varyansı, standart sapma ve çeyrekler açıklığı (IQR)."
+unit: olasilik-istatistik
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Ortalama, medyan ve modu hesaplayıp aykırı değer varlığında hangi ölçünün güvenilir olduğunu seçmek"
+  - "Popülasyon ve örneklem standart sapmasını hesaplamak, N yerine N-1 (Bessel düzeltmesi) farkını anlamak"
+  - "Çeyrekler açıklığı (IQR) ve 1,5·IQR kuralıyla aykırı değerleri sistematik biçimde saptamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import StatsSpreadSim from '../../../components/sims/StatsSpreadSim.astro';
+
+## Bir kafeye milyarder girerse içerideki herkes ortalama milyoner mi olur?
+
+Şöyle bir sahne hayal et: küçük bir mahalle kafesinde 9 kişi oturuyor ve her birinin cebinde ortalama $200\text{ TL}$ var. Derken kapıdan cebinde $10\text{ milyon TL}$ olan bir milyarder içeri giriyor. Bir anda kafedeki 10 kişinin **aritmetik ortalaması** $1\text{ milyon TL}$'yi aşar! Peki içerideki sıradan insanların maddi durumu gerçekten değişti mi? Elbette hayır. İşte istatistiğin ilk altın dersi burada başlar: bir veri kümesini tek bir sayıyla özetlemeye çalışırken hem **merkezin** nerede olduğuna hem de verilerin o merkez etrafında **ne kadar yayıldığına** bakmalısın.
+
+### Merkezi Eğilim Ölçüleri: Ortalama, Medyan, Mod
+
+Bir veri kümesinin "tipik" değerini anlatan üç temel ölçü vardır:
+- **Aritmetik Ortalama ($\bar{x}$ veya $\mu$):** Tüm değerlerin toplamının veri sayısına bölümüdür: $\bar{x} = \dfrac{1}{n}\sum_{i=1}^n x_i$. Fiziksel olarak sayı doğrusundaki verilerin **ağırlık merkezidir**; bu yüzden uçtaki tek bir büyük sayı bile onu kendine doğru sürükler.
+- **Medyan (Ortanca):** Veriler küçükten büyüğe sıralandığında tam ortada kalan değerdir ($n$ çiftse ortadaki iki sayının ortalamasıdır). Uç değerler ne kadar büyürse büyüsün medyan sıraya baktığı için **aykırı değerlere karşı dirençlidir**.
+- **Mod (Tepe Değer):** Veri setinde en sık tekrar eden değerdir. Özellikle kategorik verilerde (örneğin en çok satılan ayakkabı numarası) vazgeçilmezdir.
+
+| Ölçü | Ne Zaman Tercih Edilir? | Aykırı Değerden Etkilenir mi? | Örnek Kullanım |
+| :--- | :--- | :---: | :--- |
+| **Aritmetik Ortalama ($\bar{x}$)** | Simetrik, aykırı değer içermeyen sayısal veriler | **Çok etkilenir** | Sınav sınıf ortalaması, fizik ölçümü |
+| **Medyan** | Çarpık dağılımlar ve aykırı değer içeren veriler | **Dirençlidir** | Hanehalkı geliri, konut fiyatları |
+| **Mod** | Kategorik veya çok tekrarlı ayrık veriler | **Etkilenmez** | En popüler beden/renk, anket yanıtı |
+| **Standart Sapma ($\sigma, s$)** | Ortalamaya göre tipik yayılımı ölçmek | **Çok etkilenir** | Yatırım riski, üretim kalite kontrolü |
+| **Çeyrekler Açıklığı ($\text{IQR}$)** | Çarpık verilerde orta %50'nin yayılımını ölçmek | **Dirençlidir** | Kutu grafiği (boxplot), aykırı tespiti |
+
+### Yayılım Ölçüleri: Varyans, Standart Sapma ve IQR
+
+İki farklı sınıfın matematik sınav ortalaması da $70$ olabilir; ama ilk sınıfta herkes $68\text{–}72$ arasında not almışken ikinci sınıfta notlar $30$ ile $100$ arasında savrulmuş olabilir. Bu farkı yakalamak için her verinin ortalamadan sapması olan $(x_i - \bar{x})$ değerlerine bakarız. Sapmaların doğrudan toplamı daima $0$ olduğu için (pozitifler negatifleri götürür), sapmaların **karelerinin ortalamasını** alırız. Buna **varyans**, kareköküne ise **standart sapma** denir! Karekök alma işlemi birimi tekrar orijinal verinin birimine (örneğin $\text{TL}^2$'den $\text{TL}$'ye) döndürür.
+
+Eğer elindeki veriler tüm grubu (**popülasyonu**) temsil ediyorsa $N$'ye bölersin ($\sigma^2$). Eğer büyük bir kütleden çekilmiş küçük bir **örneklemle** çalışıyorsan $n - 1$'e bölersin ($s^2$). Buna **Bessel düzeltmesi** denir; çünkü örneklem ortalaması $\bar{x}$ zaten kendi verilerine olabildiğince yakın durduğu için $n$'ye bölmek gerçek yayılımı sistematik olarak olduğundan küçük tahmin eder.
+
+Dirençli bir yayılım ölçüsü gerektiğinde veriyi dört eşit parçaya bölen **çeyreklere** ($Q_1$: alt medyan, $Q_3$: üst medyan) bakarız: **$\text{IQR} = Q_3 - Q_1$**. Standart Tukey kuralına göre $Q_1 - 1{,}5\cdot\text{IQR}$ altındaki veya $Q_3 + 1{,}5\cdot\text{IQR}$ üstündeki değerler resmi olarak **aykırı değer** kabul edilir.
+
+<Callout type="formul" title="Varyans, Standart Sapma ve Aykırı Değer Formülleri">
+$$
+\sigma^2 = \frac{1}{N}\sum_{i=1}^{N}(x_i - \mu)^2 \qquad\text{(Popülasyon)} \qquad\qquad s^2 = \frac{1}{n - 1}\sum_{i=1}^{n}(x_i - \bar{x})^2 \qquad\text{(Örneklem)}
+$$
+$$
+\text{IQR} = Q_3 - Q_1 \qquad\qquad \text{Aykırı sınırlar: } \bigl[Q_1 - 1{,}5\,\text{IQR},\; Q_3 + 1{,}5\,\text{IQR}\bigr]
+$$
+</Callout>
+
+<Callout type="dikkat" title="Örneklem mi, Popülasyon mu? n - 1 tuzağına dikkat!">
+Soruda "bir sınıftaki **tüm** 5 öğrencinin notu" diyorsa popülasyon standart sapması ($\div N$) kullanılır; "bir fabrikadan rastgele seçilen **örneklem**" diyorsa örneklem standart sapması ($\div (n - 1)$) kullanılır. İkinci bir tuzak da **doğrusal dönüşümdür**: tüm verilere $+10$ eklersen ortalama $10$ artar ama standart sapma **hiç değişmez**! Tüm verileri $3$ ile çarparsan standart sapma $3$ katına, varyans ise **$3^2 = 9$ katına** çıkar.
+</Callout>
+
+## Simülasyonla keşfet: Aykırı Değerin Ortalama ve Medyana Etkisi
+
+Aşağıdaki etkileşimli sayı doğrusunda tek bir aykırı noktanın ($\text{x}_7$) istatistikleri nasıl sarstığını 3 adımda keşfet:
+
+1. **Dengeli başlangıcı gör:** **$x_7 = 28$** iken mavi ortalama ($\mu = 20$) ile yeşil medyanın ($20$) tam üst üste bindiğini ve $\mu \pm \sigma$ bandının dar kaldığını incele.
+2. **Aykırı değeri sürükle:** Sürgüyü **$x_7 = 60$** ve ardından **$x_7 = 100$** değerine çek; mavi ortalama denge üçgeninin sağa doğru nasıl fırladığını ve $\mu \pm \sigma$ bandının neredeyse tüm veriyi aşacak kadar genişlediğini gör.
+3. **Medyanın direncini doğrula:** $x_7$ değeri $28$'den $100$'e çıkarken yeşil kesikli **Medyan** çizgisinin tam $20$'de milim kıpırdamadan durduğunu fark et!
+
+<StatsSpreadSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Veri setinde uç bir değer belirdiğinde hem aritmetik ortalama hem standart sapma hızla bozulur; bu yüzden gelir dağılımı veya emlak fiyatı gibi çarpık verilerde **medyan + IQR** ikilisi gerçeği çok daha dürüst yansıtır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Neden tam olarak n - 1?">
+Matematiksel istatistikte $\mathbb{E}\!\left[\frac{1}{n}\sum (X_i - \bar{X})^2\right] = \frac{n-1}{n}\sigma^2$ olduğu cebirsel olarak gösterilebilir. Çünkü $\sum (X_i - \bar{X}) = 0$ özdeşliği sapmalar arasında bir doğrusal kısıt yaratır ve geriye yalnızca **$n - 1$ serbestlik derecesi** kalır. $n - 1$'e bölmek $s^2$'yi popülasyon varyansı $\sigma^2$ için **yansız (unbiased)** bir tahminleyici yapar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Popülasyon varyansı ve standart sapma">
+$\{4, 6, 8, 10, 12\}$ popülasyon veri kümesinin aritmetik ortalamasını, varyansını ve standart sapmasını hesapla.
+
+<Fragment slot="cozum">
+**1. Adım — Ortalamayı bul:**
+$$
+\mu = \frac{4 + 6 + 8 + 10 + 12}{5} = \frac{40}{5} = 8
+$$
+
+**2. Adım — Ortalamadan sapmaların karelerini topla:**
+Sapmalar: $-4, -2, 0, +2, +4$. Kareleri: $16, 4, 0, 4, 16$. Toplam $= 40$.
+
+**3. Adım — Popülasyon varyansı ve standart sapmayı hesapla:**
+$$
+\sigma^2 = \frac{40}{5} = 8 \implies \sigma = \sqrt{8} = 2\sqrt{2} \approx \mathbf{2{,}83}
+$$
+Kontrol: Veriler $8$'in etrafında simetrik ve $2$'şer aralıklı olduğu için $\sigma$'nın yaklaşık $2{,}8$ çıkması son derece makul. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Doğrusal dönüşüm ve varyans">
+Bir sınıftaki öğrencilerin sınav puanlarının ortalaması $\bar{x} = 55$, standart sapması ise $s = 8$'dir. Öğretmen puanları yükseltmek için herkesin notunu $1{,}2$ ile çarpıp üzerine $10$ puan ekliyor ($y_i = 1{,}2x_i + 10$). Yeni notların ortalaması ve **varyansı** kaç olur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler genellikle $+10$ eklemesinin standart sapmayı da artıracağını veya varyansın $1{,}2$ ile çarpılacağını sanır!
+
+**1. Adım — Yeni ortalama:**
+Ortalama hem çarpmadan hem toplama ötelemesinden etkilenir:
+$$
+\bar{y} = 1{,}2\bar{x} + 10 = 1{,}2(55) + 10 = 66 + 10 = \mathbf{76}
+$$
+
+**2. Adım — Yeni standart sapma ve varyans:**
+$+10$ eklemek tüm verileri sağa kaydırır ama yayılımı değiştirmez! Yalnızca $|1{,}2|$ çarpanı etkili olur:
+$$
+s_y = 1{,}2 \cdot s_x = 1{,}2 \cdot 8 = 9{,}6
+$$
+Soruda **varyans** istendiği için karesini alıyoruz:
+$$
+s_y^2 = (9{,}6)^2 = \mathbf{92{,}16} \qquad \bigl(\text{veya } 1{,}2^2 \cdot 8^2 = 1{,}44 \cdot 64 = 92{,}16\bigr)
+$$
+Kontrol: Çarpanın karesi olan $1{,}44$ ile eski varyans $64$'ün çarpımı tam $92{,}16$ verir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$\{10, 12, 14, 15, 18, 21, 95\}$ veri kümesi için aşağıdaki yorumlardan hangisi en doğrudur?"
+  options={[
+    "Aritmetik ortalama medyanın altındadır.",
+    "95 değeri aykırı değerdir ve aritmetik ortalamayı medyanın çok üstüne çeker.",
+    "95 yerine 150 yazılırsa medyan da belirgin biçimde artar.",
+    "Standart sapma aykırı değerden etkilenmediği için bu veride güvenilirdir."
+  ]}
+  answer={1}
+  explanation="Sıralı 7 verinin medyanı ortadaki $15$'tir; oysa $95$ aykırı değeri ortalamayı $26{,}4$'e fırlatır. $95$ yerine $150$ yazsan bile medyan hâlâ $15$ kalır."
+/>
+
+<NumericQuestion
+  question="$\{2, 6, 6, 10\}$ **örneklem** veri kümesinin örneklem standart sapması ($s$, yani $n - 1$'e bölerek) kaçtır? (Ondalık olarak 2 basamak yaz)"
+  answer={3.27}
+  tolerance={0.05}
+  unit=""
+  hint="$\bar{x} = 6$. Sapma kareleri toplamı $(-4)^2 + 0 + 0 + 4^2 = 32$. Örneklem için $n - 1 = 3$'e bölüp karekök al."
+  explanation="$s^2 = 32 / (4 - 1) = 32/3 \approx 10{,}67 \implies s = \sqrt{32/3} \approx 3{,}27$."
+/>
+
+<NumericQuestion
+  question="Sıralı $\{10, 14, 18, 20, 24, 30, 36, 40\}$ veri kümesinin çeyrekler açıklığı ($\text{IQR} = Q_3 - Q_1$) kaçtır?"
+  answer={17}
+  tolerance={0.1}
+  unit=""
+  hint="Alt yarı $\{10, 14, 18, 20\}$ için $Q_1 = 16$; üst yarı $\{24, 30, 36, 40\}$ için $Q_3 = 33$."
+  explanation="$Q_1 = (14 + 18)/2 = 16$ ve $Q_3 = (30 + 36)/2 = 33$ olduğundan $\text{IQR} = 33 - 16 = 17$."
+/>
+
+## Özet
+
+- **Ortalama** ağırlık merkezidir ve aykırı değerlere duyarlıdır; **medyan** ve **IQR** ise uç değerlere karşı dirençlidir.
+- **Varyans** sapmaların karelerinin ortalaması, **standart sapma** ise bunun kareköküdür; örneklem verilerinde yansızlık için $n - 1$ kullanılır.
+- Tüm verilere sabit eklemek yayılımı değiştirmez; verileri $a$ ile çarpmak standart sapmayı $|a|$, varyansı $a^2$ katına çıkarır.

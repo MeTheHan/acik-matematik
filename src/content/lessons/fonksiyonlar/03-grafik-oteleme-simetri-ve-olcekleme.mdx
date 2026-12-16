@@ -1,0 +1,159 @@
+---
+title: "Grafik Öteleme, Simetri ve Ölçekleme"
+description: f(x - h) ifadesinin grafiği neden sağa ötelediği, dikey öteleme, eksenlere göre simetri (-f(x) ve f(-x)), dikey-yatay ölçekleme ve mutlak değerli grafikler (|f(x)|).
+unit: fonksiyonlar
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - $f(x - h) + k$ dönüşümünde yatay ve dikey ötelemelerin yönlerini ezberlemeden mantığıyla açıklamak
+  - $-f(x)$ ile $f(-x)$ yansımaları ve $a \cdot f(x)$ ile $f(bx)$ ölçeklemeleri arasındaki farkı ayırt etmek
+  - $|f(x)|$ ve $f(|x|)$ mutlak değerli grafik dönüşümlerini temel grafikten hızlıca çizmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GraphTransformSim from '../../../components/sims/GraphTransformSim.astro';
+
+## Bir haritadaki pini kaydırırken $x - 2$ neden SAĞA gider?
+
+Telefonunda bir harita uygulamasında haritayı parmağınla sağa, sola, yukarı veya aşağı kaydırıp yakınlaştırdığını düşün. Matematikteki **grafik dönüşümleri** tam olarak budur: $x^2$, $|x|$, $\sqrt{x}$ veya $\sin x$ gibi sadece birkaç temel (ana) fonksiyonun şeklini bilerek, onları kaydırıp çevirip esneterek **yüzlerce farklı fonksiyonun grafiğini** tek bir tablo bile yapmadan saniyeler içinde çizebilirsin!
+
+Ama neredeyse her öğrencinin ilk başta kafasını karıştıran meşhur bir gizem vardır: $y = f(x) + 3$ grafiği **yukarı** (pozitif yöne) taşırken, $y = f(x - 2)$ ifadesindeki **eksi** işaretine rağmen grafik neden sola değil de **SAĞA** kayar?
+
+Gelin bu gizemi tek cümlede çözelim! Temel parabol $y = x^2$'nin dip noktası $x = 0$'da (çünkü $0^2 = 0$). Şimdi yeni fonksiyonumuz $y = (x - 2)^2$ olsun. Bu yeni fonksiyonun aynı "dip noktası $0$" değerini üretmesi için parantezin içinin sıfır olması gerekir: $x - 2 = 0 \implies x = +2$! Yani eski $x = 0$'daki davranış artık **$x = +2$** noktasına taşınmıştır. Özetle: **çıktıya ($y$'ye) dışarıdan yapılan işlemler gördüğün yönde çalışır; girdiye ($x$'e) parantez içinden yapılan işlemler ise sezgine ters yönde çalışır!**
+
+### Grafik Dönüşümleri Başvuru Tablosu
+
+Aşağıdaki tabloyu zihnine yerleştirdiğinde herhangi bir dönüşümü bir bakışta okuyabilirsin:
+
+| Dönüşüm | Etki Türü | Geometrik Hareket (Pozitif $h, k, a, b > 0$ için) | Örnek ($f(x) = x^2$) |
+| :--- | :--- | :--- | :--- |
+| **$f(x) + k$** | Dikey öteleme | Grafiği $k$ birim **yukarı** kaydırır ($-k$ aşağı) | $x^2 + 3$ (3 birim yukarı) |
+| **$f(x - h)$** | Yatay öteleme | Grafiği $h$ birim **sağa** kaydırır ($x + h$ sola) | $(x - 2)^2$ (2 birim sağa) |
+| **$-f(x)$** | Dikey simetri | Grafiği **$x$-eksenine göre** baş aşağı çevirir | $-x^2$ (kollar aşağı) |
+| **$f(-x)$** | Yatay simetri | Grafiği **$y$-eksenine göre** sağ–sol aynalar | $\sqrt{-x}$ (sol tarafa bakar) |
+| **$a \cdot f(x)$** | Dikey ölçekleme | $a > 1$ ise dikey **uzatır**, $0 < a < 1$ ise **basıklaştırır** | $2x^2$ (daha dar/dik) |
+| **$f(b \cdot x)$** | Yatay ölçekleme | $b > 1$ ise yatay **sıkıştırır** ($1/b$ katı), $0 < b < 1$ ise **genişletir** | $\sin(2x)$ (periyot yarıya iner) |
+| **$|f(x)|$** | Mutlak değer (dış) | $x$-ekseninin **altındaki** parçayı yukarı katlar | $|x^2 - 4|$ |
+
+### Mutlak Değerli Grafikler: $|f(x)|$ ile $f(|x|)$ Farkı
+
+Sınavların en sevdiği grafik sorusu iki kardeş dönüşüm arasındaki farktır:
+
+- **$y = |f(x)|$:** Çıktı asla negatif olamaz. Bu yüzden grafiğin $x$-ekseninin **üstündeki** kısımları aynen kalır; **altındaki** kısımları $x$-eksenine göre simetriği alınarak **yukarı katlanır** (sanki $x$-ekseni bir zeminmiş de top oradan sekiyormuş gibi!).
+- **$y = f(|x|)$:** Negatif $x$ değerleri önce mutlak değerle pozitife çevrilir. Bu yüzden grafiğin $y$-ekseninin **solundaki** eski kısmı tamamen silinir; **sağdaki** ($x \ge 0$) parça $y$-eksenine göre **sola kopyalanarak** çift bir grafik oluşturulur!
+
+<Callout type="formul" title="Genel Dönüşüm Şablonu ve Kilit Nokta Takibi">
+$$
+y = a \cdot f\big(b(x - h)\big) + k
+$$
+Temel $f(x)$ grafiği üzerindeki herhangi bir $(x_0, y_0)$ noktası, bu dönüşüm altında şu yeni noktaya taşınır:
+$$
+(x_0,\ y_0) \;\longmapsto\; \left(\frac{x_0}{b} + h,\;\; a \cdot y_0 + k\right)
+$$
+**Altın kural:** $f(2x - 6)$ gibi bir ifade gördüğünde yatay öteleme $6$ değil, $3$ birimdir! Mutlaka $x$'in katsayısını paranteze al: $f\big(2(x - 3)\big)$.
+</Callout>
+
+<Callout type="dikkat" title="Sınav tuzağı: Yatay öteleme ile yatay ölçeklemenin sırası!">
+$y = f(2x - 6)$ grafiğini çizerken öğrenci sıkça "önce $6$ birim sağa ötele, sonra $2$ kat sıkıştır" yerine "önce $2$ kat sıkıştır, sonra $6$ birim sağa ötele" hatasını yapar! $2(x - 3)$ biçiminde paranteze aldığında gerçek yatay kaymanın **$3$ birim sağa** olduğunu anında görürsün. Her zaman $x$'e sıfır yapan değeri kontrol et: $2x - 6 = 0 \implies x = 3$!
+</Callout>
+
+## Simülasyonla keşfet: $y = a \cdot f(x - h) + k$ stüdyosu
+
+Aşağıdaki grafik dönüşüm stüdyosunda temel fonksiyonları değiştirip $a, h, k$ sürgüleriyle 3 adımlı deneyi gerçekleştir:
+
+1. **Sağa kaymanın kanıtı:** **f(x) = x²** seçiliyken başlangıçta $a = 1, h = 2, k = 1$ değerlerini incele. Kesikli temel parabolün $(0; 0)$ tepe noktasının, denklemde $x - 2$ yazmasına rağmen **$(2; 1)$** noktasına (2 sağa, 1 yukarı) taşındığını yeşil okla takip et.
+2. **Baş aşağı çevirme ve daraltma:** Şimdi $a$ sürgüsünü $-2{,}0$'a çek. Parabolün kollarının **aşağı döndüğünü** ($x$-eksenine göre simetri) ve kesikli temel parabolden daha **dar/dik** hâle geldiğini gözlemle.
+3. **Farklı ana fonksiyonları dene:** **f(x) = |x|** ve **f(x) = √x** butonlarına sırayla tıkla. Kilit noktanın ($V$ köşesi ya da karekökün başlangıç ucu) hangi fonksiyonu seçersen seç tam olarak **$(h; k)$** noktasına oturduğunu doğrula!
+
+<GraphTransformSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$h$ ve $k$ değerleri fonksiyonun **konumunu** değiştirir ama şeklini bozmaz (katı hareket / öteleme). Buna karşılık $a$ katsayısı grafiğin **dikey açıklığını** ve yönünü belirler: $|a| > 1$ grafiği dikleştirir, $0 < |a| < 1$ grafiği yayvanlaştırır, $a < 0$ ise baş aşağı çevirir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Afin Dönüşümler ve Sinyal İşleme">
+Bilgisayar grafiklerinde (2D/3D oyun motorları) ve sinyal işlemede gördüğün $a \cdot f(b(x - h)) + k$ yapısı bir **afin dönüşümdür**. Elektrik–elektronik mühendisliğinde bir ses veya radyo sinyali $s(t)$ alındığında, $s(t - t_0)$ sinyalin $t_0$ saniye **gecikmesini** (zaman kayması), $s(2t)$ ise sesin **2 kat hızlı** çalınmasını (zaman sıkışması) temsil eder!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Öteleme ve yansımayla yeni kural yazma">
+$f(x) = x^2$ parabolü önce **$3$ birim sola**, sonra **$x$-eksenine göre simetriği** alınıp en son **$5$ birim yukarı** öteleniyor. Elde edilen yeni $g(x)$ fonksiyonunun kuralını ve tepe noktasını bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — $3$ birim sola ötele:**
+Sola öteleme için $x$ yerine $x + 3$ yazılır:
+$$
+f_1(x) = (x + 3)^2
+$$
+
+**2. Adım — $x$-eksenine göre simetri al:**
+Tüm fonksiyonun önüne eksi işareti gelir:
+$$
+f_2(x) = -(x + 3)^2
+$$
+
+**3. Adım — $5$ birim yukarı ötele:**
+Dışarıya $+5$ eklenir:
+$$
+g(x) = -(x + 3)^2 + 5
+$$
+
+**Kontrol:** Başlangıç tepe noktası $(0, 0)$ idi. $3$ birim sola $\to (-3, 0)$; $x$-eksenine simetri $\to (-3, 0)$; $5$ birim yukarı $\to (-3, 5)$. Gerçekten $g(-3) = 5$ en büyük değerdir! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): $|f(x)|$ grafiği ve kesişim sayısı">
+$f(x) = x^2 - 4$ fonksiyonu veriliyor. $y = |f(x)|$ grafiği ile $y = 3$ yatay doğrusunun **kaç farklı ortak noktası** vardır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $x^2 - 4 = 3$ denklemini çözüp "2 nokta var" dersen, mutlak değerin $x$-ekseni altındaki çukuru yukarı katlayarak oluşturduğu **tepeyi** tamamen kaçırmış olursun!
+
+**1. Adım — Temel grafiğin önemli noktalarını belirle:**
+$f(x) = x^2 - 4$ parabolünün tepe noktası $(0, -4)$ ve $x$-eksenini kestiği noktalar $(-2, 0)$ ile $(2, 0)$'dır.
+
+**2. Adım — $|f(x)|$ katlamasını uygula:**
+$(-2, 2)$ aralığında grafik $x$-ekseninin altındadır ve en dip noktası $y = -4$'tür. $|f(x)|$ alındığında bu çukur yukarı katlanır ve $(0, +4)$ yüksekliğinde yeni bir **tepe** oluşturur!
+
+**3. Adım — $y = 3$ doğrusuyla kesişimleri say:**
+$y = 3$ doğrusu $0 < 3 < 4$ aralığından geçtiği için:
+- Sağ dış kolda $1$ kez ($x^2 - 4 = 3 \implies x = +\sqrt{7}$),
+- Sol dış kolda $1$ kez ($x = -\sqrt{7}$),
+- Yukarı katlanan orta tepenin sağ ve sol yamacında $2$ kez ($-(x^2 - 4) = 3 \implies x^2 = 1 \implies x = \pm 1$) keser!
+
+**Sonuç:** Toplam **$4$ farklı kesişim noktası** vardır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="$y = f(x)$ grafiği $4$ birim **sağa** ve $2$ birim **aşağı** ötelendiğinde elde edilen yeni fonksiyonun denklemi aşağıdakilerden hangisidir?"
+  options={["$y = f(x + 4) - 2$", "$y = f(x - 4) - 2$", "$y = f(x - 4) + 2$", "$y = f(x + 4) + 2$"]}
+  answer={1}
+  explanation="Sağa $4$ birim öteleme içeride $x - 4$, aşağı $2$ birim öteleme dışarıda $-2$ gerektirir: $y = f(x - 4) - 2$."
+/>
+
+<NumericQuestion
+  question="$f(x) = |x - 5| + 3$ fonksiyonunun grafiğinin köşe noktasının **apsisi ($x$ koordinatı)** kaçtır?"
+  answer={5}
+  tolerance={0.02}
+  unit=""
+  hint="$|x|$ temel grafiğinin köşesi $(0, 0)$ noktasındadır; $x - 5$ bu köşeyi hangi $x$ değerine taşır?"
+  explanation="Mutlak değerin içini sıfır yapan değer $x - 5 = 0 \implies x = 5$'tir. Köşe noktası $(5, 3)$, apsisi $5$'tir."
+/>
+
+<NumericQuestion
+  question="Üzerinde $(2, 6)$ noktası bulunan $y = f(x)$ grafiğinden $g(x) = -2f(x - 3) + 1$ fonksiyonu oluşturuluyor. Bu dönüşümle $(2, 6)$ noktasının taşındığı yeni noktanın **ordinatı ($y$ koordinatı)** kaçtır?"
+  answer={-11}
+  tolerance={0.02}
+  unit=""
+  hint="Yatay öteleme $y$ değerini değiştirmez; $y_{\text{yeni}} = a \cdot y_0 + k$ formülünü kullan."
+  explanation="$x - 3 = 2 \implies x = 5$ noktasında $g(5) = -2f(2) + 1 = -2(6) + 1 = -11$."
+/>
+
+## Özet
+
+- **Dışarıda gördüğün gibi, içeride tersine:** $f(x) + k$ yukarı/aşağı, $f(x - h)$ ise $h > 0$ için **sağa** öteler.
+- **Simetri ve ölçekleme:** $-f(x)$ grafiği $x$-eksenine, $f(-x)$ ise $y$-eksenine göre aynalar; $a \cdot f(x)$ dikey, $f(bx)$ yatay ölçekleme yapar.
+- **Mutlak değer:** $|f(x)|$ alt parçayı yukarı katlar; $f(|x|)$ sol parçayı silip sağ parçayı $y$-eksenine göre sola aynalar.

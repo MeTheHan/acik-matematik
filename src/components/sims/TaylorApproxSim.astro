@@ -1,0 +1,266 @@
+---
+// Taylor Polinom Yaklaşımı Simülasyonu: sin(x), cos(x), e^x
+---
+
+<am-taylor class="widget">
+  <div class="widget-header">🌊 Simülasyon: Taylor Polinomu Yaklaşımı — Tₙ(x) vs f(x)</div>
+  <div class="widget-body">
+    <canvas aria-label="Gerçek fonksiyon eğrisi ile N. derece Taylor polinomunun karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Fonksiyon seçimi">
+        <button type="button" class="btn-secondary active" data-fn="sin">f(x) = sin(x)</button>
+        <button type="button" class="btn-secondary" data-fn="cos">f(x) = cos(x)</button>
+        <button type="button" class="btn-secondary" data-fn="exp">f(x) = eˣ</button>
+      </div>
+      <div class="control">
+        <label>Polinom derecesi N <output data-for="deg" data-unit=""></output></label>
+        <input type="range" name="deg" min="1" max="9" step="1" value="3" />
+      </div>
+      <div class="control">
+        <label>Test noktası x₀ <output data-for="x0" data-unit=""></output></label>
+        <input type="range" name="x0" min="-3" max="3" step="0.2" value="1.6" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Gerçek f(x₀) = <b data-r="exact">0,9996</b></span>
+      <span class="readout">Taylor Tₙ(x₀) = <b data-r="approx">0,9173</b></span>
+      <span class="readout">Hata |f − Tₙ| = <b data-r="err">0,0822</b></span>
+    </div>
+    <p class="sim-note">
+      Düz mavi eğri gerçek <b>f(x)</b> fonksiyonunu, kesikli turuncu eğri ise <b>x = 0</b> merkezli <b>N. derece Taylor (Maclaurin) polinomunu</b> gösterir. Dereceyi artırdıkça polinomun gerçek eğriye nasıl "yapıştığını" izle!
+    </p>
+  </div>
+</am-taylor>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type FnKey = 'sin' | 'cos' | 'exp';
+
+  function fact(n: number): number {
+    let f = 1;
+    for (let i = 2; i <= n; i++) f *= i;
+    return f;
+  }
+
+  function evalTaylor(key: FnKey, x: number, N: number): number {
+    let sum = 0;
+    if (key === 'exp') {
+      for (let k = 0; k <= N; k++) sum += Math.pow(x, k) / fact(k);
+    } else if (key === 'sin') {
+      for (let k = 1; k <= N; k += 2) {
+        const sign = ((k - 1) / 2) % 2 === 0 ? 1 : -1;
+        sum += sign * Math.pow(x, k) / fact(k);
+      }
+    } else {
+      for (let k = 0; k <= N; k += 2) {
+        const sign = (k / 2) % 2 === 0 ? 1 : -1;
+        sum += sign * Math.pow(x, k) / fact(k);
+      }
+    }
+    return sum;
+  }
+
+  function evalExact(key: FnKey, x: number): number {
+    if (key === 'sin') return Math.sin(x);
+    if (key === 'cos') return Math.cos(x);
+    return Math.exp(x);
+  }
+
+  class AmTaylor extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-fn]'));
+      let fnKey: FnKey = 'sin';
+
+      const degIn = bindRange(this, 'deg', () => draw(), 0);
+      const x0In = bindRange(this, 'x0', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.52);
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          fnKey = (b.dataset.fn as FnKey) || 'sin';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const N = Math.round(degIn());
+        const x0 = x0In();
+
+        const xMin = fnKey === 'exp' ? -3.5 : -5.5;
+        const xMax = fnKey === 'exp' ? 3.5 : 5.5;
+        const yMin = fnKey === 'exp' ? -1.5 : -2.5;
+        const yMax = fnKey === 'exp' ? 12 : 2.5;
+
+        const padL = 44, padR = 18, padT = 34, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const sy = (y: number) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // Izgara
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          const px = sx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        const yStep = fnKey === 'exp' ? 2 : 1;
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          const py = sy(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Eksenler
+        const ox = sx(0), oy = sy(0);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, oy);
+        ctx.lineTo(padL + plotW, oy);
+        ctx.moveTo(ox, padT);
+        ctx.lineTo(ox, padT + plotH);
+        ctx.stroke();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          if (gx === 0) continue;
+          ctx.fillText(String(gx), sx(gx), padT + plotH + 6);
+        }
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax; gy += yStep) {
+          if (gy === 0) continue;
+          ctx.fillText(String(gy), padL - 6, sy(gy));
+        }
+
+        // Eğriler (kırpılmış alan)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+
+        const steps = 260;
+
+        // Gerçek fonksiyon f(x)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const y = evalExact(fnKey, x);
+          const px = sx(x), py = sy(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Taylor polinomu T_N(x)
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const y = evalTaylor(fnKey, x, N);
+          if (y < yMin - 20 || y > yMax + 20) {
+            started = false;
+            continue;
+          }
+          const px = sx(x), py = sy(y);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Test noktası x0 hata çubuğu
+        const fx0 = evalExact(fnKey, x0);
+        const tx0 = evalTaylor(fnKey, x0, N);
+        const px0 = sx(x0);
+        const pyF = sy(Math.max(yMin, Math.min(yMax, fx0)));
+        const pyT = sy(Math.max(yMin, Math.min(yMax, tx0)));
+
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px0, pyF);
+        ctx.lineTo(px0, pyT);
+        ctx.stroke();
+
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(px0, pyF, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(px0, pyT, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst lejant
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const fnName = fnKey === 'sin' ? 'sin(x)' : fnKey === 'cos' ? 'cos(x)' : 'eˣ';
+        ctx.fillStyle = c.primary;
+        ctx.fillText(`— Gerçek: ${fnName}`, padL, 16);
+        ctx.fillStyle = c.accent;
+        ctx.fillText(`-- Taylor T_${N}(x)`, padL + 145, 16);
+
+        // Readout güncelleme
+        const err = Math.abs(fx0 - tx0);
+        out('exact').textContent = fmt(fx0, 4);
+        out('approx').textContent = fmt(tx0, 4);
+        const errEl = out('err');
+        errEl.textContent = err < 0.0001 ? '< 0,0001' : fmt(err, 4);
+        errEl.style.color = err < 0.02 ? 'var(--success)' : err < 0.3 ? 'var(--accent)' : 'var(--danger)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-taylor')) customElements.define('am-taylor', AmTaylor);
+</script>
+
+<style>
+  am-taylor { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

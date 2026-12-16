@@ -1,0 +1,168 @@
+---
+title: "Sayma İlkesi, Permütasyon ve Kombinasyon"
+description: Toplama ve çarpma yoluyla sayma, faktöriyel, sıralamanın önemli olduğu permütasyonlar ile sıra önemsiz kombinasyonlar arasındaki fark.
+unit: sayma-ve-olasilik
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - Toplama ("veya") ile çarpma ("ve") yoluyla sayma ilkelerini doğru durumlarda uygulamak
+  - Permütasyon $P(n,r)$ ile kombinasyon $C(n,r)$ arasındaki "sıra önemli mi?" ayrımını netleştirmek
+  - Tekrarlı permütasyon ve kısıtlı sıralama/seçme problemlerini sistematik biçimde çözmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PermCombSim from '../../../components/sims/PermCombSim.astro';
+
+## Şifre oluşturmak mı, takım seçmek mi?
+
+Sabah dolabını açtın: $3$ tişörtün ve $4$ pantolonun var. Kaç farklı kıyafet kombini yapabilirsin? Çoğumuz bunu düşünmeden $3 \times 4 = 12$ diye hesaplarız. Peki bir kulüpteki $5$ aday arasından **başkan, sekreter ve sayman** seçmek ile aynı $5$ aday arasından **eşit yetkili $3$ kişilik bir komite** seçmek arasında nasıl bir fark vardır?
+
+Birincisinde Ali'nin başkan, Zeynep'in sekreter olması ile Zeynep'in başkan, Ali'nin sekreter olması **iki farklı sonuçtur** — yani **sıra önemlidir**. İkincisinde ise komitede Ali, Zeynep ve Mert'in bulunması tek bir gruptur; isimlerini hangi sırayla yazdığın sonucu değiştirmez! İşte kombinatorik (sayma) dünyasının kalbi tam olarak bu iki soru etrafında atar.
+
+### Toplama ve Çarpma Yoluyla Sayma
+
+Saymanın iki temel direği bağlaçlarda saklıdır:
+- **Toplama İlkesi ("veya"):** Ayrık iki seçenek kümesinden yalnızca **birini** seçiyorsan seçenek sayıları **toplanır**. $3$ otobüs veya $2$ tren hattıyla okula $3 + 2 = 5$ farklı yoldan gidebilirsin.
+- **Çarpma İlkesi ("ve"):** Bir iş $k$ ardışık aşamada yapılıyor ve aşamalar sırasıyla $n_1, n_2, \dots, n_k$ farklı biçimde gerçekleşebiliyorsa toplam durum sayısı $n_1 \cdot n_2 \cdots n_k$ olur.
+
+### Permütasyon: Sıralama Önemli!
+
+$n$ farklı nesneden $r$ tanesini alıp bir sıraya dizmek istediğimizi düşün. İlk sıraya $n$ aday, ikinci sıraya kalan $n-1$ aday, ..., $r$. sıraya $n - r + 1$ aday gelebilir. Çarpma ilkesiyle elde edilen bu çarpıma **$n$'in $r$'li permütasyonu** denir:
+
+$$
+P(n, r) = n \cdot (n - 1) \cdot (n - 2) \cdots (n - r + 1) = \frac{n!}{(n - r)!}
+$$
+
+Özel olarak $n$ nesnenin tamamını yan yana dizmek $P(n, n) = n!$ farklı biçimde olur ($0! = 1$ kabul edilir). Eğer dizilen $n$ nesnenin içinde özdeş (birbirinin aynısı) elemanlar varsa — örneğin `MATEMATİK` kelimesindeki $2$ tane `M`, $2$ tane `A`, $2$ tane `T` — özdeş harflerin kendi aralarındaki yer değiştirmeleri yeni bir kelime üretmediği için tekrar sayılarının faktöriyelini böleriz (**tekrarlı permütasyon**):
+
+$$
+\frac{n!}{k_1! \cdot k_2! \cdots k_m!}
+$$
+
+### Kombinasyon: Sıra Önemsiz, Sadece Seçim!
+
+Şimdi $n$ nesneden $r$ tanesini **sırasına bakmadan** seçelim. Eğer önce permütasyonla $P(n, r)$ tane sıralı liste yazsaydık, aynı $r$ elemanın kendi içindeki **$r!$** farklı dizilişinin hepsini ayrı ayrı saymış olurduk. Bu fazlalığı temizlemek için $P(n, r)$'yi $r!$'e bölmemiz yeterlidir:
+
+$$
+C(n, r) = \binom{n}{r} = \frac{P(n, r)}{r!} = \frac{n!}{r!\,(n - r)!}
+$$
+
+Kombinasyonun çok kullanışlı bir simetri özelliği vardır: $n$ kişiden $r$ kişiyi takıma almak, geriye kalan $n - r$ kişiyi dışarıda bırakmakla birebir aynıdır; yani $\binom{n}{r} = \binom{n}{n - r}$.
+
+| Soru Tipi | Anahtar İpucu | Sıra Önemli mi? | Formül | Günlük Örnek |
+| :--- | :--- | :---: | :---: | :--- |
+| **Çarpma İlkesi** | Ardışık aşamalar ("ve") | Evet | $n_1 \cdot n_2 \cdots n_k$ | $4$ haneli PIN kodu ($10^4$) |
+| **Permütasyon** | Sıralama, kürsü, görev | **Evet** | $P(n, r) = \frac{n!}{(n-r)!}$ | $8$ koşucuda altın-gümüş-bronz |
+| **Tekrarlı Permütasyon** | Özdeş harfler / boncuklar | **Evet** | $\frac{n!}{k_1! k_2! \dots}$ | `KARA` harfleriyle anagram |
+| **Kombinasyon** | Seçme, komite, alt küme | **Hayır** | $C(n, r) = \frac{n!}{r!(n-r)!}$ | $10$ kişiden $3$'lü ekip seçme |
+
+<Callout type="formul" title="Permütasyon ve Kombinasyonun Altın Bağıntısı">
+$$
+P(n, r) = \frac{n!}{(n - r)!} \qquad\qquad C(n, r) = \binom{n}{r} = \frac{P(n, r)}{r!} = \frac{n!}{r!\,(n - r)!}
+$$
+**Hızlı kontrol özellikleri:** $\binom{n}{0} = \binom{n}{n} = 1$, $\quad \binom{n}{1} = n$, $\quad \binom{n}{r} = \binom{n}{n - r}$.
+</Callout>
+
+<Callout type="dikkat" title="En sık düşülen tuzak: Çift sayma (overcounting)!">
+"En az $1$ kızın bulunduğu $3$ kişilik ekip" sorularında önce $1$ kız seçip sonra kalan herkesten $2$ kişi daha seçmek ($C(k,1) \cdot C(n-1, 2)$) **yanlıştır**! Çünkü ekipte $2$ kız olduğunda Ayşe'yi ilk seçip Fatma'yı sonradan seçmek ile Fatma'yı ilk seçip Ayşe'yi sonradan seçmek **iki kez sayılır**. Çözüm? Ya durumları ayrık ayır ($1$ kız + $2$ kız + $3$ kız) ya da çok daha hızlı olan **tümleyen yöntemini** kullan: $\text{Tüm Ekipler} - \text{Hiç Kız Olmayan Ekipler}$!
+</Callout>
+
+## Simülasyonla keşfet: Neden $r!$ ile Bölüyoruz?
+
+Aşağıdaki simülasyonda permütasyon kutuları ile kombinasyon sadeleşmesi arasındaki bağı 3 adımda gözlemle:
+
+1. **Sıra tekrarını yakala:** Varsayılan $n = 5$, $r = 3$ ayarında sol panelin $5 \times 4 \times 3 = 60$ diziliş ürettiğini gör. Sağ panelde yalnızca `A, B, C` üçlüsünün bile $3! = 6$ farklı sıra oluşturup tek bir gruba indirgendiğini ve $60 / 6 = 10$ kombinasyon kaldığını incele.
+2. **$r = 1$ durumunda eşitlik:** Sürgüyü $r = 1$ yap. $1! = 1$ olduğu için $P(n, 1) = C(n, 1) = n$ olduğunu gör: tek bir nesnenin sırası olmaz!
+3. **Bölmenin gücünü izle:** $n = 8$, $r = 5$ seç. Permütasyonun $6\,720$'ye fırladığını ama $5! = 120$ sıra tekrarına bölününce yalnızca $56$ farklı kombinasyon kaldığını gözlemle.
+
+<PermCombSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kombinasyon formülündeki paydada duran $r!$ rastgele bir süs değildir; aynı $r$ elemanın kendi içinde kaç farklı sırada yazılabileceğini iptal ederek "sıralı listeleri" "sırasız kümelere" dönüştüren süzgeçtir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Stirling yaklaşımı ve sayma karmaşıklığı">
+Büyük $n$ değerlerinde $n!$ akıl almaz hızla büyür ($20! \approx 2{,}4 \times 10^{18}$, $52!$ deste dizilişi ise Dünya'daki atom sayısından fazladır!). İstatistiksel fizikte (Boltzmann entropisi) ve algoritma analizinde $n!$'i yönetmek için **Stirling yaklaşımı** kullanılır: $n! \approx \sqrt{2\pi n}\left(\frac{n}{e}\right)^n$. Bu yaklaşım özellikle entropi formülü $\ln(n!) \approx n\ln n - n$ hesabında vazgeçilmezdir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kısıtlı sıralama (yan yana olma şartı)">
+$3$ matematik ve $2$ fizik kitabı düz bir rafa, **fizik kitapları daima yan yana** olacak biçimde kaç farklı şekilde dizilebilir?
+
+<Fragment slot="cozum">
+**1. Adım — Yan yana olacakları paketle:**
+$2$ fizik kitabını tek bir "paket" gibi düşün. Bu paket + $3$ matematik kitabı toplam $4$ nesne eder.
+
+**2. Adım — Nesneleri kendi aralarında sırala:**
+$4$ nesne düz bir rafa $4! = 24$ farklı şekilde dizilir.
+
+**3. Adım — Paket içi yer değiştirmeyi unutma:**
+$2$ fizik kitabı paketin kendi içinde $2! = 2$ farklı şekilde yer değiştirebilir. Çarpma ilkesiyle:
+$$
+4! \cdot 2! = 24 \cdot 2 = 48
+$$
+
+**Kontrol:** Tüm dizilişler $5! = 120$'dir; iki özel kitabın yan yana gelme oranı $2/5$, yani $120 \cdot \frac{2}{5} = 48$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): En az bir koşulu (tümleyen yöntemi)">
+$4$ doktor ve $5$ hemşire arasından içinde **en az $1$ doktorun** bulunduğu $3$ kişilik bir sağlık ekibi kaç farklı şekilde seçilebilir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** "Önce $1$ doktor seç ($\binom{4}{1}$), sonra kalan $8$ kişiden $2$ kişi seç ($\binom{8}{2}$)" yaklaşımı $4 \cdot 28 = 112$ verir ama $2$ ve $3$ doktorlu ekipleri birden fazla kez saydığı için **hatalıdır**!
+
+**1. Adım — Tüm olası $3$'lü ekipleri say:**
+Toplam $9$ kişiden herhangi $3$ kişi:
+$$
+\binom{9}{3} = \frac{9 \cdot 8 \cdot 7}{3 \cdot 2 \cdot 1} = 84
+$$
+
+**2. Adım — İstenmeyen durumu (hiç doktor olmayan ekipleri) çıkar:**
+Yalnızca $5$ hemşireden oluşan $3$'lü ekipler:
+$$
+\binom{5}{3} = \frac{5 \cdot 4}{2 \cdot 1} = 10
+$$
+
+**3. Adım — Tümleyeni uygula:**
+$$
+84 - 10 = 74
+$$
+
+**Kontrol (ayrık durumlar):** $\binom{4}{1}\binom{5}{2} + \binom{4}{2}\binom{5}{1} + \binom{4}{3}\binom{5}{0} = 40 + 30 + 4 = 74$. Birebir eşit! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir sınıftaki $6$ öğrenci arasından biri **başkan**, diğeri **başkan yardımcısı** olacak şekilde $2$ kişi kaç farklı biçimde seçilebilir?"
+  options={["12", "15", "30", "36"]}
+  answer={2}
+  explanation="Görevler farklı olduğundan sıra önemlidir (permütasyon): $P(6, 2) = 6 \cdot 5 = 30$. (Eğer eşit yetkili $2$ temsilci sorulsaydı cevap $C(6, 2) = 15$ olurdu.)"
+/>
+
+<NumericQuestion
+  question="$7$ farklı kitap arasından tatilde okumak üzere $3$ kitap seçmek istiyorsun. Kaç farklı seçim yapabilirsin?"
+  answer={35}
+  tolerance={0.01}
+  unit=""
+  hint="Kitapları okuma sırası önemli olmadığından kombinasyon kullan: $C(7, 3) = \frac{7 \cdot 6 \cdot 5}{3!}$."
+  explanation="$C(7, 3) = \frac{7 \cdot 6 \cdot 5}{3 \cdot 2 \cdot 1} = 35$."
+/>
+
+<NumericQuestion
+  question="`ADANA` kelimesinin harflerinin yerleri değiştirilerek anlamlı ya da anlamsız kaç farklı $5$ harfli kelime yazılabilir?"
+  answer={20}
+  tolerance={0.01}
+  unit=""
+  hint="Toplam $5$ harf var ve bunların $3$ tanesi özdeş `A` harfidir; tekrarlı permütasyon formülü $\frac{5!}{3!}$."
+  explanation="$\frac{5!}{3!} = \frac{120}{6} = 20$ farklı kelime yazılabilir."
+/>
+
+## Özet
+
+- **Toplama ilkesi** ("veya") ayrık seçenekleri toplar; **çarpma ilkesi** ("ve") ardışık aşamaları çarpar.
+- **Sıra önemliyse permütasyon** ($P(n, r) = \frac{n!}{(n-r)!}$), **sıra önemsizse kombinasyon** ($C(n, r) = \frac{P(n, r)}{r!}$) kullanılır.
+- "En az bir" içeren seçme sorularında çift sayma tuzağından kaçınmak için **tümleyen yöntemi** (Tüm durumlar $-$ İstenmeyen durumlar) en güvenli yoldur.

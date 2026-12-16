@@ -1,0 +1,166 @@
+---
+title: "Bileşke Fonksiyon ve Ters Fonksiyon"
+description: Bileşke fonksiyonun sıra duyarlılığı (çorap-ayakkabı benzetmesi), ters fonksiyon için birebir-örten şartı, y = x simetrisi ve (f ∘ g)⁻¹ = g⁻¹ ∘ f⁻¹ kuralı.
+unit: fonksiyonlar
+order: 2
+duration: 17
+level: Orta
+objectives:
+  - Bileşke fonksiyon $(f \circ g)(x) = f(g(x))$ işlemini içten dışa doğru sırayla hesaplamak
+  - Bir fonksiyonun tersinin var olması için neden hem birebir hem örten olması gerektiğini açıklamak
+  - $f$ ile $f^{-1}$ grafiklerinin $y = x$ doğrusuna göre simetrisini ve $(f \circ g)^{-1} = g^{-1} \circ f^{-1}$ kuralını uygulamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import InverseFuncSim from '../../../components/sims/InverseFuncSim.astro';
+
+## Önce çorap, sonra ayakkabı — peki çıkarırken?
+
+Sabah evden çıkmadan önce iki basit işlem yaparsın: önce çorabını giyersin ($g$), sonra ayakkabını giyersin ($f$). Sırayı tersine çevirip önce ayakkabı, sonra üstüne çorap giymeye çalışsan sokakta herkes sana şaşkınlıkla bakar! Matematikte bir fonksiyonun çıktısını ikinci bir fonksiyonun girdisine bağladığımız **bileşke fonksiyon** işleminde de durum birebir aynıdır: **işlem sırası hayati önem taşır** ve genel olarak $(f \circ g)(x) \ne (g \circ f)(x)$'tir.
+
+Akşam eve döndüğünde ise yaptığın işlemi geri alman, yani **tersini** uygulaman gerekir. Ayakkabın ayağındayken önce çorabını çıkaramazsın; **en son giydiğin ayakkabıyı ilk önce çıkarırsın ($f^{-1}$)**, ardından çorabını çıkarırsın ($g^{-1}$). İşte matematiğin en şık kurallarından biri olan $(f \circ g)^{-1} = g^{-1} \circ f^{-1}$ formülü aslında günlük hayatın bu "çorap–ayakkabı kuralı"ndan başka bir şey değildir!
+
+### Bileşke Fonksiyon: Zincirleme Makineler
+
+İki makineyi uç uca bağladığını düşün. Birinci makine ($g$) $x$ hammaddesini alıp $g(x)$ ara ürününe dönüştürür; ikinci makine ($f$) ise bu ara ürünü alıp nihai çıktı olan $f(g(x))$ değerini üretir. Bu bileşik makineye **$f$ bileşke $g$** denir ve $(f \circ g)(x) = f(g(x))$ şeklinde yazılır. Dikkat et: yazarken soldan sağa `$f \circ g$` okuruz, ama uygularken **sağdan sola (içten dışa)** — önce $g$, sonra $f$ — uygularız!
+
+### Ters Fonksiyonun Varlık Şartı ve $y = x$ Aynası
+
+Bir $f: A \to B$ makinesini geri sardığımızı, yani çıktıyı ($y$) verip hangi girdiden ($x$) geldiğini sorduğumuzu hayal et. Bu geri sarma işleminin de düzgün bir fonksiyon ($f^{-1}: B \to A$) olabilmesi için:
+
+- **$f$ birebir olmalıdır:** Eğer $f(-2) = 4$ ve $f(2) = 4$ ise, makineyi geri sardığında $4$ girdisi için $-2$ mi yoksa $+2$ mi vereceğini bilemez (kararsızlık = fonksiyon bozulur!).
+- **$f$ örten olmalıdır:** Değer kümesi $B$'de hiçbir okun gelmediği boşta bir eleman varsa, geri sararken o eleman için karşılık bulunamaz (boşta düğme = fonksiyon bozulur!).
+
+Özetle bir fonksiyonun tersinin var olması için **birebir ve örten (bijektif)** olması şarttır. Cebirsel olarak $y = f(x)$ denklemini $x$'e göre çözüp $x$ ile $y$'nin yerini değiştirdiğinde $f^{-1}(x)$'i bulursun. Koordinat düzleminde her $(a, b)$ noktasının $(b, a)$ noktasına gitmesi ise grafiğin **$y = x$ açıortay doğrusuna göre aynalanması** demektir!
+
+| Özellik / İşlem | Kural | Açıklama ve İpucu |
+| :--- | :--- | :--- |
+| **Bileşke tanımı** | $(f \circ g)(x) = f(g(x))$ | Önce içerideki $g(x)$, sonra dıştaki $f$ uygulanır |
+| **Değişme özelliği** | $f \circ g \ne g \circ f$ (genelde) | Sıra değişirse sonuç değişir (istisna: ör. $f$ ve $f^{-1}$) |
+| **Birim fonksiyon** | $(f \circ f^{-1})(x) = (f^{-1} \circ f)(x) = x$ | Bir işlem ve tersi birbirini tamamen nötrler |
+| **Ters alma (doğrusal)** | $f(x) = ax + b \implies f^{-1}(x) = \dfrac{x - b}{a}$ | Önce $+b$'yi geri al ($-b$), sonra $\cdot a$'yı geri al ($/a$) |
+| **Ters alma (kesirli)** | $f(x) = \dfrac{ax + b}{cx + d} \implies f^{-1}(x) = \dfrac{-dx + b}{cx - a}$ | $a$ ile $d$'nin hem **yerini** hem **işaretini** değiştir! |
+
+<Callout type="formul" title="Ters Fonksiyon ve Çorap–Ayakkabı Kuralı">
+$$
+y = f(x) \iff x = f^{-1}(y)
+$$
+$$
+(f \circ g)^{-1}(x) = (g^{-1} \circ f^{-1})(x) \qquad\qquad \big(f^{-1}\big)^{-1}(x) = f(x)
+$$
+**Sayısal değer bulma kestirmesi:** $f^{-1}(k)$ sorulduğunda çoğu zaman $f^{-1}(x)$ formülünü hiç bulmana gerek yoktur! Doğrudan $f(x) = k$ denklemini çözerek cevabı saniyeler içinde bulabilirsin.
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan üç sınav hatası!">
+1. **$f^{-1}(x)$ ile $\dfrac{1}{f(x)}$'i karıştırmak:** Fonksiyonlardaki $^{-1}$ üssü **çarpmaya göre ters** ($1/f$) DEĞİLDİR, **bileşkeye göre ters fonksiyon** simgesidir! Örneğin $f(x) = 2x + 1$ için $f^{-1}(x) = \dfrac{x-1}{2}$'dir, $\dfrac{1}{2x+1}$ değil!
+2. **$(f \circ g)^{-1} = f^{-1} \circ g^{-1}$ yazmak:** Yanlış! Ters işareti paranteze dağılırken fonksiyonların sırası mutlaka **ters çevrilir**: $g^{-1} \circ f^{-1}$.
+3. **Kesirli ters kuralında sırayı şaşırmak:** $f(x) = \dfrac{3 + 2x}{x - 5}$ gibi $x$'in başta olmadığı ifadelerde önce $x$'li terimleri başa alıp $\dfrac{2x + 3}{1x - 5}$ yaz, sonra $a$ ile $d$'yi yer ve işaret değiştir!
+</Callout>
+
+## Simülasyonla keşfet: $y = x$ aynasındaki noktalar
+
+Aşağıdaki ters fonksiyon simülasyonunda farklı fonksiyonları seçip girdi sürgüsünü ($a$) kaydırarak 3 adımlı deneyi yap:
+
+1. **Doğrusal aynayı incele:** **f(x) = 2x + 1** seçiliyken $a = 1{,}2$ noktasında $P(1{,}2;\ 3{,}4)$ ile $P'(3{,}4;\ 1{,}2)$ noktalarının kesikli $y = x$ doğrusuna tam dik ve eşit uzaklıkta olduğunu gör. Şimdi $a$'yı $-1{,}0$'a getir: iki nokta nerede çakıştı? $f(x) = x$ noktasında!
+2. **Kısıtlanmış parabolü gör:** **f(x) = x² (x ≥ 0)** butonuna tıkla. Neden sadece $x \ge 0$ kolunun çizildiğini düşün: sol kol da olsaydı $y = x$'e göre aynalandığında düşey doğru testini bozan yatay bir parabol çıkardı!
+3. **Üstel ve logaritma kardeşliği:** **f(x) = eˣ** butonuna tıkla. Mavi üstel eğri $(0; 1)$ noktasından geçerken, turuncu tersi olan $\ln(x)$ eğrisinin $(1; 0)$ noktasından geçtiğini ve $x > 0$ bölgesinde kaldığını doğrula.
+
+<InverseFuncSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$f$ ve $f^{-1}$ grafiklerinin kesiştiği noktalar (eğer varsa ve $f$ artansa) tam olarak $y = x$ doğrusu üzerindedir! Ayrıca $f$'in tanım kümesi $f^{-1}$'in görüntü kümesine, $f$'in görüntü kümesi de $f^{-1}$'in tanım kümesine dönüşür (tıpkı $e^x$'in tüm reel sayılardan $(0, \infty)$'a, $\ln x$'in ise $(0, \infty)$'dan tüm reel sayılara gitmesi gibi).
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kriptografi ve Tek Yönlü Fonksiyonlar">
+İnternet bankacılığında şifreni güvende tutan modern kriptografi (RSA, eliptik eğriler), "ileri yönde ($f$) hesaplaması çok kolay, ama gizli anahtar olmadan tersini ($f^{-1}$) hesaplaması pratikte imkânsız" **tek yönlü kapaklı fonksiyonlar (trapdoor one-way functions)** üzerine kuruludur. Ayrıca soyut cebirde bir kümenin kendisinden kendisine tüm birebir-örten fonksiyonları bileşke işlemi altında bir **simetrik grup ($S_n$)** oluşturur!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bileşke fonksiyonun sıra farkı">
+$f(x) = 2x + 3$ ve $g(x) = x^2 - 1$ fonksiyonları veriliyor. $(f \circ g)(2)$ ve $(g \circ f)(2)$ değerlerini hesaplayıp karşılaştırınız.
+
+<Fragment slot="cozum">
+**1. Adım — $(f \circ g)(2) = f(g(2))$ değerini bul (önce $g$, sonra $f$):**
+$$
+g(2) = 2^2 - 1 = 4 - 1 = 3
+$$
+Şimdi bu sonucu $f$'in içine yaz:
+$$
+f(3) = 2(3) + 3 = 9
+$$
+Yani $(f \circ g)(2) = 9$.
+
+**2. Adım — $(g \circ f)(2) = g(f(2))$ değerini bul (önce $f$, sonra $g$):**
+$$
+f(2) = 2(2) + 3 = 7
+$$
+Şimdi bu sonucu $g$'nin içine yaz:
+$$
+g(7) = 7^2 - 1 = 49 - 1 = 48
+$$
+Yani $(g \circ f)(2) = 48$.
+
+**Kontrol:** $9 \ne 48$! İşlem sırasının değişmesi sonucu tamamen değiştirdi. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Tersini bulmadan $(f \circ g)^{-1}$ hesabı">
+$f(x) = 3x - 2$ ve $g(x) = \dfrac{x + 5}{2}$ olduğuna göre $(f \circ g)^{-1}(13)$ değeri kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Önce bileşkeyi bulup sonra tersini almak uzun sürer ve işlem hatası riskini artırır. Bunun yerine **çorap–ayakkabı kuralını** kullanıp adım adım geri sarmak çok daha temizdir!
+
+**1. Adım — Çorap–ayakkabı kuralıyla ifadeyi aç:**
+$$
+(f \circ g)^{-1}(13) = (g^{-1} \circ f^{-1})(13) = g^{-1}\big(f^{-1}(13)\big)
+$$
+
+**2. Adım — Önce içerideki $f^{-1}(13)$ değerini bul:**
+$f^{-1}(13) = k \iff f(k) = 13$ olduğundan:
+$$
+3k - 2 = 13 \implies 3k = 15 \implies k = 5
+$$
+Yani $f^{-1}(13) = 5$.
+
+**3. Adım — Şimdi $g^{-1}(5)$ değerini bul:**
+$g^{-1}(5) = m \iff g(m) = 5$ olduğundan:
+$$
+\frac{m + 5}{2} = 5 \implies m + 5 = 10 \implies m = 5
+$$
+
+**Kontrol:** İleri yönde sağlama yapalım: $g(5) = \frac{5+5}{2} = 5$, $f(5) = 3(5) - 2 = 13$. Yani $(f \circ g)(5) = 13 \implies (f \circ g)^{-1}(13) = 5$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir $f: A \to B$ fonksiyonunun $f^{-1}: B \to A$ ters fonksiyonunun tanımlı olabilmesi için gerek ve yeter şart aşağıdakilerden hangisidir?"
+  options={["$f$'nin yalnızca birebir olması", "$f$'nin yalnızca örten olması", "$f$'nin hem birebir hem örten olması", "$f$'nin çift fonksiyon olması"]}
+  answer={2}
+  explanation="Ters bağıntının bir fonksiyon olması için $B$'de boşta eleman kalmamalı ($f$ örten) ve $B$'deki her eleman $A$'da tek bir elemana gitmelidir ($f$ birebir)."
+/>
+
+<NumericQuestion
+  question="$f(x) = 4x - 7$ olduğuna göre $f^{-1}(13)$ değeri kaçtır?"
+  answer={5}
+  tolerance={0.02}
+  unit=""
+  hint="$f^{-1}(13) = x \iff f(x) = 13$ eşitliğini çöz."
+  explanation="$4x - 7 = 13 \implies 4x = 20 \implies x = 5$."
+/>
+
+<NumericQuestion
+  question="$f(x) = x + 4$ ve $g(x) = 3x - 2$ olduğuna göre $(g \circ f)(2)$ değeri kaçtır?"
+  answer={16}
+  tolerance={0.02}
+  unit=""
+  hint="İçten dışa ilerle: önce $f(2)$'yi bul, sonra o sonucu $g$'nin içine yaz."
+  explanation="$f(2) = 2 + 4 = 6$. Ardından $g(6) = 3(6) - 2 = 16$."
+/>
+
+## Özet
+
+- **Bileşke fonksiyon** $(f \circ g)(x) = f(g(x))$ içten dışa (önce $g$, sonra $f$) uygulanır ve genel olarak sıra değiştirilemez.
+- **Ters fonksiyon** $f^{-1}$ yalnızca $f$ **birebir ve örten** olduğunda vardır; $f$ ile $f^{-1}$ grafikleri $y = x$ doğrusuna göre simetriktir.
+- **Çorap–ayakkabı kuralı:** $(f \circ g)^{-1} = g^{-1} \circ f^{-1}$ (ters alınırken sıra ters döner!).

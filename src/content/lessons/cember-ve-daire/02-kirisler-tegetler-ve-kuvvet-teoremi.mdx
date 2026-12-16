@@ -1,0 +1,159 @@
+---
+title: "Çemberde Kirişler, Teğetler ve Kuvvet Teoremi"
+description: Merkezden kirişe inen dikme, eşit kirişler, teğet-yarıçap dikliği, dış noktadan eşit teğetler ve noktanın çembere göre kuvveti (iç kirişler ve teğet-kesen teoremi).
+unit: cember-ve-daire
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - "Merkezden kirişe inen dikmenin kirişi iki eş parçaya böldüğünü ve Pisagor ile yarıçap bulmayı uygulamak"
+  - "Teğet-yarıçap dikliğini ve dış bir noktadan çembere çizilen iki teğet parçasının eşitliğini kullanmak"
+  - "İç kirişler ($PA\\cdot PB = PC\\cdot PD$), dış kesenler ve teğet-kesen ($PT^2 = PA\\cdot PB$) kuvvet teoremlerini çözmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ChordPowerSim from '../../../components/sims/ChordPowerSim.astro';
+
+## Kırık bir çömlek parçasından bütün çemberi bulmak
+
+Arkeologlar bir kazıda antik bir tabağın yalnızca küçük bir yay parçasını bulduklarında tabağın çapını nasıl hesaplar? İki kiriş ve dikme yeterlidir! Her kiriş, merkezden inen dikme tarafından ortadan ikiye bölünür ve bu simetri çemberde uzunluk geometrisinin kapısını açar.
+
+Üstelik bir $P$ noktası ister çemberin içinde olsun ister dışında, $P$'den geçen doğruların çemberle oluşturduğu **uzunluk çarpımları** açı değiştikçe **sabit kalır**! Buna **Noktanın Çembere Göre Kuvveti** denir.
+
+### Kiriş ve Teğetlerin Temel Özellikleri
+
+Çemberde uzunluk problemlerinin neredeyse tamamı şu dört temel refleks üzerine kuruludur:
+
+| Eleman | Temel Kural | Sınavda İlk Hamle |
+| :--- | :--- | :--- |
+| **Kiriş** | Merkezden kirişe inen dikme kirişi **iki eş parçaya** böler | Kirişin ortasına dik in, uca yarıçap $R$ çiz → **Pisagor!** |
+| **Eşit Kirişler** | Eşit uzunluktaki kirişler merkeze **eşit uzaklıktadır** | Merkeze yaklaştıkça kiriş büyür (en büyük kiriş = çap) |
+| **Teğet–Yarıçap** | Merkezden teğet değme noktasına çizilen yarıçap teğete **diktir** ($OT \perp d$) | Teğet değme noktası $T$'yi görür görmez $OT$'yi çiz ve $90^\circ$ koy! |
+| **İki Teğet** | Dışarıdaki $P$ noktasından çizilen iki teğet parçası **eşittir** ($|PA| = |PB|$) | Teğetler dörtgeninde karşılıklı kenar toplamları eşittir ($a+c = b+d$) |
+
+### Kuvvet Teoremi: Tek Çatı Altında Üç Büyük Formül
+
+Aslında lise geometrisinde ayrı ayrı ezberlenen "İç Kirişler", "Dış Kesenler" ve "Teğet–Kesen" kuralları, **üçgen benzerliğinden** doğan tek bir teoremin üç yüzüdür!
+
+1. **İç Kirişler (İç Kuvvet):** Çemberin içindeki bir $P$ noktasında kesişen $AB$ ve $CD$ kirişleri için $\triangle PAC \sim \triangle PDB$ (aynı yayı gören çevre açılar eşittir!) olur. Buradan:
+$$
+|PA| \cdot |PB| = |PC| \cdot |PD| = R^2 - d^2
+$$
+2. **Dış Kesenler (Dış Kuvvet):** Çemberin dışındaki bir $P$ noktasından çizilen iki kesen çemberi $A, B$ ve $C, D$ noktalarında kesiyorsa:
+$$
+|PA| \cdot |PB| = |PC| \cdot |PD| = d^2 - R^2
+$$
+3. **Teğet–Kesen:** Dış kesenlerden biri çembere $T$ noktasında teğet olacak şekilde kaydırıldığında $C$ ve $D$ noktaları $T$'de birleşir ve $|PT| \cdot |PT| = |PT|^2$ elde edilir:
+$$
+|PT|^2 = |PA| \cdot |PB| = d^2 - R^2
+$$
+
+Buradaki $d = |PO|$, $P$ noktasının çemberin $O$ merkezine uzaklığıdır. Gördüğün gibi doğrunun açısı ne olursa olsun çarpım daima $|d^2 - R^2|$ sabitine eşittir!
+
+<Callout type="formul" title="Çemberde Uzunluk ve Kuvvet Teoremi Özeti">
+- **Kiriş–Pisagor:** Kiriş uzunluğu $2a$, merkeze uzaklığı $h$ ise $a^2 + h^2 = R^2$.
+- **İç Kirişler:** $|PA| \cdot |PB| = |PC| \cdot |PD| = R^2 - d^2$.
+- **Dış Kesenler:** $|PA| \cdot |PB| = |PC| \cdot |PD| = d^2 - R^2$.
+- **Teğet–Kesen:** $|PT|^2 = |PA| \cdot |PB| = d^2 - R^2$.
+</Callout>
+
+<Callout type="dikkat" title="Dış Kesen ve Teğet–Kesen'de en sık yapılan ölümcül hata!">
+Dışarıdaki $P$ noktasından kesen çemberi önce $A$'da sonra $B$'de kesiyorsa, formül asla $|PA| \cdot |AB|$ **değildir**! İkinci çarpan kiriş parçası değil, **$P$'den uzak noktaya kadar tamamıdır**:
+$$
+|PT|^2 = |PA| \cdot |PB| = |PA| \cdot (|PA| + |AB|)
+$$
+"Yakın parça çarpı tamamı" diye her seferinde kendine hatırlat!
+</Callout>
+
+## Simülasyonla keşfet: Noktanın Çembere Göre Kuvveti
+
+Aşağıdaki simülasyonda hem iç kirişler hem de teğet–kesen modunda çarpımın açıdan bağımsız olarak nasıl sabit kaldığını 3 adımda gözlemle:
+
+1. **İç kirişlerde sabit çarpım:** **İç Kirişler** modu açıkken **Kiriş / Kesen açısı** sürgüsünü $25^\circ$'den $80^\circ$'ye kaydır; $PC$ ve $PD$ uzunlukları sürekli değişse de **$PC \cdot PD$ çarpımının** $PA \cdot PB$ ve $|d^2 - R^2|$ değerine milimetrik olarak eşit kaldığını gör.
+2. **Merkezden uzaklaş:** **P noktasının konumu** sürgüsünü $0$'a çek (yani $P = O$); tüm kirişler çap olur ve kuvvet maksimum değerine ($R^2 = 25$) ulaşır.
+3. **Teğet–Kesen moduna geç:** **Teğet–Kesen ($PT^2 = PA \cdot PB$)** butonuna tıkla; kesen açısını değiştirerek $PA$ ve $PB$ değişirken $PA \cdot PB$ çarpımının daima sabit $PT^2$ karesine eşit kaldığını doğrula.
+
+<ChordPowerSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kiriş veya kesen $P$ etrafında bir pervane gibi döndüğünde, bir parça uzarken diğeri tam ters oranda kısalır ve çarpımları $|d^2 - R^2|$ sabitine kilitli kalır. Teğet ise kesenin sınır durumudur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Analitik düzlemde kuvvet ve kuvvet ekseni">
+Çember denklemi $f(x, y) = (x - x_0)^2 + (y - y_0)^2 - R^2 = 0$ iken herhangi bir $P(x_1, y_1)$ noktasını yerine koymak doğrudan işaretli kuvveti ($d^2 - R^2$) verir: içeride negatif, çemberde sıfır, dışarıda pozitif! İki çembere göre kuvvetleri eşit noktaların geometrik yeri ise **kuvvet ekseni** doğrusudur ($f_1 - f_2 = 0$).
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kiriş, merkezden dikme ve Pisagor">
+Yarıçapı $10\text{ cm}$ olan bir çemberde, uzunluğu $16\text{ cm}$ olan bir $[AB]$ kirişinin çemberin merkezine olan en kısa uzaklığı kaç santimetredir?
+
+<Fragment slot="cozum">
+**1. Adım — Merkezden kirişe dik in:**
+$O$ merkezinden $[AB]$ kirişine inen $[OH]$ dikmesi kirişi iki eş parçaya böler:
+$$
+|AH| = |HB| = \frac{16}{2} = 8\text{ cm}
+$$
+
+**2. Adım — $OHA$ dik üçgeninde Pisagor uygula:**
+$|OA| = R = 10\text{ cm}$ hipotenüs, $|AH| = 8\text{ cm}$ dik kenardır:
+$$
+h^2 + 8^2 = 10^2 \implies h^2 + 64 = 100 \implies h^2 = 36 \implies h = 6\text{ cm}
+$$
+
+**Kontrol:** $6-8-10$ özel dik üçgeni! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Teğet–Kesen ile kiriş uzunluğu bulma">
+Çemberin dışındaki bir $P$ noktasından çembere $T$ noktasında teğet olan $[PT]$ doğrusu ile çemberi sırasıyla $A$ ve $B$ noktalarında kesen bir kesen çiziliyor. $|PT| = 6\text{ cm}$ ve $|PA| = 4\text{ cm}$ olduğuna göre çemberin içindeki $|AB|$ kirişinin uzunluğu kaç santimetredir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Teğet–kesen formülünden $|PB|$ (tamamı) bulunur; soru bizden $|PB|$'yi değil, yalnızca çemberin içindeki **$|AB|$ kirişini** istiyor!
+
+**1. Adım — Teğet–Kesen kuvvet teoremini yaz:**
+$|AB| = x$ dersek $|PB| = |PA| + |AB| = 4 + x$ olur.
+$$
+|PT|^2 = |PA| \cdot |PB| \implies 6^2 = 4 \cdot (4 + x)
+$$
+
+**2. Adım — Denklemi çöz:**
+$$
+36 = 4(4 + x) \implies 9 = 4 + x \implies x = 5\text{ cm}
+$$
+
+**Kontrol:** $|PA| \cdot |PB| = 4 \cdot (4 + 5) = 4 \cdot 9 = 36 = 6^2 = |PT|^2$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir çemberin içinde $P$ noktasında kesişen $AB$ ve $CD$ kirişlerinde $|PA| = 6\text{ cm}$, $|PB| = 4\text{ cm}$ ve $|PC| = 3\text{ cm}$ olduğuna göre $|PD|$ kaç santimetredir?"
+  options={["2", "5", "8", "12"]}
+  answer={2}
+  explanation="İç kirişler kuvvet teoreminden $|PA| \cdot |PB| = |PC| \cdot |PD| \implies 6 \cdot 4 = 3 \cdot |PD| \implies |PD| = 8\text{ cm}$."
+/>
+
+<NumericQuestion
+  question="Merkeze uzaklığı $5\text{ cm}$ olan bir kirişin uzunluğu $24\text{ cm}$ olduğuna göre, bu çemberin yarıçapı kaç santimetredir?"
+  answer={13}
+  tolerance={0.05}
+  unit="cm"
+  hint="Merkezden inen dikme kirişi $12$ ve $12$ olarak ikiye böler; $5-12-R$ dik üçgenine bak."
+  explanation="$R^2 = 5^2 + 12^2 = 25 + 144 = 169 \implies R = 13\text{ cm}$ (5-12-13 üçgeni)."
+/>
+
+<NumericQuestion
+  question="Dışarıdaki bir $P$ noktasından çembere çizilen teğet parçasının uzunluğu $|PT| = 12\text{ cm}$ ve çemberin yarıçapı $R = 5\text{ cm}$ olduğuna göre, $P$ noktasının çemberin merkezine uzaklığı $|PO|$ kaç santimetredir?"
+  answer={13}
+  tolerance={0.05}
+  unit="cm"
+  hint="Merkezden teğet değme noktasına çizilen yarıçap teğete diktir ($OT \perp PT$)."
+  explanation="$OTP$ dik üçgeninde $|PO|^2 = 5^2 + 12^2 = 169 \implies |PO| = 13\text{ cm}$."
+/>
+
+## Özet
+
+- Merkezden kirişe inen dikme kirişi **iki eş parçaya** böler; yarıçapla birleşince Pisagor dik üçgeni kurar.
+- Merkezden teğet değme noktasına çizilen yarıçap teğete **diktir**; dış bir noktadan çizilen iki teğet parçası birbirine eşittir.
+- **Kuvvet Teoremi** gereği iç kirişlerde $|PA|\cdot|PB| = |PC|\cdot|PD|$, dış kesen ve teğette ise $|PT|^2 = |PA|\cdot|PB|$ ("yakın parça çarpı tamamı") geçerlidir.

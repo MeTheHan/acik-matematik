@@ -1,0 +1,157 @@
+---
+title: "Graf Boyama, Kromatik Sayı ve Dört Renk Teoremi"
+description: "Düğüm boyama, kromatik sayı χ(G), çift parçalı graflar, düzlemsel graflar için Euler formülü ve Dört Renk Teoremi."
+unit: ayrik-matematik-ve-graflar
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Geçerli düğüm boyaması ve bir grafın kromatik sayısı χ(G) kavramlarını tanımlamak"
+  - "Çift parçalı grafları (χ = 2), tek çevrimleri (χ = 3) ve tam grafları (χ = n) sınıflandırmak"
+  - "Düzlemsel graflarda Euler'in V − E + F = 2 formülünü ve Dört Renk Teoremini gerçek problemlere uygulamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GraphColorSim from '../../../components/sims/GraphColorSim.astro';
+
+## Sınav takvimi hazırlamak ile dünya haritası boyamanın ne ilgisi var?
+
+Üniversitede yüzlerce dersin final sınavını çakışmadan planladığını düşün. Ortak öğrencisi olan iki dersi aynı saate koyamazsın. Peki tüm sınavları **en az kaç oturumda** bitirebilirsin?
+
+Her dersi bir **düğüm**, ortak öğrencili çiftleri bir **kenar**, her oturumu da bir **renk** say! Kural basittir: *Komşu hiçbir iki düğüm aynı renkte olamaz.* Bu probleme **Graf Boyama**, gereken en az renk sayısına ise **Kromatik Sayı** ($\chi(G)$) denir. Harita boyamadan baz istasyonu frekans atamaya, CPU yazmaç tahsisinden Sudoku'ya kadar tüm çakışma problemleri graf boyamadır!
+
+### Kromatik Sayı $\chi(G)$ ve Temel Graf Aileleri
+
+Bir grafın kromatik sayısını tahmin etmek için içine saklanmış "kalabalık çekirdekleri" ararız. Eğer grafın içinde her biri diğerine bağlı $k$ düğümden oluşan bir tam alt graf ($K_k$, yani **klik**) varsa, bu $k$ düğümün tamamı farklı renk almak zorunda olduğundan kesinlikle $\chi(G) \ge k$ olur.
+
+| Graf Ailesi | Kromatik Sayı $\chi(G)$ | Ayırt Edici Özellik | Örnek |
+| :--- | :---: | :--- | :--- |
+| **Boş Graf** (kenarsız) | **$1$** | Hiç çakışma yok; tek renk yeter | Bağımsız düğümler |
+| **Çift Parçalı Graf / Ağaç** | **$2$** | Hiç **tek uzunluklu döngü** içermez | $C_4$, satranç tahtası, tüm ağaçlar |
+| **Tek Döngü ($C_{2k+1}$)** | **$3$** | İki renk dönüşümlü giderken son düğüm çakışır | Üçgen $K_3$, beşgen $C_5$ |
+| **Tam Graf ($K_n$)** | **$n$** | Her düğüm diğer tüm düğümlere komşudur | $K_4$ ($\chi=4$), $K_5$ ($\chi=5$) |
+| **Düzlemsel (Planar) Graf** | **$\le 4$** | Kenarları kesişmeden düzleme çizilebilir | Tüm 2 boyutlu haritalar |
+
+Özellikle **2-renklenebilir** graflara **çift parçalı (bipartite) graf** denir: düğümler $U$ ve $W$ gibi iki kümeye ayrılabilir ve her kenar bir kümeden diğerine uzanır. Bir grafın çift parçalı olması için gerek ve yeter şart, içinde hiç **tek uzunluklu döngü** ($C_3, C_5, \dots$) bulunmamasıdır!
+
+### Düzlemsel Graflar, Euler Formülü ve Dört Renk Teoremi
+
+1852'de Francis Guthrie, İngiltere haritasını boyarken komşu bölgeleri ayırmak için **4 rengin daima yettiğini** fark etti. Her bölgeyi düğüm, ortak sınırı kenar yapınca kenarları kesişmeyen bir **düzlemsel (planar) graf** çıkar. Bağlı her düzlemsel graf düzlemi $F$ bölgeye (dış bölge dâhil!) ayırır ve Euler'in özdeşliğini sağlar:
+
+$$
+V - E + F = 2
+$$
+
+Buradan basit düzlemsel graflarda $E \le 3V - 6$ olduğu ve 5 rengin yettiği hızla kanıtlandı; ancak **4 rengin** yettiğini göstermek **124 yıl** sürdü! 1976'da Appel ve Haken, binlerce harita durumunu bilgisayarla doğrulayarak **Dört Renk Teoremi**ni ispatladı — matematik tarihinde bilgisayar destekli ilk büyük kanıt!
+
+<Callout type="formul" title="Kromatik Sınırlar ve Düzlemsel Euler Formülü">
+Her graf için ($\omega(G)$ en büyük klik boyutu, $\Delta(G)$ en büyük düğüm derecesi):
+$$
+\omega(G) \le \chi(G) \le \Delta(G) + 1
+$$
+Bağlı düzlemsel graflar için Euler formülü ve Dört Renk Teoremi:
+$$
+V - E + F = 2 \qquad\text{ve}\qquad \chi(G_{\text{düzlemsel}}) \le 4
+$$
+</Callout>
+
+<Callout type="dikkat" title="Üçgen olmaması kromatik sayının 2 veya 3 olduğu anlamına gelmez!">
+Öğrencilerin en sık düştüğü yanılgı, "grafta üçgen ($K_3$) yoksa 2 renk yeter" sanmaktır! Hayır: beşgen döngü $C_5$'te hiç üçgen yoktur ama tek uzunluklu döngü olduğu için $\chi(C_5) = 3$'tür. Daha da şaşırtıcısı, **Mycielski** yapısı ile hiç üçgen içermediği hâlde kromatik sayısı 4, 5, hatta 100 olan graflar bile inşa edilebilir!
+</Callout>
+
+## Simülasyonla keşfet: Kromatik Sayı Laboratuvarı
+
+Aşağıdaki laboratuvarda dört farklı grafın renk bütçesine nasıl tepki verdiğini 3 adımda deneyimle:
+
+1. **Çift parçalı uyumu gör:** **Çift Parçalı $C_4$** seçiliyken $k = 2$ renkle sıfır çakışma olduğunu doğrula; ardından **Üçgen $K_3$**'e geç ve $k = 2$'de kırmızı **`!`** çakışmasının patladığını gör.
+2. **Kromatik sayıyı yakala:** **$K_4$** grafını seç; sürgüyü $k = 2$, $k = 3$ ve $k = 4$ arasında kaydırarak çakışmaların ancak $k = 4$'te tamamen kaybolduğunu gözlemle.
+3. **Düzlemsel haritayı test et:** **Düzlemsel Harita (6 Bölge)** butonuna tıkla; 6 bölgeye rağmen içinde $K_4$ çekirdeği taşıdığı için $3$ rengin yetmediğini, ancak Dört Renk Teoremi gereği **$k = 4$** rengin kusursuz yettiğini doğrula.
+
+<GraphColorSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$K_4$ gibi tam graflarda her yeni düğüm yeni bir renk talep ederken, **Düzlemsel Harita** örneğinde düğüm sayısı 6'ya çıktığı hâlde renk sayısı 4'te sabit kaldı! Çünkü düzlemsellik, 5 düğümün tamamının birbirine bağlanmasını ($K_5$) geometrik olarak yasaklar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kuratowski Teoremi ve NP-Tamlık">
+**Kuratowski Teoremi**ne göre bir graf ancak ve ancak içinde $K_5$ veya $K_{3,3}$ alt bölünmesi barındırmıyorsa düzlemseldir. Karmaşıklık açısından 2-renklenebilirlik BFS ile $O(|V|+|E|)$ zamanda kolayca kontrol edilirken, genel bir grafın **3-renklenebilir** olup olmadığını belirlemek **NP-Tam** bir problemdir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Euler formülü ile yüz (bölge) sayısı">
+Kenarları kesişmeden düzleme çizilmiş bağlı bir grafın $8$ düğümü ve $13$ kenarı vardır. Bu graf düzlemi (dış bölge dâhil) toplam kaç bölgeye ayırır?
+
+<Fragment slot="cozum">
+**1. Adım — Düzlemsel Euler formülünü yaz:**
+$$
+V - E + F = 2
+$$
+
+**2. Adım — Verilen değerleri ($V = 8$, $E = 13$) yerine koy:**
+$$
+8 - 13 + F = 2 \implies -5 + F = 2
+$$
+
+**3. Adım — $F$'yi çöz:**
+$$
+F = 7
+$$
+Graf düzlemi $6$ kapalı iç bölge ve $1$ sonsuz dış bölge olmak üzere toplam **$7$ bölgeye** ayırır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Sınav takvimi çakışma grafı">
+Bir bölümde $A, B, C, D, E$ adlı 5 dersin ortak öğrenci alan çiftleri şunlardır: $(A,B)$, $(B,C)$, $(C,A)$, $(C,D)$, $(D,E)$, $(E,B)$. Tüm sınavlar çakışmadan en az kaç farklı oturumda yapılabilir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $A, B, C$ bir üçgen oluşturduğu için en az $3$ oturum şarttır; ama $B, C, D, E$ de bir dörtgen ($C_4$) oluşturur. Acaba $3$ oturum hepsine yetiyor mu, yoksa $4$. oturum gerekir mi?
+
+**1. Adım — Çekirdek üçgeni ($A, B, C$) boya:**
+$A = \text{Oturum 1}$, $B = \text{Oturum 2}$, $C = \text{Oturum 3}$ verelim.
+
+**2. Adım — Kalan düğümleri ($D, E$) çakışmadan yerleştir:**
+- $D$, yalnızca $C$'ye (Oturum 3) ve $E$'ye bağlıdır. $D$'ye **Oturum 1** verebiliriz.
+- $E$, yalnızca $B$'ye (Oturum 2) ve $D$'ye (Oturum 1) bağlıdır. $E$'ye **Oturum 3** verebiliriz!
+
+**3. Adım — Tüm kenarları kontrol et:**
+$(A,B): 1\neq 2$, $(B,C): 2\neq 3$, $(C,A): 3\neq 1$, $(C,D): 3\neq 1$, $(D,E): 1\neq 3$, $(E,B): 3\neq 2$. Hiç çakışma yok! Kromatik sayı **$\chi(G) = 3$** oturumdur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir grafın çift parçalı (bipartite, yani 2 renkle geçerli biçimde boyanabilir) olması için gerek ve yeter şart aşağıdakilerden hangisidir?"
+  options={[
+    "Tüm düğümlerinin derecesinin çift olması",
+    "Grafın düzlemsel (kenarları kesişmeyen) olması",
+    "Grafta hiç tek uzunluklu döngü bulunmaması",
+    "Kenar sayısının düğüm sayısından küçük olması"
+  ]}
+  answer={2}
+  explanation="Bir graf ancak ve ancak içinde tek uzunluklu kapalı döngü (C₃, C₅, ...) barındırmıyorsa 2 renkle boyanabilir (çift parçalıdır)."
+/>
+
+<NumericQuestion
+  question="Bağlı düzlemsel bir grafın 10 düğümü ve 15 kenarı olduğuna göre Euler formülüne göre dış bölge dâhil toplam kaç yüzü (bölgesi) vardır?"
+  answer={7}
+  tolerance={0.01}
+  unit="bölge"
+  hint="Euler'in düzlemsel graf formülünü kullan: V − E + F = 2."
+  explanation="10 − 15 + F = 2 eşitliğinden F = 2 + 5 = 7 bölge bulunur."
+/>
+
+<NumericQuestion
+  question="K₅ tam grafı (5 düğümün tamamı birbirine bağlı) için kromatik sayı χ(K₅) kaçtır?"
+  answer={5}
+  tolerance={0.01}
+  unit="renk"
+  hint="Her düğüm diğer tüm düğümlere komşu olduğu için hiçbir iki düğüm aynı rengi paylaşamaz."
+  explanation="Tam graf Kₙ için χ(Kₙ) = n olduğundan χ(K₅) = 5 renktir."
+/>
+
+## Özet
+
+- **Graf boyama**, komşu düğümlerin farklı renklere atanmasıdır; gereken en az renk sayısına **kromatik sayı** $\chi(G)$ denir.
+- **Çift parçalı graflar** ($\chi = 2$) tek uzunluklu döngü içermez; tam graflarda ise $\chi(K_n) = n$'dir.
+- Bağlı düzlemsel graflar **$V - E + F = 2$** özdeşliğini sağlar ve **Dört Renk Teoremi** gereği her zaman en fazla $4$ renkle boyanabilir.

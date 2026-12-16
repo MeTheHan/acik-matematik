@@ -1,0 +1,195 @@
+---
+title: "Sonsuz Seriler ve Zeno Paradoksu"
+description: Kısmi toplamlar dizisi, yakınsaklık ve ıraksaklık kavramları, sonsuz geometrik seri formülü, Zeno paradoksunun çözümü ve devirli ondalık sayılar.
+unit: diziler-ve-seriler
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - Bir sonsuz serinin toplamını kısmi toplamlar dizisinin limiti ($\lim_{N \to \infty} S_N$) olarak tanımlamak
+  - $|r| < 1$ koşulunda sonsuz geometrik serinin $S_\infty = \frac{a_1}{1 - r}$ formülüne yakınsadığını, $|r| \ge 1$ iken ıraksadığını ayırt etmek
+  - Zeno paradoksu, zıplayan top mesafesi ve devirli ondalık sayıları sonsuz geometrik seriyle çözmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GeoSeriesZenoSim from '../../../components/sims/GeoSeriesZenoSim.astro';
+
+## Sonsuz sayıda pozitif sayının toplamı sonlu olabilir mi?
+
+Antik Yunan filozofu Elealı Zeno bundan yaklaşık $2500$ yıl önce herkesi şaşkına çeviren bir bilmece ortaya attı: kapıya ulaşmak için önce yolun yarısını ($\frac{1}{2}$) yürümen gerekir. Sonra kalan yolun yarısını ($\frac{1}{4}$), ardından yine kalanın yarısını ($\frac{1}{8}$), sonra $\frac{1}{16}$'sını... Zeno şöyle sordu: *Önünde tamamlanması gereken sonsuz sayıda adım varsa, kapıya nasıl ulaşabiliyorsun?*
+
+İlk bakışta mantıklı gibi duran bu paradoks, aslında sezgiselliğimizdeki ince bir yanılgıdan kaynaklanır: **sonsuz tane pozitif sayıyı toplamak mutlaka sonsuz vermez!** Eğer eklenen parçalar yeterince hızlı küçülüyorsa, sonsuz adımın toplamı sonlu, pürüzsüz bir sayıya kilitlenebilir:
+
+$$
+\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16} + \dots = 1
+$$
+
+Bunu bir kare pasta gibi düşün: önce yarısını ye, sonra kalanın yarısını, sonra yine kalanın yarısını... Sonsuza kadar devam etsen bile yediğin toplam pasta asla $1$ bütün pastayı geçmez; tam olarak $1$'e yaklaşır.
+
+### Seri Nedir? Yakınsaklık ve Iraksaklık
+
+Bir $(a_n)$ dizisinin terimlerini sonsuza kadar toplama ifadesine **sonsuz seri** denir ve sigma ($\sum$) gösterimiyle yazılır:
+
+$$
+\sum_{n=1}^{\infty} a_n = a_1 + a_2 + a_3 + \dots
+$$
+
+Peki "sonsuz tane sayıyı toplamak" matematiksel olarak ne anlama gelir? Kimse sonsuz işlemi tek tek yapamayacağına göre bunu **kısmi toplamlar dizisi** üzerinden tanımlarız:
+- $S_1 = a_1$
+- $S_2 = a_1 + a_2$
+- $S_N = a_1 + a_2 + \dots + a_N = \sum_{n=1}^{N} a_n$
+
+Eğer $N$ sonsuza giderken kısmi toplamlar dizisi $(S_N)$ sonlu bir $S$ sayısına yaklaşıyorsa ($\lim_{N \to \infty} S_N = S$), seriye **yakınsak** denir ve toplamı $S$'tir. Limit sonsuza gidiyorsa veya bir değere oturmuyorsa (salınıyorsa) seri **ıraksaktır**.
+
+### Sonsuz Geometrik Seri Formülü
+
+İlk terimi $a_1 \neq 0$ ve ortak çarpanı $r$ olan geometrik dizinin ilk $N$ terim toplamını bir önceki dersten biliyoruz:
+
+$$
+S_N = a_1 \cdot \frac{1 - r^N}{1 - r} \qquad (r \neq 1)
+$$
+
+Şimdi $N \to \infty$ iken $r^N$ terimine bakalım:
+- Eğer **$|r| < 1$** ise (örneğin $r = 0{,}5$ veya $r = -0{,}3$), $r$'nin yüksek kuvvetleri hızla sıfıra erir: $\lim_{N \to \infty} r^N = 0$. Dolayısıyla kısmi toplam sonlu bir limite oturur:
+$$
+S_\infty = \sum_{n=1}^{\infty} a_1 r^{n-1} = \frac{a_1}{1 - r} \qquad (|r| < 1)
+$$
+- Eğer **$|r| \ge 1$** ise $r^N$ sıfıra gitmez; $r \ge 1$ için büyür (veya $1$ kalır), $r \le -1$ için işaret değiştirerek salınır. Bu durumda seri **ıraksaktır**.
+
+| Ortak Çarpan ($r$) | Örnek Seri ($a_1 = 1$) | $r^N$'in Davranışı ($N \to \infty$) | Durum | Toplam ($S_\infty$) |
+| :--- | :--- | :--- | :---: | :---: |
+| $0 < r < 1$ | $1 + \frac{1}{2} + \frac{1}{4} + \dots$ | $0$'a azalarak yaklaşır | **Yakınsak** | $\frac{1}{1 - r}$ |
+| $-1 < r < 0$ | $1 - \frac{1}{2} + \frac{1}{4} - \dots$ | İşaret değiştirerek $0$'a gider | **Yakınsak** | $\frac{1}{1 - r}$ |
+| $r = 1$ | $1 + 1 + 1 + \dots$ | Sabit $1$ kalır ($S_N = N$) | **Iraksak** | $\infty$ |
+| $r = -1$ | $1 - 1 + 1 - 1 + \dots$ | $1$ ve $0$ arasında salınır | **Iraksak** | Tanımsız |
+| $|r| > 1$ | $1 + 2 + 4 + 8 + \dots$ | Sınırsız büyür | **Iraksak** | $\infty$ / Salınım |
+
+### Devirli Ondalık Sayıların Gizemi
+
+Okul yıllarında $0{,}\overline{9} = 1$ eşitliğini ilk duyduğunda şaşırmış olabilirsin. Sonsuz geometrik seri bunun sadece bir hile değil, kesin bir gerçek olduğunu saniyeler içinde kanıtlar:
+
+$$
+0{,}\overline{9} = 0{,}9 + 0{,}09 + 0{,}009 + \dots = \frac{9}{10} + \frac{9}{100} + \frac{9}{1000} + \dots
+$$
+
+Burada $a_1 = \frac{9}{10}$ ve $r = \frac{1}{10}$ olduğundan $|r| < 1$'dir ve toplam:
+
+$$
+S_\infty = \frac{9/10}{1 - 1/10} = \frac{9/10}{9/10} = 1
+$$
+
+<Callout type="formul" title="Sonsuz Geometrik Seri ve Yakınsaklık Koşulu">
+$$
+\sum_{n=0}^{\infty} a_1 r^n = a_1 + a_1 r + a_1 r^2 + \dots = \frac{a_1}{1 - r} \qquad \Longleftrightarrow \qquad |r| < 1
+$$
+**Önemli:** $|r| \ge 1$ iken (ve $a_1 \neq 0$ ise) bu formül **geçersizdir**; seri ıraksar!
+</Callout>
+
+<Callout type="dikkat" title="Formülü körü körüne kullanma tuzağı!">
+Sınavda $1 + 2 + 4 + 8 + \dots$ serisini görüp $a_1 = 1$, $r = 2$ diyerek $\frac{1}{1 - 2} = -1$ yazmak en büyük kavramsal tuzaktır! Pozitif sayıların toplamı elbette $-1$ olamaz. Formülü yazmadan önce **daima ilk kontrolün $|r| < 1$ şartı** olsun. Ayrıca seri $n = 0$'dan değil $n = 1$ veya $n = 2$'den başlıyorsa paya mutlaka serinin **gerçek ilk terimini** yaz!
+</Callout>
+
+## Simülasyonla keşfet: Zeno Karesi ve Yakınsaklık Sınırı
+
+Aşağıdaki simülasyonda $a_1 = 1$ için $1 + r + r^2 + \dots$ serisinin geometrik alanını ve kısmi toplam grafiğini 3 adımda incele:
+
+1. **Klasik Zeno dengesi:** $r = 0{,}50$ seçiliyken $N$'i $1$'den $12$'ye doğru artır. Sol panelde her yeni dikdörtgenin kalan boşluğun tam yarısını doldurduğunu, sağ panelde ise $S_N$'in yeşil $S_\infty = 2$ asimptotuna yapıştığını gör.
+2. **Sınıra yaklaşırken yavaşlama:** $r = 0{,}85$ yap. Serinin hâlâ yakınsak ($S_\infty \approx 6{,}67$) olduğunu ancak $N = 12$'de bile asimptota hâlâ kayda değer bir boşluk kaldığını fark et: $r$, $1$'e ne kadar yakınsa yakınsama o kadar yavaşlar!
+3. **Eşiği aşma ($r \ge 1$):** Sürgüyü $r = 1{,}00$ ve $r = 1{,}10$'a çek. Kırmızı **Iraksak** uyarısının yandığını, sol kutunun artık sonlu alana sığmadığını ve sağ grafikte $S_N$'in tavan olmadan yükseldiğini gözlemle.
+
+<GeoSeriesZenoSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Yakınsaklık ile ıraksaklık arasındaki bıçak sırtı sınır tam olarak $|r| = 1$'dir. $r = 0{,}95$ iken sonsuz toplam sonlu bir sayıya ($20$) kilitlenirken, $r = 1{,}00$ olduğunda toplam sonsuza patlar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Harmonik seri ve n. terim testi">
+Bir serinin yakınsaması için terimlerin sıfıra gitmesi ($\lim_{n \to \infty} a_n = 0$) **gerekli** ama **yeterli değildir**! Bunun en ünlü kanıtı **harmonik seridir**: $\sum_{n=1}^\infty \frac{1}{n} = 1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \dots$ Terimler sıfıra gider ama yeterince hızlı küçülmedikleri için seri logaritmik hızla ($\approx \ln N$) sonsuza ıraksar. Geometrik seride ise terimler üstel hızla küçüldüğü için $|r| < 1$ koşulu tek başına yakınsaklığı garanti eder.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): İndeksi kaydırılmış geometrik seri">
+$$
+\sum_{n=2}^{\infty} 5 \cdot \left(\frac{2}{3}\right)^n
+$$
+sonsuz serisinin toplamı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Yakınsaklık kontrolü:**
+Ortak çarpan $r = \frac{2}{3}$ ve $\left|\frac{2}{3}\right| < 1$ olduğundan seri yakınsaktır.
+
+**2. Adım — Serinin gerçek ilk terimini ($n = 2$) bul:**
+$$
+a_{\text{ilk}} = 5 \cdot \left(\frac{2}{3}\right)^2 = 5 \cdot \frac{4}{9} = \frac{20}{9}
+$$
+
+**3. Adım — $S_\infty = \frac{a_{\text{ilk}}}{1 - r}$ formülünü uygula:**
+$$
+S_\infty = \frac{20/9}{1 - 2/3} = \frac{20/9}{1/3} = \frac{20}{9} \cdot 3 = \frac{20}{3}
+$$
+
+**Kontrol:** Eğer $n = 0$'dan başlasaydı toplam $\frac{5}{1/3} = 15$ olurdu. İlk iki terim ($5 + \frac{10}{3} = \frac{25}{3}$) çıkınca $15 - \frac{25}{3} = \frac{20}{3}$ kalır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Zıplayan topun aldığı toplam yol">
+$12$ metre yükseklikten serbest bırakılan bir lastik top, yere her çarptığında bir önceki yüksekliğinin $\frac{2}{3}$'ü kadar zıplamaktadır. Top durana kadar toplam kaç metre yol alır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Top ilk bırakıldığında yalnızca **aşağı** ($12$ m) iner; ancak sonraki her sıçramada hem **yukarı** çıkar hem de aynı mesafeyi tekrar **aşağı** iner! Çoğu öğrenci bu $2$ çarpanını unutur.
+
+**1. Adım — Hareketi ayrıştır:**
+- İlk düşüş: $12$ m
+- 1. sıçrama (çıkış + iniş): $2 \cdot \left(12 \cdot \frac{2}{3}\right) = 2 \cdot 8$
+- 2. sıçrama (çıkış + iniş): $2 \cdot \left(8 \cdot \frac{2}{3}\right)$ ve bu böyle devam eder.
+
+**2. Adım — Sonsuz geometrik seriyi kur:**
+Sıçramaların ilk terimi $a_1 = 8$ m ve ortak çarpanı $r = \frac{2}{3}$'tür:
+$$
+\text{Toplam Yol} = 12 + 2 \cdot \left(8 + 8 \cdot \frac{2}{3} + 8 \cdot \left(\frac{2}{3}\right)^2 + \dots\right)
+$$
+$$
+= 12 + 2 \cdot \frac{8}{1 - 2/3} = 12 + 2 \cdot 24 = 12 + 48 = 60\text{ m}
+$$
+
+**Kontrol:** İnişler toplamı $\frac{12}{1 - 2/3} = 36$ m, çıkışlar toplamı $\frac{8}{1 - 2/3} = 24$ m; $36 + 24 = 60$ m. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki sonsuz serilerden hangisi **yakınsaktır**?"
+  options={[
+    "$\\sum_{n=1}^{\\infty} 3 \\cdot (1{,}1)^n$",
+    "$\\sum_{n=1}^{\\infty} (-1)^n$",
+    "$\\sum_{n=0}^{\\infty} 4 \\cdot \\left(-\\frac{3}{4}\\right)^n$",
+    "$\\sum_{n=1}^{\\infty} 2$"
+  ]}
+  answer={2}
+  explanation="Geometrik serinin yakınsaması için $|r| < 1$ gerekir. Üçüncü seçenekte $r = -3/4$ olup $|-3/4| = 0{,}75 < 1$ olduğundan seri yakınsaktır (toplamı $\\frac{4}{1 - (-3/4)} = \\frac{16}{7}$)."
+/>
+
+<NumericQuestion
+  question="$1 + \frac{1}{3} + \frac{1}{9} + \frac{1}{27} + \dots$ sonsuz geometrik serisinin toplamı kaçtır? (Ondalık olarak yazabilirsin.)"
+  answer={1.5}
+  tolerance={0.02}
+  unit=""
+  hint="$a_1 = 1$ ve $r = \frac{1}{3}$ için $S_\infty = \frac{a_1}{1 - r}$ hesapla."
+  explanation="$S_\infty = \frac{1}{1 - 1/3} = \frac{1}{2/3} = 1{,}5$."
+/>
+
+<NumericQuestion
+  question="$10$ metre yükseklikten bırakılan bir top yere her vurduğunda bir önceki yüksekliğinin yarısı ($\frac{1}{2}$) kadar zıplıyor. Top durana kadar toplam kaç metre yol alır?"
+  answer={30}
+  tolerance={0.05}
+  unit="m"
+  hint="İlk düşüş $10$ m; sonraki her zıplama hem çıkış hem iniş (2 katı) olarak $5, 2{,}5, \dots$ şeklinde gider."
+  explanation="Toplam yol $= 10 + 2 \cdot \frac{5}{1 - 1/2} = 10 + 2 \cdot 10 = 30$ m."
+/>
+
+## Özet
+
+- Bir **sonsuz serinin toplamı**, kısmi toplamlar dizisinin limiti $\lim_{N \to \infty} S_N$ olarak tanımlanır; bu limit sonluysa seri **yakınsak**, değilse **ıraksak**tır.
+- **Sonsuz geometrik seri** yalnızca $|r| < 1$ iken yakınsar ve toplamı **$S_\infty = \frac{a_1}{1 - r}$** formülüyle bulunur.
+- Zeno paradoksu, zıplayan top problemleri ve devirli ondalık sayılar ($0{,}\overline{9} = 1$) sonsuz geometrik serinin doğrudan uygulamalarıdır.

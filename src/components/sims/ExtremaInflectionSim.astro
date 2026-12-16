@@ -1,0 +1,213 @@
+---
+// Senkronize f(x), f'(x), f''(x) Ekstremum ve Büküm Noktası Stüdyosu
+---
+
+<am-extrema class="widget">
+  <div class="widget-header">🏔️ Simülasyon: Senkronize f(x), f'(x) ve f''(x) Eğri Stüdyosu</div>
+  <div class="widget-body">
+    <canvas aria-label="f(x) = x küp eksi 3x ile birinci ve ikinci türevlerinin senkronize grafikleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Tarama noktası x <output data-for="xv" data-unit=""></output></label>
+        <input type="range" name="xv" min="-2.2" max="2.2" step="0.05" value="-1.0" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Kritik noktalara atla">
+        <button type="button" class="btn-secondary" data-jump="-1">Yerel Maks (x = −1)</button>
+        <button type="button" class="btn-secondary" data-jump="0">Büküm (x = 0)</button>
+        <button type="button" class="btn-secondary" data-jump="1">Yerel Min (x = 1)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">f(x) = <b data-r="fx">2,00</b></span>
+      <span class="readout">f'(x) = <b data-r="dfx">0,00</b></span>
+      <span class="readout">f''(x) = <b data-r="ddfx">−6,00</b></span>
+      <span class="readout">Özellik: <b data-r="tag">Yerel Maksimum</b></span>
+    </div>
+    <p class="sim-note">
+      Sürgüyü kaydır veya butonlarla kritik noktalara atla: <b>f'(x) = 0</b> olan yerde eğri yatay teğet verir (tepe veya çukur), <b>f''(x) = 0</b> olan yerde ise eğrilik yön değiştirir (<b>büküm noktası</b>)!
+    </p>
+  </div>
+</am-extrema>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AmExtrema extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const xRange = this.querySelector<HTMLInputElement>('input[name="xv"]')!;
+      const jumpBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-jump]'));
+
+      const xIn = bindRange(this, 'xv', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.72);
+
+      jumpBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          xRange.value = b.dataset.jump!;
+          xRange.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const f = (x: number) => x * x * x - 3 * x;
+      const df = (x: number) => 3 * x * x - 3;
+      const ddf = (x: number) => 6 * x;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const xv = xIn();
+        const fx = f(xv), dfx = df(xv), ddfx = ddf(xv);
+
+        const padL = 48, padR = 18, padT = 14, padB = 26, gap = 12;
+        const plotW = W - padL - padR;
+        const panelH = (H - padT - padB - 2 * gap) / 3;
+        const xMin = -2.4, xMax = 2.4;
+        const sx = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+
+        const panels = [
+          { label: 'f(x) = x³ − 3x', fn: f, val: fx, yMin: -4.5, yMax: 4.5, color: c.primary },
+          { label: "f'(x) = 3x² − 3 (Eğim)", fn: df, val: dfx, yMin: -5, yMax: 12, color: c.success },
+          { label: "f''(x) = 6x (Eğrilik)", fn: ddf, val: ddfx, yMin: -15, yMax: 15, color: c.accent },
+        ];
+
+        panels.forEach((p, idx) => {
+          const top = padT + idx * (panelH + gap);
+          const sy = (y: number) => top + panelH - ((y - p.yMin) / (p.yMax - p.yMin)) * panelH;
+
+          ctx.fillStyle = c.surface;
+          ctx.fillRect(padL, top, plotW, panelH);
+
+          // Sıfır yatay ekseni ve x=0 dikey ekseni
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, sy(0));
+          ctx.lineTo(padL + plotW, sy(0));
+          ctx.moveTo(sx(0), top);
+          ctx.lineTo(sx(0), top + panelH);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(padL, top, plotW, panelH);
+          ctx.clip();
+
+          // Eğri
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const x = xMin + (i / 200) * (xMax - xMin);
+            const px = sx(x), py = sy(p.fn(x));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Özel noktaları panel 0'da işaretle
+          if (idx === 0) {
+            const marks: [number, number, string, string][] = [
+              [-1, 2, 'Maks', c.danger],
+              [0, 0, 'Büküm', c.accent],
+              [1, -2, 'Min', c.success],
+            ];
+            for (const [mx, my, txt, col] of marks) {
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.arc(sx(mx), sy(my), 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.font = 'bold 10.5px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = my >= 0 ? 'bottom' : 'top';
+              ctx.fillText(txt, sx(mx), sy(my) + (my >= 0 ? -6 : 6));
+            }
+          }
+
+          // Senkronize dikey tarama çizgisi
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(sx(xv), top);
+          ctx.lineTo(sx(xv), top + panelH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Aktif nokta
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(sx(xv), sy(Math.max(p.yMin, Math.min(p.yMax, p.val))), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.restore();
+
+          // Panel çerçevesi ve etiketi
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padL, top, plotW, panelH);
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(p.label, padL + 8, top + 5);
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('0', padL - 6, sy(0));
+        });
+
+        // Alt x ekseni etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (const gx of [-2, -1, 0, 1, 2]) {
+          ctx.fillText(String(gx), sx(gx), H - padB + 6);
+        }
+
+        // Readout'lar
+        out('fx').textContent = fmt(fx, 2);
+        out('dfx').textContent = fmt(dfx, 2);
+        out('ddfx').textContent = fmt(ddfx, 2);
+
+        const tagEl = out('tag');
+        if (Math.abs(xv + 1) < 0.03) {
+          tagEl.textContent = "Yerel Maksimum (f'=0, f''<0) 🏔️";
+          tagEl.style.color = 'var(--danger)';
+        } else if (Math.abs(xv - 1) < 0.03) {
+          tagEl.textContent = "Yerel Minimum (f'=0, f''>0) 🏞️";
+          tagEl.style.color = 'var(--success)';
+        } else if (Math.abs(xv) < 0.03) {
+          tagEl.textContent = "Büküm Noktası (f''=0) 🔄";
+          tagEl.style.color = 'var(--accent)';
+        } else {
+          const dir = dfx > 0 ? 'Artan' : 'Azalan';
+          const conc = ddfx > 0 ? 'Yukarı bükey (∪)' : 'Aşağı bükey (∩)';
+          tagEl.textContent = `${dir}, ${conc}`;
+          tagEl.style.color = 'var(--text)';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.72); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-extrema')) customElements.define('am-extrema', AmExtrema);
+</script>
+
+<style>
+  am-extrema { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,167 @@
+---
+// Eratosthenes Kalburu (1 - 100 Asal Sayı Eleği)
+---
+
+<am-sieve class="widget">
+  <div class="widget-header">🔍 Simülasyon: Eratosthenes Kalburu (1–100 Asal Sayılar)</div>
+  <div class="widget-body">
+    <canvas aria-label="1 ile 100 arası sayılar için Eratosthenes kalburu ızgarası"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-p="2">2'nin Katlarını Ele</button>
+        <button type="button" class="btn-secondary" data-p="3">3'ün Katlarını Ele</button>
+        <button type="button" class="btn-secondary" data-p="5">5'in Katlarını Ele</button>
+        <button type="button" class="btn-secondary" data-p="7">7'nin Katlarını Ele</button>
+        <button type="button" class="btn-secondary" data-act="all">✨ Tümünü Ele</button>
+        <button type="button" class="btn-secondary" data-act="reset">↺ Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Filtreler: <b data-r="filters">Yok</b></span>
+      <span class="readout">Kalan Sayı: <b data-r="remain">99</b></span>
+      <span class="readout">Kesin Asal (1–100): <b data-r="primes">25</b></span>
+    </div>
+    <p class="sim-note">
+      Neden yalnızca <b>2, 3, 5 ve 7</b>'nin katlarını elemek 100'e kadar tüm asalları bulmaya yeter? Çünkü <b>√100 = 10</b>'dur; 100'den küçük her bileşik sayının mutlaka 10'dan küçük bir asal böleni vardır!
+    </p>
+  </div>
+</am-sieve>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  const FILTER_COLORS: Record<number, string> = {
+    2: '#ef4444',
+    3: '#f59e0b',
+    5: '#8b5cf6',
+    7: '#06b6d4',
+  };
+
+  class AmSieve extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const active = new Set<number>();
+      let cv = fitCanvas(canvas, 0.56);
+
+      const pBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-p]')];
+      const syncBtns = () => {
+        pBtns.forEach((b) => b.classList.toggle('active', active.has(Number(b.dataset.p))));
+      };
+
+      pBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = Number(b.dataset.p);
+          if (active.has(p)) active.delete(p);
+          else active.add(p);
+          syncBtns();
+          draw();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-act="all"]')?.addEventListener('click', () => {
+        [2, 3, 5, 7].forEach((p) => active.add(p));
+        syncBtns();
+        draw();
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-act="reset"]')?.addEventListener('click', () => {
+        active.clear();
+        syncBtns();
+        draw();
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 8;
+        const cols = 10, rows = 10;
+        const cw = (W - 2 * pad) / cols;
+        const ch = (H - 2 * pad) / rows;
+        const sorted = [...active].sort((a, b) => a - b);
+        const allDone = [2, 3, 5, 7].every((p) => active.has(p));
+
+        let remaining = 0;
+
+        for (let n = 1; n <= 100; n++) {
+          const idx = n - 1;
+          const col = idx % 10;
+          const row = Math.floor(idx / 10);
+          const x = pad + col * cw;
+          const y = pad + row * ch;
+
+          let eliminatedBy: number | null = null;
+          if (n > 1) {
+            for (const p of sorted) {
+              if (n > p && n % p === 0) {
+                eliminatedBy = p;
+                break;
+              }
+            }
+          }
+
+          const isFilterPrime = active.has(n);
+          const isSurvived = n > 1 && eliminatedBy === null;
+          if (isSurvived) remaining++;
+
+          ctx.save();
+          if (n === 1) {
+            ctx.fillStyle = c.border;
+          } else if (eliminatedBy !== null) {
+            ctx.fillStyle = FILTER_COLORS[eliminatedBy] + '26';
+          } else if (isFilterPrime) {
+            ctx.fillStyle = FILTER_COLORS[n];
+          } else if (allDone) {
+            ctx.fillStyle = c.success;
+          } else {
+            ctx.fillStyle = c.surface;
+          }
+
+          ctx.strokeStyle = eliminatedBy !== null ? FILTER_COLORS[eliminatedBy] : c.border;
+          ctx.lineWidth = isFilterPrime ? 2 : 1;
+          ctx.beginPath();
+          ctx.roundRect(x + 2, y + 2, cw - 4, ch - 4, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = (isFilterPrime || (allDone && isSurvived))
+            ? '#fff'
+            : (n === 1 || eliminatedBy !== null) ? c.muted : c.text;
+          ctx.font = (isFilterPrime || (allDone && isSurvived)) ? 'bold 12px system-ui' : '11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(n), x + cw / 2, y + ch / 2);
+
+          // Elenen sayıya çarpı çizgisi
+          if (eliminatedBy !== null || n === 1) {
+            ctx.strokeStyle = n === 1 ? c.muted : FILTER_COLORS[eliminatedBy!];
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(x + 6, y + ch - 6);
+            ctx.lineTo(x + cw - 6, y + 6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        out('filters').textContent = sorted.length ? sorted.join(', ') : 'Yok';
+        out('remain').textContent = String(remaining);
+        out('primes').textContent = allDone ? '25 asal bulundu ✓' : '25 (eleme sürüyor)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('am-sieve')) customElements.define('am-sieve', AmSieve);
+</script>
+
+<style>
+  am-sieve { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

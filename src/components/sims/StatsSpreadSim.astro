@@ -1,0 +1,240 @@
+---
+// Merkezi Eğilim (Ortalama vs Medyan) ve Standart Sapma Aykırı Değer Simülasyonu
+---
+
+<am-stats class="widget">
+  <div class="widget-header">📊 Simülasyon: Aykırı Değerin Ortalama, Medyan ve Standart Sapmaya Etkisi</div>
+  <div class="widget-body">
+    <canvas aria-label="Sayı doğrusu üzerinde 7 veri noktası, ortalama, medyan ve standart sapma aralığı görselleştirmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row" role="group" aria-label="Aykırı değer senaryoları">
+        <button type="button" class="btn-secondary active" data-out="28">Dengeli (x₇ = 28)</button>
+        <button type="button" class="btn-secondary" data-out="60">Orta Aykırı (x₇ = 60)</button>
+        <button type="button" class="btn-secondary" data-out="100">Aşırı Aykırı (x₇ = 100)</button>
+      </div>
+      <div class="control">
+        <label>7. veri noktası (aykırı değer) x₇ <output data-for="outlier" data-unit=""></output></label>
+        <input type="range" name="outlier" min="10" max="100" step="1" value="28" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Ortalama (μ): <b data-r="mean">20,00</b></span>
+      <span class="readout">Medyan: <b data-r="med">20,00</b></span>
+      <span class="readout">Std. Sapma (σ): <b data-r="sd">5,07</b></span>
+      <span class="readout">Açıklık (R): <b data-r="rng">16</b></span>
+    </div>
+    <p class="sim-note">
+      Sabit 6 veri: <b>12, 15, 18, 20, 22, 25</b>. Kırmızı <b>x₇</b> noktasını 28’den 100’e sürükle: mavi <b>ortalama</b> ve gölgeli <b>μ ± σ</b> bandı sağa fırlarken yeşil <b>medyan</b> yerinden bile kıpırdamaz!
+    </p>
+  </div>
+</am-stats>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  const BASE = [12, 15, 18, 20, 22, 25];
+
+  class AmStats extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-out]'));
+      const outInput = this.querySelector<HTMLInputElement>('input[name="outlier"]')!;
+
+      const outlierIn = bindRange(this, 'outlier', () => { syncBtns(); draw(); }, 0);
+      let cv = fitCanvas(canvas, 0.44);
+
+      const syncBtns = () => {
+        const v = outlierIn();
+        btns.forEach((b) => b.classList.toggle('active', Number(b.dataset.out) === v));
+      };
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          outInput.value = b.dataset.out!;
+          outInput.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const x7 = outlierIn();
+        const data = [...BASE, x7];
+        const sorted = [...data].sort((a, b) => a - b);
+        const n = data.length;
+        const mean = data.reduce((s, v) => s + v, 0) / n;
+        const median = sorted[Math.floor(n / 2)];
+        const variance = data.reduce((s, v) => s + (v - mean) ** 2, 0) / n;
+        const sd = Math.sqrt(variance);
+        const range = sorted[n - 1] - sorted[0];
+
+        const padL = 32, padR = 26, padT = 36, padB = 42;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMin = 0, xMax = 105;
+        const sx = (v: number) => padL + ((v - xMin) / (xMax - xMin)) * plotW;
+        const lineY = padT + plotH * 0.62;
+
+        // Arka plan
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(padL, padT, plotW, plotH);
+
+        // μ ± σ gölgeli bandı
+        const bandL = Math.max(padL, sx(mean - sd));
+        const bandR = Math.min(padL + plotW, sx(mean + sd));
+        ctx.fillStyle = c.primary;
+        ctx.globalAlpha = 0.14;
+        ctx.fillRect(bandL, padT + 6, bandR - bandL, plotH - 12);
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = c.primary;
+        ctx.globalAlpha = 0.4;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(bandL, padT + 6);
+        ctx.lineTo(bandL, padT + plotH - 6);
+        ctx.moveTo(bandR, padT + 6);
+        ctx.lineTo(bandR, padT + plotH - 6);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        // μ ± σ band etiketi
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const bandMid = (bandL + bandR) / 2;
+        ctx.fillText(`μ ± σ  (±${fmt(sd, 1)})`, bandMid, padT + 10);
+
+        // Sayı doğrusu
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, lineY);
+        ctx.lineTo(padL + plotW, lineY);
+        ctx.stroke();
+
+        // Tık işaretleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let t = 0; t <= 100; t += 10) {
+          const px = sx(t);
+          ctx.beginPath();
+          ctx.moveTo(px, lineY - 5);
+          ctx.lineTo(px, lineY + 5);
+          ctx.stroke();
+          ctx.fillText(String(t), px, lineY + 10);
+        }
+
+        // Medyan çizgisi (yeşil kesikli)
+        const medX = sx(median);
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(medX, padT + 26);
+        ctx.lineTo(medX, lineY + 6);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`Medyan = ${fmt(median, 0)}`, medX - 6, padT + 42);
+
+        // Ortalama denge üçgeni (mavi)
+        const meanX = sx(mean);
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(meanX, padT + 26);
+        ctx.lineTo(meanX, lineY);
+        ctx.stroke();
+
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.moveTo(meanX, lineY + 2);
+        ctx.lineTo(meanX - 7, lineY + 14);
+        ctx.lineTo(meanX + 7, lineY + 14);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`μ = ${fmt(mean, 1)}`, meanX + 6, padT + 42);
+
+        // Sabit 6 nokta
+        BASE.forEach((v) => {
+          const px = sx(v);
+          ctx.fillStyle = c.text;
+          ctx.beginPath();
+          ctx.arc(px, lineY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.bg;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // Hareketli aykırı nokta x₇
+        const ox = sx(x7);
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(ox, lineY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.bg;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`x₇ = ${x7}`, ox, lineY - 12);
+
+        // Çerçeve
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Üst başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`Veri seti: {12, 15, 18, 20, 22, 25, ${x7}}`, padL, 18);
+
+        // Readouts
+        out('mean').textContent = fmt(mean, 2);
+        out('med').textContent = fmt(median, 2);
+        out('sd').textContent = fmt(sd, 2);
+        out('rng').textContent = String(range);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.44); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('am-stats')) customElements.define('am-stats', AmStats);
+</script>
+
+<style>
+  am-stats { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .btn-row button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

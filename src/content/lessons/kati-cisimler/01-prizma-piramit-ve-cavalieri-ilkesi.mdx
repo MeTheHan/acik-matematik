@@ -1,0 +1,163 @@
+---
+title: "Prizma, Piramit ve Cavalieri İlkesi"
+description: Dik ve eğik prizmaların alan-hacim formülleri, piramit hacmindeki 1/3 katsayısı, kesik piramit ve hacim değişmezliğini açıklayan Cavalieri İlkesi.
+unit: kati-cisimler
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Prizmaların yanal alan, yüzey alanı ve hacim ($V = A_{\\text{taban}} \\cdot h$) formüllerini uygulamak"
+  - "Piramit hacmindeki $1/3$ katsayısını ($V = \\frac{1}{3} A_{\\text{taban}} \\cdot h$) ve yanal yüksekliği (apotem) ayırt etmek"
+  - "Cavalieri İlkesi ile eğik cisimlerin hacminin neden dik cisimlerle aynı kaldığını açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PrismPyramidSim from '../../../components/sims/PrismPyramidSim.astro';
+
+## Bir iskambil destesini yana eğdiğinde hacmi değişir mi?
+
+Masanın üzerinde duran bir iskambil destesini elinle yana itip eğik bir kule yap. Dış görünüşü değişti, yan yüzleri paralelkenar oldu; peki destenin **hacmi** değişti mi? Hayır! Tek bir kart bile eksilmedi ve yükseklik aynı kaldı.
+
+17. yüzyılda Bonaventura Cavalieri bunu güçlü bir teoreme dönüştürdü (**Cavalieri İlkesi**): iki katı cismin yükseklikleri eşitse ve tabana paralel her seviyedeki yatay kesit alanları birbirine eşitse **hacimleri mutlaka eşittir**.
+
+### Prizmalar: Taban Alanı Çarpı Yükseklik
+
+İki paralel eş çokgen tabanı ve bu tabanları birleştiren yan yüzleri olan katı cisme **prizma** denir. Taban şekline göre üçgen prizma, kare prizma, altıgen prizma gibi adlar alır. Bir dik prizmanın yanal yüzleri dikdörtgendir; dolayısıyla yanal yüzeyi açtığında eni taban çevresi ($Ç_{\text{taban}}$), boyu yükseklik ($h$) olan tek bir büyük dikdörtgen elde edersin:
+
+$$
+A_{\text{yanal}} = Ç_{\text{taban}} \cdot h \qquad\qquad A_{\text{tüm}} = 2 A_{\text{taban}} + A_{\text{yanal}} \qquad\qquad V_{\text{prizma}} = A_{\text{taban}} \cdot h
+$$
+
+Eğik bir prizmada yanal ayrıt uzunluğu $l$ yükseklikten büyüktür ($l > h$); ancak Cavalieri İlkesi gereği hacim formülünde her zaman **dik yükseklik ($h$)** kullanılır!
+
+### Piramitler ve $1/3$ Katsayısının Sırrı
+
+Bir çokgen tabanın tüm köşelerini taban düzlemi dışındaki tek bir **tepe noktasına ($T$)** birleştirdiğinde **piramit** elde edersin. Aynı tabana ve aynı yüksekliğe sahip bir prizma ile bir piramidi karşılaştırdığında, piramidin hacmi her zaman prizmanın tam **üçte biridir**:
+
+$$
+V_{\text{piramit}} = \frac{1}{3} A_{\text{taban}} \cdot h
+$$
+
+Neden $1/2$ değil de $1/3$? İki boyutta bir üçgenin alanı aynı taban ve yükseklikteki dikdörtgenin $1/2$'sidir çünkü kenar uzunluğu tepeye doğru doğrusal ($t$) küçülür. Üç boyutta ise yatay kesit **alanı** tepeye doğru karesel ($t^2$) küçülür ve $0$'dan $1$'e $t^2$'nin ortalaması tam $\frac{1}{3}$'tür! Hatta bir küpü köşegen düzlemlerle tam **3 eş kare piramide** bölebilirsin.
+
+| Katı Cisim | Taban / Yan Yüz | Yanal Alan ($A_y$) | Toplam Yüzey Alanı | Hacim ($V$) |
+| :--- | :--- | :---: | :---: | :---: |
+| **Küp** (ayrıt $a$) | 6 eş kare | $4a^2$ | $6a^2$ | $a^3$ |
+| **Dikdörtgenler Prizması** ($a,b,c$) | 6 dikdörtgen | $2(a+b)c$ | $2(ab + bc + ac)$ | $a \cdot b \cdot c$ |
+| **Genel Dik Prizma** | 2 eş taban + dikdörtgenler | $Ç_{\text{taban}} \cdot h$ | $2A_{\text{taban}} + Ç_{\text{taban}} \cdot h$ | $A_{\text{taban}} \cdot h$ |
+| **Düzgün Piramit** (yanal yük. $h_y$) | 1 taban + ikizkenar üçgenler | $\frac{1}{2} Ç_{\text{taban}} \cdot h_y$ | $A_{\text{taban}} + \frac{1}{2} Ç_{\text{taban}} \cdot h_y$ | $\frac{1}{3} A_{\text{taban}} \cdot h$ |
+
+<Callout type="formul" title="Prizma, Piramit ve Benzerlik Oranları">
+$$
+V_{\text{prizma}} = A_{\text{taban}} \cdot h \qquad\qquad V_{\text{piramit}} = \frac{1}{3} A_{\text{taban}} \cdot h
+$$
+$$
+\text{Benzer iki katı cisimde benzerlik oranı } k \text{ ise:}\quad \frac{A_1}{A_2} = k^2 \qquad\text{ve}\qquad \frac{V_1}{V_2} = k^3
+$$
+</Callout>
+
+<Callout type="dikkat" title="Piramit sorularının baş tacı tuzağı: Cisim yüksekliği (h) ≠ Yanal yükseklik (h_y)!">
+Düzgün bir kare piramitte hacim hesaplarken tepeden taban merkezine inen **cisim yüksekliği ($h$)**, yanal alan hesaplarken ise tepeden taban kenarının orta noktasına inen **yanal yükseklik ($h_y$)** kullanılır! Bu ikisi taban kenarının yarısı ($a/2$) ile birlikte bir dik üçgen oluşturur: $h^2 + (a/2)^2 = h_y^2$. Soruda hangisinin verildiğini mutlaka iki kez kontrol et.
+</Callout>
+
+## Simülasyonla keşfet: Prizma, Piramit ve Cavalieri Kaydırması
+
+Aşağıdaki simülasyonda aynı kare tabanlı prizma ve piramidi 3 adımda karşılaştır:
+
+1. **1/3 oranını doğrula:** $a = 4$, $h = 5$ ve eğme $= 0$ iken prizma hacminin $80{,}00$, piramit hacminin ise tam $1/3$'ü olan $26{,}67$ olduğunu gör.
+2. **Cavalieri İlkesini test et:** **Cavalieri eğme** sürgüsünü $0$'dan $3{,}0$'a kadar sağa kaydır. Yeşil orta kesit diliminin alanı ve dik yükseklik $h$ hiç değişmediği için her iki cismin de hacminin sabit kaldığını gözlemle.
+3. **Ölçek etkisini gör:** Taban kenarı $a$'yı $2$'den $4$'e (iki katına) çıkar. Prizma ve piramit hacimlerinin $2$ kat değil **$4$ kat** ($a^2$ etkisi) arttığını doğrula!
+
+<PrismPyramidSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Bir piramidin tepe noktasını tabana paralel bir düzlem boyunca istediğin kadar kaydır, hacmi hiç değişmez! Hacim yalnızca taban alanına ($A_{\text{taban}}$) ve dik yüksekliğe ($h$) bağlıdır; ancak cisim eğildikçe **yüzey alanı** artar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Cavalieri İlkesinin integral ispatı">
+Analizde Cavalieri İlkesi, kesit alan fonksiyonu $A(z)$'nin belirli integralidir: $V = \int_0^h A(z)\,dz$. Piramitte tepeden $z$ uzaklıktaki kesit $A(z) = A_{\text{taban}}(z/h)^2$ olduğundan $V = A_{\text{taban}} \int_0^h \frac{z^2}{h^2}\,dz = \frac{1}{3} A_{\text{taban}} h$ formülü her taban şekli için tek satırda ispatlanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Düzgün kare piramidin hacmi ve yanal alanı">
+Taban ayrıtı $a = 6\text{ cm}$ ve cisim yüksekliği $h = 4\text{ cm}$ olan düzgün kare piramidin hacmini ve toplam yüzey alanını bulunuz.
+
+<Fragment slot="cozum">
+**1. Adım — Hacmi hesapla:**
+Taban alanı $A_{\text{taban}} = 6^2 = 36\text{ cm}^2$'dir:
+$$
+V = \frac{1}{3} A_{\text{taban}} \cdot h = \frac{1}{3} \cdot 36 \cdot 4 = \mathbf{48\text{ cm}^3}
+$$
+
+**2. Adım — Yanal yüksekliği ($h_y$) Pisagor ile bul:**
+Taban merkezinden kenar orta noktasına uzaklık $a/2 = 3\text{ cm}$'dir:
+$$
+h_y = \sqrt{h^2 + (a/2)^2} = \sqrt{4^2 + 3^2} = \sqrt{25} = 5\text{ cm}
+$$
+
+**3. Adım — Toplam yüzey alanını bul:**
+Dört eş üçgen yan yüzün alanı $A_{\text{yanal}} = 4 \cdot \frac{6 \cdot 5}{2} = 60\text{ cm}^2$. Taban alanı ile toplarsak:
+$$
+A_{\text{tüm}} = 36 + 60 = \mathbf{96\text{ cm}^2}
+$$
+**Kontrol:** $3$-$4$-$5$ dik üçgeni $h_y > h$ şartını doğruladı. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Ortadan kesilen piramidin alt parçasının hacmi">
+Hacmi $64\text{ cm}^3$ olan bir piramit, tabanına paralel bir düzlemle yüksekliğinin tam ortasından kesilerek üstteki küçük piramit atılıyor. Kalan **kesik piramidin** hacmi kaç $\text{cm}^3$'tür?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Yüksekliğin yarısından kesildi diye hacim yarıya ($32$'ye) bölünmez! Üç boyutta hacimler oranı benzerlik oranının **küpüne** ($k^3$) eşittir.
+
+**1. Adım — Üstteki küçük piramit ile büyük piramidin benzerlik oranını yaz:**
+$$
+k = \frac{h/2}{h} = \frac{1}{2}
+$$
+
+**2. Adım — Hacimler oranını ($k^3$) hesapla:**
+$$
+\frac{V_{\text{üst}}}{V_{\text{tüm}}} = k^3 = \left(\frac{1}{2}\right)^3 = \frac{1}{8} \implies V_{\text{üst}} = \frac{64}{8} = 8\text{ cm}^3
+$$
+
+**3. Adım — Alttaki kesik piramidin hacmini bul:**
+$$
+V_{\text{kesik}} = V_{\text{tüm}} - V_{\text{üst}} = 64 - 8 = \mathbf{56\text{ cm}^3}
+$$
+
+**Kontrol:** Piramidin hacminin tam $7/8$'i alt yarıda, sadece $1/8$'i üst yarıda toplanır! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Ayrıtları $3\text{ cm}$, $4\text{ cm}$ ve $12\text{ cm}$ olan bir dikdörtgenler prizmasının cisim köşegeni kaç santimetredir?"
+  options={["12", "13", "15", "19"]}
+  answer={1}
+  explanation="Cisim köşegeni $e = \sqrt{a^2 + b^2 + c^2} = \sqrt{3^2 + 4^2 + 12^2} = \sqrt{9 + 16 + 144} = \sqrt{169} = 13$ cm."
+/>
+
+<NumericQuestion
+  question="Taban alanı $24\text{ cm}^2$ ve dik yüksekliği $10\text{ cm}$ olan eğik bir piramidin hacmi kaç $\text{cm}^3$'tür?"
+  answer={80}
+  tolerance={0.02}
+  unit="cm³"
+  hint="Cavalieri İlkesi gereği eğik piramidin hacmi de $V = \frac{1}{3} A_{\text{taban}} \cdot h$ ile bulunur."
+  explanation="$V = \frac{1}{3} \cdot 24 \cdot 10 = 80\text{ cm}^3$."
+/>
+
+<NumericQuestion
+  question="Tüm ayrıtları iki katına çıkarılan bir küpün hacmi kaç katına çıkar?"
+  answer={8}
+  tolerance={0.02}
+  unit="kat"
+  hint="Benzerlik oranı $k = 2$ ise hacimler oranı $k^3$'tür."
+  explanation="$V_{\text{yeni}} = (2a)^3 = 8a^3 = 8V$; hacim $8$ katına çıkar."
+/>
+
+## Özet
+
+- Dik veya eğik fark etmeksizin tüm prizmaların hacmi $V = A_{\text{taban}} \cdot h$, tüm piramitlerin hacmi ise bunun üçte biri olan **$V = \frac{1}{3} A_{\text{taban}} \cdot h$** formülüyle bulunur.
+- **Cavalieri İlkesi**, eşit yükseklikte ve her seviyede eşit kesit alanına sahip iki cismin hacimlerinin (biri eğik olsa bile) eşit olduğunu garanti eder.
+- Benzer katı cisimlerde uzunluk oranı $k$ iken alan oranı $k^2$, hacim oranı ise **$k^3$** olur.
