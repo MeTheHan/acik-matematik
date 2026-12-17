@@ -4,11 +4,12 @@
 > Lise (TYT/AYT) ve üniversite (Kalkülüs I–III, Lineer Cebir, Diferansiyel Denklemler, İstatistik, Ayrık Matematik, Fourier Analizi, Soyut Cebir & Topoloji) öğrencileri için **%100 ücretsiz, reklamsız ve açık kaynak** Türkçe matematik öğrenme platformu.
 
 [![Canlı Site](https://img.shields.io/badge/Canl%C4%B1%20Site-methehan.github.io%2Facik--matematik-6741d9?style=for-the-badge)](https://methehan.github.io/acik-matematik/)
+[![Açık Bilim Portalı](https://img.shields.io/badge/🌌_Açık_Bilim-Ana_Portal-2563eb?style=for-the-badge)](https://methehan.github.io/acik-bilim/)
 [![Ünite](https://img.shields.io/badge/25%20%C3%9Cnite-75%20Derin%20Ders-1971c2?style=for-the-badge)](#müfredat-25-ünite)
 [![Simülasyon](https://img.shields.io/badge/75%20Canvas-Sim%C3%BClasyon-f59f00?style=for-the-badge)](#öne-çıkan-özellikler)
 [![Lisans](https://img.shields.io/badge/Kod%3A%20MIT%20%7C%20%C4%B0%C3%A7erik%3A%20CC--BY--SA%204.0-0ca678?style=for-the-badge)](#lisans)
 
-Kardeş projeler: **[⚡ Açık Fizik](https://methehan.github.io/acik-fizik/)** · **[🧪 Açık Kimya](https://methehan.github.io/acik-kimya/)**
+Ana Portal: **[🌌 Açık Bilim](https://methehan.github.io/acik-bilim/)** · Kardeş projeler: **[⚡ Açık Fizik](https://methehan.github.io/acik-fizik/)** · **[🧪 Açık Kimya](https://methehan.github.io/acik-kimya/)** · **[🧬 Açık Biyoloji](https://methehan.github.io/acik-biyoloji/)**
 
 ---
 
@@ -51,6 +52,18 @@ Kardeş projeler: **[⚡ Açık Fizik](https://methehan.github.io/acik-fizik/)**
 | 23 | 🕸️ Ayrık Matematik ve Graf Teorisi | Königsberg & Euler yolları, ağaçlar, Dijkstra & Dört Renk |
 | 24 | 🎵 Fourier Analizi ve Sinyal Matematiği | Fourier serisi, frekans spektrumu & Nyquist örnekleme |
 | 25 | 🍩 Soyut Cebir, Topoloji ve Kriptografi | $D_3$ simetri grubu, RSA şifreleme, kupa↔simit & Möbius |
+
+---
+
+## 🌐 Açık Bilim Ekosistemi & Kardeş Platformlar
+
+Tüm kardeş platformları, 100 ünitelik ortak aramayı ve birleşik ilerleme panelini tek yerden keşfetmek için **[🌌 Açık Bilim Ana Portalı](https://methehan.github.io/acik-bilim/)** adresini ziyaret edebilirsin:
+
+- 🌌 **[Açık Bilim Ana Portalı](https://methehan.github.io/acik-bilim/)** — 4 Platform · 100 Ünite · 303 Ders · 303 Simülasyon Tek Çatı Altında
+- ⚡ **[Açık Fizik](https://methehan.github.io/acik-fizik/)** — 25 Ünite · 78 Ders · 78 Fizik Simülasyonu
+- 🧪 **[Açık Kimya](https://methehan.github.io/acik-kimya/)** — 25 Ünite · 75 Ders · 75 Kimya Simülasyonu
+- 📐 **[Açık Matematik](https://methehan.github.io/acik-matematik/)** — 25 Ünite · 75 Ders · 75 Matematik Simülasyonu *(Buradasınız)*
+- 🧬 **[Açık Biyoloji](https://methehan.github.io/acik-biyoloji/)** — 25 Ünite · 75 Ders · 75 Biyoloji Simülasyonu
 
 ---
 
